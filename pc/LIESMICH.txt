@@ -1,0 +1,40 @@
+AP1 PRÜFUNGSKOMPASS – PC-VERSION {version}
+==========================================
+
+Kostenlose Lern-App für die AP1 (Abschlussprüfung Teil 1)
+Fachinformatiker Systemintegration – läuft komplett offline.
+
+INHALT
+  • 18 Lernthemen (Hardware, Netzwerk, IT-Sicherheit, Software, Wirtschaft)
+  • Übungsaufgaben mit Erklärungen
+  • Karteikarten nach dem Leitner-System
+  • Prüfungssimulation mit Timer und IHK-Note
+  • Trainer „IPv4 & Subnetting“ und „Dateneinheiten“
+  • Fortschritt, Prüfungs-Countdown, Sicherung
+
+
+SO GEHT'S
+---------
+1. ZIP-Datei mit Rechtsklick → „Alle extrahieren…“ entpacken,
+   z. B. nach  Dokumente\AP1-Pruefungskompass . Nicht direkt aus der ZIP starten!
+
+2. Doppelklick auf  „Desktop-Verknuepfung erstellen.bat“
+   → Auf dem Desktop und im Startmenü erscheint „AP1 Pruefungskompass“.
+   → Die App öffnet sich in einem eigenen Fenster wie ein normales Programm.
+
+   Alternativ: „AP1-Pruefungskompass starten.bat“ oder einfach
+   „AP1-Pruefungskompass.html“ im Browser öffnen.
+
+   Zeigt Windows „Der Computer wurde durch Windows geschützt“:
+   „Weitere Informationen“ → „Trotzdem ausführen“. Die Skripte legen nur die
+   Verknüpfung an bzw. öffnen die App – du kannst sie im Editor ansehen.
+
+
+LERNSTAND
+---------
+• Wird automatisch im Browser auf diesem PC gespeichert.
+• „Fortschritt & Sicherung“ → „Sicherung speichern“ erzeugt eine .json-Datei,
+  mit der du deinen Stand auf einen anderen PC mitnimmst.
+• Ordner verschoben? Verknüpfung einfach neu erstellen (Schritt 2).
+
+Viel Erfolg bei der AP1!
