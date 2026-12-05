@@ -40,7 +40,7 @@ export const LAB_STATIONS: LabStation[] = [
     gruppe: 'Netzwerk',
     kapitel: ['subnetting-ipv4'],
     anleitung:
-      'Rechne zuerst selbst auf Papier und vergleiche dann. Ändere Adresse und Präfix, bis du das Muster der Blockgrößen sicher erkennst. Weitere Rechenaufgaben findest du unter „Rechenaufgaben“.',
+      'Rechne zuerst selbst auf Papier und vergleiche dann. Ändere Adresse und Präfix, bis du das Muster der Blockgrößen sicher erkennst. Unbegrenzt neue Aufgaben mit VLSM und Rechenweg gibt es im Rechentrainer „IPv4 & Subnetting“ (/trainer/subnetting).',
   },
   {
     slug: 'dns-dhcp',

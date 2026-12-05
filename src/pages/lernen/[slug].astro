@@ -9,6 +9,7 @@ import { quizTaskIds, MASTERY } from '../../lib/learning';
 import { site } from '../../config/site';
 import { flashcards } from '../../lib/cards-data';
 import { LAB_STATIONS } from '../../config/labor';
+import { trainerForLesson } from '../../config/trainer';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
@@ -38,6 +39,7 @@ const relevance = lessonRelevance([{ id: lesson.id, topics: d.topics }], externa
 const examCount = externalStats.pruefungen.length;
 const cardCount = flashcards.filter((c) => c.lesson === lesson.id).length;
 const labStation = LAB_STATIONS.find((st) => st.kapitel.includes(lesson.id));
+const trainer = trainerForLesson(lesson.id);
 const levelLabel = { einstieg: 'Einstieg', mittel: 'Mittel', fortgeschritten: 'Fortgeschritten' }[d.level];
 
 const jsonLd = {
@@ -133,6 +135,17 @@ const jsonLd = {
         </p>
       </header>
 
+      {
+        trainer && (
+          <aside class="notice info trainer-hint">
+            <Icon name={trainer.icon} size={18} />
+            <p>
+              <strong>Interaktiv üben:</strong> Im <a href={`/trainer/${trainer.slug}`}>Rechentrainer „{trainer.title}“</a> bekommst du unbegrenzt neue Aufgaben zu diesem Kapitel – mit Rechenweg und Fehlerhinweisen.
+            </p>
+          </aside>
+        )
+      }
+
       <div class="prose">
         <Content />
       </div>
@@ -174,6 +187,7 @@ const jsonLd = {
             <a class="btn" href="/training?modus=wiederholung&anzahl=5">Wiederholungsfragen</a>
             <a class="btn btn-ghost" href={`/training?modus=zufall&bereich=${d.area}&anzahl=10`}>Training: {area?.navTitle}</a>
             {cardCount > 0 && <a class="btn btn-ghost" href={`/karteikarten?kapitel=${lesson.id}`} data-cards-link><Icon name="layers-3" size={16} /> {cardCount} Karteikarten</a>}
+            {trainer && <a class="btn" href={`/trainer/${trainer.slug}`}><Icon name={trainer.icon} size={16} /> Rechentrainer: {trainer.title}</a>}
             {labStation && <a class="btn btn-ghost" href={`/labor/${labStation.slug}`}><Icon name="flask-conical" size={16} /> IT-Labor: {labStation.title}</a>}
           </div>
         </div>
@@ -313,6 +327,9 @@ const jsonLd = {
     gap: var(--space-7);
     justify-content: center;
     padding-top: var(--space-6);
+  }
+  .trainer-hint {
+    margin: 0 0 var(--space-5);
   }
   .lesson-aside {
     position: sticky;

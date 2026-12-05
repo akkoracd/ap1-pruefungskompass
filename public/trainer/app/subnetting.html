@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function () {
+  var r = document.documentElement, embed = window.parent !== window;
+  if (embed) r.classList.add('embed');
+  var dark = true;
+  try { var t = localStorage.getItem('kompass:theme'); if (t) dark = t !== 'light'; } catch (e) {}
+  if (dark) r.classList.add('dark');
+  
+  if (embed) try {
+    var css = '';
+    for (var i = 0; i < parent.document.styleSheets.length; i++) {
+      var rules; try { rules = parent.document.styleSheets[i].cssRules; } catch (e) { continue; }
+      for (var j = 0; j < rules.length; j++) if (rules[j].type === 5) css += rules[j].cssText + '\n';
+    }
+    if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); r.classList.add('plex'); }
+  } catch (e) {}
+})();
+</script>
+<title>AP1 Trainer – IPv4 &amp; Subnetting</title>
+<style>
+:root{
+  --bg:#eef1f7; --card:#ffffff; --card2:#f3f5fa; --line:#e1e6ef; --line2:#c9d2e1;
+  --text:#0f172a; --muted:#3f4b5f; --dim:#64748b;
+  --accent:#4f46e5; --accent2:#4338ca; --accentbg:#eef0ff; --cyan:#0369a1; --amber:#b45309;
+  --ok:#15803d; --okbg:#ecfdf3; --okline:#4ade80; --err:#be123c; --errbg:#fff1f2; --errline:#fb7185;
+  --warn:#b45309; --warnbg:#fffbeb; --warnline:#f59e0b;
+  --inbg:#ffffff; --codebg:#f6f8fc; --shadow:0 1px 2px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.06);
+  --b-easy:#dcfce7; --t-easy:#166534; --b-med:#fef3c7; --t-med:#92400e; --b-hard:#ffe4e6; --t-hard:#9f1239;
+  --curbg:#fef3c7; --curtx:#78350f; --grpbg:#f1f4f9;
+  --r:16px; --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+html.dark body{
+  --bg:#0a0e1a; --card:#121a2e; --card2:#1a2440; --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.22);
+  --text:#f3f5fb; --muted:#c0c8d8; --dim:#97a1b8;
+  --accent:#8b97ff; --accent2:#6272ff; --accentbg:rgba(124,140,255,.16); --cyan:#5cc8fa; --amber:#fcd34d;
+  --ok:#4ade80; --okbg:rgba(34,197,94,.12); --okline:#22c55e; --err:#fb7185; --errbg:rgba(244,63,94,.12); --errline:#f43f5e;
+  --warn:#fbbf24; --warnbg:rgba(245,158,11,.12); --warnline:#f59e0b;
+  --inbg:#0b1120; --codebg:#0b1120; --shadow:none;
+  --b-easy:rgba(34,197,94,.16); --t-easy:#86efac; --b-med:rgba(245,158,11,.16); --t-med:#fcd34d; --b-hard:rgba(244,63,94,.16); --t-hard:#fda4af;
+  --curbg:rgba(251,191,36,.18); --curtx:#fde68a; --grpbg:rgba(255,255,255,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{font-size:16.5px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+html.dark body{background:radial-gradient(1100px 600px at 5% -15%,rgba(124,140,255,.14),transparent 60%),var(--bg)}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 20px 56px}
+button,input{font:inherit;color:inherit}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.mono{font-family:var(--mono)}
+b,strong{font-weight:700}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:.8rem;background:linear-gradient(135deg,#6366f1,#0ea5e9);color:#fff}
+.brand h1{font-size:1.3rem;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:.88rem}
+
+.btn{border:1.5px solid var(--line2);background:var(--card);padding:10px 16px;border-radius:11px;cursor:pointer;font-weight:600;font-size:.97rem;
+  transition:transform .12s,background .2s,border-color .2s,opacity .2s;white-space:nowrap;box-shadow:var(--shadow)}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent2)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:.88rem}
+.btn.danger-confirm{border-color:var(--err);color:var(--err)}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow)}
+.stat .label{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.stat .value{display:block;font-size:1.65rem;font-weight:800;font-family:var(--mono);margin-top:2px}
+.stat .sub{font-size:.8rem;color:var(--muted)}
+.stat.ok .value{color:var(--ok)} .stat.err .value{color:var(--err)} .stat.streak .value{color:#ea580c}
+.stat .bar{height:6px;background:var(--card2);border-radius:9px;margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .5s}
+.pop{animation:pop .35s ease} @keyframes pop{40%{transform:scale(1.18)}}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;padding:8px 13px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:650;font-size:.92rem}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:var(--accent);color:#fff}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+body.aside-hidden .layout{grid-template-columns:minmax(0,1fr)}
+body.aside-hidden .aside{display:none}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.task{margin-bottom:16px}
+.task-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.badge{font-size:.76rem;font-weight:800;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.badge.easy{background:var(--b-easy);color:var(--t-easy)}
+.badge.medium{background:var(--b-med);color:var(--t-med)}
+.badge.hard{background:var(--b-hard);color:var(--t-hard)}
+.task-no{color:var(--dim);font-size:.88rem;font-weight:650}
+.task h2{margin:0 0 6px;font-size:1.25rem}
+.given{font-family:var(--mono);font-size:clamp(1.4rem,3.6vw,2rem);font-weight:800;margin:6px 0 4px;word-break:break-word}
+.given .sub{font-size:1rem;color:var(--muted);font-weight:600}
+.desc{color:var(--muted);margin:6px 0 16px}
+.desc b{color:var(--text)}
+
+/* Eingaben */
+.vrow{border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;margin-bottom:12px;background:var(--card2)}
+.vname{font-weight:800;font-size:1.08rem;margin-bottom:10px}
+.vh{font-weight:600;color:var(--muted);font-size:.92rem;margin-left:6px}
+.vrow .fgrid{margin-bottom:0;grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+.vgrid{margin-bottom:16px}
+.fw.ip input{min-width:2.4em}
+
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 16px;margin-bottom:18px}
+.fld>span{display:block;font-size:.9rem;color:var(--text);font-weight:700;margin-bottom:6px}
+.fw{display:flex;align-items:center;background:var(--inbg);border:2px solid var(--line2);border-radius:10px;transition:border-color .2s,box-shadow .2s,background .2s;min-width:0}
+.fw:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accentbg)}
+.fw input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-family:var(--mono);font-size:1.12rem;font-weight:600;padding:10px 10px;color:var(--text)}
+.fw input::placeholder{color:var(--dim);font-weight:400;opacity:.8}
+.fw.ip{padding:0 4px}
+.fw.ip input{text-align:center;padding:10px 2px}
+.fw .dot{font-family:var(--mono);font-weight:900;font-size:1.2rem;color:var(--dim);user-select:none}
+.fw .slash{font-family:var(--mono);font-weight:800;font-size:1.15rem;color:var(--dim);padding-left:12px;user-select:none}
+.fw.pfx input{padding-left:4px}
+.fw.bad{border-color:var(--warnline)}
+.fw.ok{border-color:var(--okline);background:var(--okbg)}
+.fw.err{border-color:var(--errline);background:var(--errbg)}
+.fw.disabled{opacity:.9}
+
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--card2);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap;font-weight:800}
+.req{width:100%;max-width:460px;margin-bottom:16px}
+.req td:last-child,.req th:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+table.vlsm{min-width:960px}
+table.vlsm td{padding:6px 4px}
+table.vlsm td:first-child{font-weight:750;white-space:nowrap;padding-left:12px}
+table.vlsm .fw input{font-size:.98rem}
+table.vlsm .fw.ip input{padding:8px 1px}
+table.vlsm .fw.pfx{width:70px}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.shake{animation:shake .4s} @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.enter{animation:enter .35s ease} @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:12px;border:1.5px solid}
+.feedback.ok{background:var(--okbg);border-color:var(--okline)}
+.feedback.err{background:var(--errbg);border-color:var(--errline)}
+.feedback.warn{background:var(--warnbg);border-color:var(--warnline)}
+.fb-title{font-weight:800}
+.feedback.ok .fb-title{color:var(--ok)} .feedback.err .fb-title{color:var(--err)} .feedback.warn .fb-title{color:var(--warn)}
+.feedback ul{margin:8px 0 0;padding-left:20px}
+.feedback li{margin:3px 0}
+.feedback p{margin:6px 0 0}
+
+.solution h3{margin:0 0 12px;font-size:.95rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.steps{list-style:none;margin:0 0 14px;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 14px 42px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:.85rem}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.st-title{font-weight:750}
+.st-expr{font-family:var(--mono);background:var(--codebg);border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:nowrap;font-weight:600}
+.st-explain{color:var(--muted);font-size:.92rem}
+.hl{color:var(--amber);font-weight:900}
+.hl2{color:var(--cyan);font-weight:900}
+.sol-table{min-width:980px;font-size:.93rem}
+.sol-table td{font-family:var(--mono);white-space:nowrap;font-weight:600}
+.sol-table td:first-child{font-family:inherit;font-weight:750}
+.tip{padding:10px 14px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:.95rem;margin-top:8px}
+.kbd-hint{color:var(--dim);font-size:.86rem;text-align:center;margin-top:14px}
+kbd{font-family:var(--mono);background:var(--card);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:.82em}
+
+/* Hilfsblatt */
+.aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;padding:18px;scrollbar-width:thin}
+.aside h2{margin:0;font-size:1.15rem}
+.aside h3{margin:18px 0 8px;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.aside-head{display:flex;justify-content:space-between;align-items:center}
+.aside .close{display:none}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;font-family:var(--mono);font-size:.86rem;text-align:center;font-weight:700}
+.bits div{background:var(--accentbg);border:1px solid var(--line);border-radius:7px;padding:5px 0;color:var(--accent)}
+.ones{font-size:.9rem;width:100%}
+.ones td,.ones th{padding:5px 6px}
+.ones td{font-family:var(--mono);white-space:nowrap}
+.ones .bitstr i{font-style:normal;color:var(--accent);font-weight:900}
+.ones .bitstr u{text-decoration:none;color:var(--dim)}
+.ptab{font-size:.84rem;width:100%}
+.ptab td,.ptab th{padding:4px 6px;white-space:nowrap}
+.ptab td{font-family:var(--mono);font-weight:600}
+.ptab tr.grp td{background:var(--grpbg);color:var(--muted);font-family:inherit;font-weight:800;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.ptab tr.cur td{background:var(--curbg);color:var(--curtx);font-weight:800}
+.ptab td.step{color:var(--cyan);font-weight:900}
+.formulas{display:grid;gap:6px;font-size:.92rem}
+.formulas div{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.formulas b{font-family:var(--mono)}
+.olist{margin:0;padding-left:20px;font-size:.92rem}
+.olist li{margin:4px 0}
+.fab{display:none}
+
+
+/* ---------- Eingebettet im IT-Prüfungskompass ---------- */
+html.embed body{--bg:#fbfaf7;--card:#ffffff;--card2:#f6f4ef;--line:#e2ded5;--line2:#cfc9bd;--text:#1d2125;--muted:#555d65;--dim:#7d858c;--accent:#1f7a82;--accent2:#17636a;--accentbg:rgba(31,122,130,.08);--cyan:#2f5ea8;--amber:#9a6a12;--ok:#2f7a3a;--okbg:rgba(47,122,58,.08);--okline:#2f7a3a;--err:#b4433b;--errbg:rgba(180,67,59,.08);--errline:#b4433b;--warn:#9a6a12;--warnbg:rgba(196,140,40,.12);--warnline:#9a6a12;--inbg:#ffffff;--codebg:#f6f4ef;--shadow:none;--onaccent:#ffffff;--b-easy:rgba(47,122,58,.10);--t-easy:#2f7a3a;--b-med:rgba(196,140,40,.14);--t-med:#9a6a12;--b-hard:rgba(180,67,59,.10);--t-hard:#b4433b;--curbg:rgba(31,122,130,.08);--curtx:#1d2125;--grpbg:#f6f4ef;}
+html.embed.dark body{--bg:#0f1215;--card:#161b20;--card2:#1c2228;--line:#252c33;--line2:#36404a;--text:#e7e5df;--muted:#a5acb3;--dim:#7a838c;--accent:#7cc4c9;--accent2:#5aaeb4;--accentbg:rgba(124,196,201,.12);--cyan:#93b4e6;--amber:#e8b45a;--ok:#8cc98f;--okbg:rgba(140,201,143,.10);--okline:#8cc98f;--err:#e5847d;--errbg:rgba(229,132,125,.10);--errline:#e5847d;--warn:#e8b45a;--warnbg:rgba(232,180,90,.10);--warnline:#e8b45a;--inbg:#0b0d10;--codebg:#1c2228;--shadow:none;--onaccent:#0b1416;--b-easy:rgba(140,201,143,.14);--t-easy:#8cc98f;--b-med:rgba(232,180,90,.14);--t-med:#e8b45a;--b-hard:rgba(229,132,125,.14);--t-hard:#e5847d;--curbg:rgba(124,196,201,.12);--curtx:#e7e5df;--grpbg:#1c2228;}
+html.embed,html.embed body,html.embed.dark body{background:transparent}
+html.embed{color-scheme:light} html.embed.dark{color-scheme:dark}
+html.embed .wrap{padding:4px 0 24px;max-width:none}
+html.embed .brand,html.embed #btnTheme{display:none}
+html.embed .top{justify-content:flex-end;margin-bottom:12px}
+html.embed .btn.primary,html.embed .seg button.active,html.embed .steps li::before{background:var(--accent);color:var(--onaccent)}
+html.embed .btn.primary:hover:not(:disabled){background:var(--accent2)}
+html.embed .stat .bar i{background:var(--accent)}
+html.embed .stat.streak .value{color:var(--amber)}
+html.embed .fab{background:var(--accent);color:var(--onaccent)}
+html.embed.plex body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.embed.plex{--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .aside{display:none;position:fixed;inset:0;max-height:none;z-index:50;border-radius:0;padding:18px 16px 40px}
+  body.aside-open .aside{display:block;animation:enter .25s ease}
+  body.aside-open{overflow:hidden}
+  .aside .close{display:inline-block}
+  body.aside-hidden .aside{display:none}
+  body.aside-hidden.aside-open .aside{display:block}
+  .fab{display:block;position:fixed;right:16px;bottom:16px;z-index:40;border-radius:99px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+}
+@media (max-width:860px){ .stats{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:720px){
+  table.vlsm{min-width:0}
+  table.vlsm thead{display:none}
+  table.vlsm tr{display:block;border-bottom:2px solid var(--line2);padding:10px 8px}
+  table.vlsm td{display:grid;grid-template-columns:105px 1fr;align-items:center;gap:8px;border:0;padding:4px 4px}
+  table.vlsm td::before{content:attr(data-label);color:var(--text);font-size:.86rem;font-weight:700}
+  table.vlsm td:first-child{display:block;font-size:1.1rem;padding-bottom:6px}
+  table.vlsm td:first-child::before{content:none}
+  table.vlsm .fw.pfx{width:100%}
+  table.vlsm .fw input{font-size:1.08rem}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 12px 80px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stats .stat:last-child{grid-column:1/-1}
+  .card{padding:16px}
+  .actions .btn{flex:1 1 auto}
+  .seg{width:100%} .seg button{flex:1 1 auto}
+  .top-actions{width:100%} .top-actions .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">IPv4</div>
+      <div>
+        <h1>AP1 Trainer · IPv4 &amp; Subnetting</h1>
+        <p>VLSM · Netz-ID &amp; Broadcast · Subnetze teilen · Maske ↔ Präfix</p>
+      </div>
+    </div>
+    <div class="top-actions"><button class="btn" id="btnTheme">🌙 Dunkel</button><button class="btn" id="btnAside">📋 Hilfsblatt ein/aus</button></div>
+  </header>
+
+  <section class="stats" aria-label="Lernfortschritt">
+    <div class="stat"><span class="label">Beantwortet</span><span class="value" id="sAnswered">0</span></div>
+    <div class="stat ok"><span class="label">Richtig</span><span class="value" id="sCorrect">0</span></div>
+    <div class="stat err"><span class="label">Falsch</span><span class="value" id="sWrong">0</span></div>
+    <div class="stat"><span class="label">Trefferquote</span><span class="value" id="sRate">–</span><div class="bar"><i id="sRateBar"></i></div></div>
+    <div class="stat streak"><span class="label">Serie 🔥</span><span class="value" id="sStreak">0</span><span class="sub">Beste Serie: <b id="sBest">0</b></span></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="seg" id="typeSeg" role="group" aria-label="Aufgabentyp">
+      <button data-type="vlsm" class="active">VLSM</button>
+      <button data-type="analyse">IP-Analyse</button>
+      <button data-type="flsm">Subnetze teilen</button>
+      <button data-type="maske">Maske ↔ Präfix</button>
+    </div>
+    <div class="seg" id="diffSeg" role="group" aria-label="Schwierigkeit">
+      <button data-diff="easy">Einfach</button>
+      <button data-diff="medium">Mittel</button>
+      <button data-diff="hard">Schwer</button>
+      <button data-diff="mixed" class="active">Gemischt</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" id="btnReset">↺ Statistik zurücksetzen</button>
+  </div>
+
+  <div class="layout">
+    <main>
+      <article class="card task" id="taskCard">
+        <div class="task-head"><span class="badge" id="tBadge"></span><span class="task-no" id="tNo"></span></div>
+        <div id="tBody"></div>
+        <div class="actions">
+          <button class="btn primary" id="btnCheck">Antwort überprüfen</button>
+          <button class="btn" id="btnSolution" disabled title="Erst nach einem eigenen Lösungsversuch">Lösung anzeigen</button>
+          <button class="btn ghost" id="btnNew">Neue Aufgabe</button>
+        </div>
+        <div class="feedback" id="feedback" hidden></div>
+      </article>
+      <section class="card solution" id="solution" hidden></section>
+      <p class="kbd-hint"><kbd>Enter</kbd> = Antwort überprüfen bzw. nächste Aufgabe · <kbd>Tab</kbd> = nächstes Feld</p>
+    </main>
+
+    <aside class="card aside" id="aside" aria-label="Hilfsblatt">
+      <div class="aside-head"><h2>📋 Hilfsblatt</h2><button class="btn sm close" id="btnAsideClose">✕ Schließen</button></div>
+
+      <h3>1 · Maske bauen: Einsen von links</h3>
+      <div class="bits"><div>128</div><div>64</div><div>32</div><div>16</div><div>8</div><div>4</div><div>2</div><div>1</div></div>
+      <div class="table-scroll" style="margin:8px 0 0">
+        <table class="ones" id="onesTable"></table>
+      </div>
+
+      <h3>2 · Welches Oktett? (wo die Maske endet)</h3>
+      <div class="formulas">
+        <div><b>/1–/8</b> → 1. Oktett · <b>/9–/16</b> → 2. Oktett</div>
+        <div><b>/17–/24</b> → 3. Oktett · <b>/25–/32</b> → 4. Oktett</div>
+      </div>
+
+      <h3>3 · Präfix-Tabelle &amp; Schrittweite</h3>
+      <p class="small muted" style="margin:0 0 6px">Schrittweite = 256 − Maskenwert. Beispiel: /25 → in 128er-Schritten, /32 → in 1er-Schritten.</p>
+      <div class="table-scroll"><table class="ptab" id="prefixTable"></table></div>
+
+      <h3>4 · Formeln</h3>
+      <div class="formulas">
+        <div>Adressen pro Netz = <b>2<sup>(32 − Präfix)</sup></b></div>
+        <div>Nutzbare Hosts = <b>2<sup>(32 − Präfix)</sup> − 2</b></div>
+        <div>Netz-ID = größtes Vielfaches der Schrittweite ≤ IP-Oktett, danach <b>.0</b></div>
+        <div>Broadcast = nächste Netz-ID <b>− 1</b>, danach <b>.255</b></div>
+        <div>Erster Host = Netz-ID <b>+ 1</b> · Letzter Host = Broadcast <b>− 1</b></div>
+        <div>Subnetze teilen: <b>2<sup>n</sup> ≥ Anzahl</b> → n Bits ans Präfix anhängen</div>
+      </div>
+
+      <h3>5 · VLSM in 4 Schritten</h3>
+      <ol class="olist">
+        <li>Hosts <b>+ 2</b> (Netz-ID + Broadcast)</li>
+        <li>Nächste <b>2er-Potenz</b> ≥ Ergebnis → Blockgröße → Präfix</li>
+        <li>Nach Größe sortieren: <b>größtes Netz zuerst</b></li>
+        <li>Nächstes Netz beginnt <b>direkt nach dem Broadcast</b></li>
+      </ol>
+    </aside>
+  </div>
+</div>
+<button class="btn primary fab" id="btnFab">📋 Hilfsblatt</button>
+
+<!-- ===================== KERNLOGIK (ohne DOM, automatisiert getestet) ===================== -->
+<script id="core">
+const Core = (() => {
+  'use strict';
+  let rng = Math.random;
+  const randInt = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const pick = a => a[Math.floor(rng() * a.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- IPv4-Grundlagen (Adressen als Zahl 0 … 2³²−1) ---------- */
+  const O3 = 16777216, O2 = 65536, O1 = 256;
+  function parseIP(s) {
+    const m = String(s == null ? '' : s).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (!m) return null;
+    const o = m.slice(1).map(Number);
+    if (o.some(x => x > 255)) return null;
+    return o[0] * O3 + o[1] * O2 + o[2] * O1 + o[3];
+  }
+  const octets = n => [Math.floor(n / O3) % 256, Math.floor(n / O2) % 256, Math.floor(n / O1) % 256, n % 256];
+  const ipStr = n => octets(n).join('.');
+  const maskInt = p => (p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0);
+  const blockSize = p => 2 ** (32 - p);
+  const usable = p => 2 ** (32 - p) - 2;
+  const netOf = (ip, p) => (ip & maskInt(p)) >>> 0;
+  const octetOf = p => Math.max(1, Math.ceil(p / 8));            // Oktett, in dem die Maske endet
+  const stepOf = p => 2 ** (8 * octetOf(p) - p);                  // Schrittweite in diesem Oktett
+  const maskOctetVal = p => 256 - stepOf(p);
+  const onesIn = p => p - 8 * (octetOf(p) - 1);                    // Einsen im interessanten Oktett
+  function parsePrefix(s) { const m = String(s == null ? '' : s).trim().match(/^\/?\s*(\d{1,2})$/); if (!m) return null; const p = +m[1]; return p <= 32 ? p : null; }
+  function maskToPrefix(m) { if (m === null) return null; for (let p = 0; p <= 32; p++) if (maskInt(p) === m) return p; return null; }
+  function parseCount(s) { const t = String(s == null ? '' : s).trim().replace(/[.\s '’]/g, ''); return /^\d+$/.test(t) ? Number(t) : null; }
+  function prefixForHosts(h) { let b = 2; while (2 ** b - 2 < h) b++; return 32 - b; }
+  const bin8 = n => n.toString(2).padStart(8, '0');
+  const maskBin = p => octets(maskInt(p)).map(bin8).join('.');
+  const de = n => n.toLocaleString('de-DE');
+  const ONES_VAL = [0, 128, 192, 224, 240, 248, 252, 254, 255];
+
+  /* IP mit hervorgehobenem Oktett (1–4) */
+  function ipHL(n, oct, cls = 'hl') {
+    return octets(n).map((o, i) => (i === oct - 1 ? `<span class="${cls}">${o}</span>` : o)).join('.');
+  }
+
+  function randomIP(p) {
+    const fam = p < 16 ? pick(['10', 'pub']) : pick(['10', '172', '192', 'pub']);
+    if (fam === '10') return 10 * O3 + randInt(0, O3 - 1);
+    if (fam === '172') return 172 * O3 + randInt(16, 31) * O2 + randInt(0, O2 - 1);
+    if (fam === '192') return 192 * O3 + 168 * O2 + randInt(0, O2 - 1);
+    let a; do a = randInt(1, 223); while ([10, 127, 172, 192].includes(a));
+    return a * O3 + randInt(0, O3 - 1);
+  }
+
+  const RANGES = {
+    vlsm:    { easy: [24, 28], medium: [20, 23], hard: [16, 19], mixed: [16, 28] },
+    analyse: { easy: [24, 30], medium: [16, 23], hard: [8, 15],  mixed: [8, 30] },
+    flsm:    { easy: [24, 27], medium: [16, 23], hard: [8, 15],  mixed: [8, 27] },
+    maske:   { easy: [24, 30], medium: [16, 23], hard: [8, 15],  mixed: [8, 30] },
+  };
+  const DIFF_LABEL = { easy: 'Einfach', medium: 'Mittel', hard: 'Schwer' };
+  const diffOf = (type, p) => { const r = RANGES[type]; return p >= r.easy[0] ? 'easy' : p >= r.medium[0] ? 'medium' : 'hard'; };
+
+  const CITIES = ['Aachen', 'Augsburg', 'Berlin', 'Bielefeld', 'Bochum', 'Bonn', 'Braunschweig', 'Bremen', 'Chemnitz', 'Darmstadt', 'Dortmund',
+    'Dresden', 'Duisburg', 'Düsseldorf', 'Erfurt', 'Erlangen', 'Essen', 'Frankfurt', 'Freiburg', 'Göttingen', 'Hamburg', 'Hannover', 'Heidelberg',
+    'Kassel', 'Kiel', 'Koblenz', 'Köln', 'Leipzig', 'Lübeck', 'Magdeburg', 'Mainz', 'Mannheim', 'München', 'Münster', 'Nürnberg', 'Oldenburg',
+    'Osnabrück', 'Potsdam', 'Regensburg', 'Rostock', 'Saarbrücken', 'Stuttgart', 'Ulm', 'Wiesbaden', 'Wuppertal', 'Würzburg'];
+
+  /* ---------- Generatoren ---------- */
+  function genVLSM(diff) {
+    const [lo, hi] = RANGES.vlsm[diff];
+    for (let t = 0; t < 5000; t++) {
+      const p = randInt(lo, hi), T = blockSize(p);
+      const maxExp = 31 - p, maxK = Math.min(6, T / 4);
+      const k = randInt(2, maxK);
+      const top = randInt(Math.max(2, maxExp - 3), maxExp);
+      const exps = [top];
+      for (let i = 1; i < k; i++) exps.push(randInt(Math.max(2, top - 4), top));
+      const sum = exps.reduce((s, e) => s + 2 ** e, 0);
+      if (sum > T || sum < T / 4) continue;
+      const net = netOf(randomIP(p), p);
+      const names = shuffle(CITIES).slice(0, k);
+      const rows = exps.map((e, i) => ({ name: names[i], hosts: randInt(2 ** (e - 1) - 1, 2 ** e - 2), p: 32 - e, size: 2 ** e }));
+      rows.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      const order = rows.map((_, i) => i).sort((a, b) => rows[b].size - rows[a].size || a - b);
+      const model = [];
+      let cur = net;
+      for (const i of order) { const s = rows[i].size; model[i] = { net: cur, first: cur + 1, last: cur + s - 2, bcast: cur + s - 1 }; cur += s; }
+      const end = net + T - 1;
+      return { type: 'vlsm', diff: diffOf('vlsm', p), parent: { net, p, end }, rows, model, order,
+        free: cur <= end ? { from: cur, to: end, count: end - cur + 1 } : null,
+        prefixes: [p, ...new Set(rows.map(r => r.p))] };
+    }
+    throw new Error('VLSM-Generator');
+  }
+
+  function genAnalyse(diff) {
+    const [lo, hi] = RANGES.analyse[diff];
+    const p = randInt(lo, hi), size = blockSize(p);
+    const net = netOf(randomIP(p), p), ip = net + randInt(1, size - 2);
+    return { type: 'analyse', diff: diffOf('analyse', p), ip, p, net, bcast: net + size - 1, prefixes: [p],
+      fields: [
+        { key: 'mask',  label: 'Subnetzmaske',            kind: 'ip',    ph: '255.255.255.0', expect: maskInt(p) },
+        { key: 'net',   label: 'Netz-ID',                 kind: 'ip',    ph: 'z. B. 10.0.0.0', expect: net },
+        { key: 'bcast', label: 'Broadcast-Adresse',       kind: 'ip',    ph: 'z. B. 10.0.0.255', expect: net + size - 1 },
+        { key: 'first', label: 'Erster Host',             kind: 'ip',    ph: 'z. B. 10.0.0.1', expect: net + 1 },
+        { key: 'last',  label: 'Letzter Host',            kind: 'ip',    ph: 'z. B. 10.0.0.254', expect: net + size - 2 },
+        { key: 'hosts', label: 'Anzahl nutzbarer Hosts',  kind: 'count', ph: 'z. B. 254', expect: size - 2 },
+      ] };
+  }
+
+  function genFLSM(diff) {
+    const [lo, hi] = RANGES.flsm[diff];
+    const p = randInt(lo, hi);
+    const maxBits = Math.min(30 - p, 6);
+    const k = randInt(2, 2 ** maxBits);
+    let bits = 0; while (2 ** bits < k) bits++;
+    const np = p + bits, size = blockSize(np);
+    const net = netOf(randomIP(p), p);
+    const m = randInt(2, k);
+    const mNet = net + (m - 1) * size;
+    return { type: 'flsm', diff: diffOf('flsm', p), net, p, k, bits, np, m, mNet, prefixes: [p, np],
+      fields: [
+        { key: 'np',    label: 'Neues Präfix',                        kind: 'prefix', ph: '/26', expect: np },
+        { key: 'mask',  label: 'Neue Subnetzmaske',                   kind: 'ip',     ph: '255.255.255.192', expect: maskInt(np) },
+        { key: 'count', label: 'Anzahl entstehender Subnetze',        kind: 'count',  ph: 'z. B. 8', expect: 2 ** bits },
+        { key: 'hosts', label: 'Nutzbare Hosts pro Subnetz',          kind: 'count',  ph: 'z. B. 62', expect: size - 2 },
+        { key: 'mnet',  label: `Netz-ID des ${m}. Subnetzes`,         kind: 'ip',     ph: 'z. B. 10.0.0.64', expect: mNet },
+        { key: 'mbc',   label: `Broadcast des ${m}. Subnetzes`,       kind: 'ip',     ph: 'z. B. 10.0.0.127', expect: mNet + size - 1 },
+      ] };
+  }
+
+  function genMaske(diff) {
+    const [lo, hi] = RANGES.maske[diff];
+    const p = randInt(lo, hi);
+    const given = pick(['prefix', 'mask']);
+    const first = given === 'prefix'
+      ? { key: 'mask', label: 'Subnetzmaske', kind: 'ip', ph: '255.255.255.0', expect: maskInt(p) }
+      : { key: 'prefix', label: 'Präfix (CIDR)', kind: 'prefix', ph: '/24', expect: p };
+    return { type: 'maske', diff: diffOf('maske', p), p, given, prefixes: [p],
+      fields: [first,
+        { key: 'octet', label: 'Oktett, in dem die Maske endet (1–4)', kind: 'count', ph: '1–4', expect: octetOf(p) },
+        { key: 'step',  label: 'Schrittweite in diesem Oktett',       kind: 'count', ph: 'z. B. 64', expect: stepOf(p) },
+        { key: 'hosts', label: 'Nutzbare Hosts pro Netz',              kind: 'count', ph: 'z. B. 62', expect: usable(p) },
+      ] };
+  }
+
+  const GEN = { vlsm: genVLSM, analyse: genAnalyse, flsm: genFLSM, maske: genMaske };
+  function generate(type, diff) {
+    const d = diff === 'mixed' ? pick(['easy', 'medium', 'hard']) : diff;
+    return GEN[type](d);
+  }
+
+  /* ---------- Prüfen ---------- */
+  function parseKind(kind, v) { return kind === 'ip' ? parseIP(v) : kind === 'prefix' ? parsePrefix(v) : parseCount(v); }
+  const validFormat = (kind, v) => String(v == null ? '' : v).trim() === '' || parseKind(kind, v) !== null;
+
+  function checkFields(t, ans) {
+    const marks = {}, hints = [];
+    for (const f of t.fields) {
+      const v = parseKind(f.kind, ans[f.key]);
+      marks[f.key] = v !== null && v === f.expect;
+      if (!marks[f.key] && v !== null) {
+        if (f.key === 'hosts' && v === f.expect + 2) hints.push('Bei den Hosts die <b>− 2</b> vergessen (Netz-ID und Broadcast sind nicht nutzbar).');
+        if (f.key === 'first' && t.net !== undefined && v === t.net) hints.push('Erster Host = <b>Netz-ID + 1</b>, nicht die Netz-ID selbst.');
+        if (f.key === 'last' && t.bcast !== undefined && v === t.bcast) hints.push('Letzter Host = <b>Broadcast − 1</b>.');
+        if (f.key === 'net' && t.ip !== undefined && v === t.ip) hints.push('Die Netz-ID ist <b>nicht</b> die gegebene IP – such das Vielfache der Schrittweite.');
+        if (f.key === 'count' && t.k !== undefined && v === t.k) hints.push(`Es entstehen <b>2<sup>${t.bits}</sup> = ${2 ** t.bits}</b> Subnetze, nicht genau ${t.k}.`);
+        if ((f.key === 'mnet' || f.key === 'mbc') && t.mNet !== undefined && (v === t.mNet + blockSize(t.np) || v === t.mNet + 2 * blockSize(t.np) - 1))
+          hints.push('Beim m-ten Subnetz um eins verzählt: Das 1. Subnetz beginnt bei der Netz-ID selbst → Netz-ID + (m − 1) × Blockgröße.');
+        if (f.key === 'step' && v === maskOctetVal(t.p)) hints.push('Das ist der Maskenwert – Schrittweite = <b>256 − Maskenwert</b>.');
+      }
+    }
+    return { correct: Object.values(marks).every(Boolean), marks, hints: [...new Set(hints)] };
+  }
+
+  function checkVLSM(t, ans) {
+    const { parent, rows, model } = t;
+    const res = rows.map((r, i) => {
+      const a = ans[i] || {};
+      const f = { prefix: parsePrefix(a.prefix) === r.p, mask: parseIP(a.mask) === maskInt(r.p) };
+      const n = parseIP(a.net);
+      let state = 'ok';
+      if (n === null) state = 'format';
+      else if (netOf(n, r.p) !== n) state = 'align';
+      else if (n < parent.net || n + r.size - 1 > parent.end) state = 'outside';
+      return { f, n, state, with: null };
+    });
+    for (let i = 0; i < res.length; i++) for (let j = i + 1; j < res.length; j++) {
+      const a = res[i], b = res[j];
+      if (!['ok', 'overlap'].includes(a.state) || !['ok', 'overlap'].includes(b.state)) continue;
+      if (a.n < b.n + rows[j].size && b.n < a.n + rows[i].size) { a.state = b.state = 'overlap'; a.with = j; b.with = i; }
+    }
+    const hints = [];
+    res.forEach((x, i) => {
+      const r = rows[i], a = ans[i] || {};
+      x.f.net = x.state === 'ok';
+      const ref = x.f.net ? x.n : model[i].net;
+      x.f.first = parseIP(a.first) === ref + 1;
+      x.f.last = parseIP(a.last) === ref + r.size - 2;
+      x.f.bcast = parseIP(a.bcast) === ref + r.size - 1;
+      x.ok = Object.values(x.f).every(Boolean);
+      if (!x.f.prefix) hints.push(`<b>${r.name}</b>: ${de(r.hosts)} Hosts + 2 = ${de(r.hosts + 2)} → nächste 2er-Potenz ${de(r.size)} → <b>/${r.p}</b>`);
+      if (x.state === 'align') hints.push(`<b>${r.name}</b>: Netz-ID passt nicht zur Blockgröße ${de(r.size)} – im ${octetOf(r.p)}. Oktett nur Vielfache von ${stepOf(r.p)}${octetOf(r.p) < 4 ? ', danach .0' : ''}.`);
+      if (x.state === 'outside') hints.push(`<b>${r.name}</b>: Netz liegt außerhalb von ${ipStr(parent.net)}/${parent.p}.`);
+      if (x.state === 'overlap' && x.with > i) hints.push(`<b>${r.name}</b> und <b>${rows[x.with].name}</b> überschneiden sich.`);
+    });
+    const correct = res.every(x => x.ok);
+    let gaps = false;
+    if (correct) {
+      const iv = res.map((x, i) => [x.n, x.n + rows[i].size]).sort((a, b) => a[0] - b[0]);
+      let cur = parent.net;
+      for (const [s, e] of iv) { if (s !== cur) { gaps = true; break; } cur = e; }
+    }
+    return { correct, rows: res, hints, gaps };
+  }
+
+  const check = (t, ans) => (t.type === 'vlsm' ? checkVLSM(t, ans) : checkFields(t, ans));
+
+  /* ---------- Rechenwege ---------- */
+  const step = (title, expr, explain) => ({ title, expr, explain });
+
+  function maskSteps(p) {
+    const oct = octetOf(p), ones = onesIn(p);
+    const bits = octets(maskInt(p)).map((o, i) => (i === oct - 1 ? `<span class="hl">${bin8(o)}</span>` : bin8(o))).join('.');
+    return step(`Subnetzmaske: /${p} = ${p} Einsen von links`,
+      `${bits}<br>= ${ipHL(maskInt(p), oct)}`,
+      `${oct - 1 > 0 ? `${oct - 1} volle${oct - 1 > 1 ? '' : 's'} Oktett${oct - 1 > 1 ? 'e' : ''} = 255. ` : ''}Im ${oct}. Oktett stehen ${ones} Einsen: ${ONES_VAL.slice(1, ones + 1).length ? [128, 64, 32, 16, 8, 4, 2, 1].slice(0, ones).join(' + ') + ' = ' + ONES_VAL[ones] : '0'}.`);
+  }
+
+  function solveAnalyse(t) {
+    const { ip, p, net, bcast } = t;
+    const oct = octetOf(p), st = stepOf(p), mv = maskOctetVal(p);
+    const ipO = octets(ip)[oct - 1], netO = Math.floor(ipO / st) * st;
+    return [
+      maskSteps(p),
+      step(`Schrittweite im ${oct}. Oktett`, `256 − ${mv} = <span class="hl2">${st}</span>`,
+        `Netze im ${oct}. Oktett: ${[0, 1, 2, 3].map(i => i * st).filter(v => v < 256).join(', ')}${4 * st < 256 ? ', …' : ''}`),
+      step('Netz-ID', `IP ${ipHL(ip, oct)} → ${ipO} liegt im Block ab ${netO}<br>= <b>${ipHL(net, oct)}</b>`,
+        `Größtes Vielfaches von ${st}, das ≤ ${ipO} ist: ${netO}. Oktette davor bleiben gleich, danach = 0.`),
+      step('Broadcast', `${netO} + ${st} − 1 = ${netO + st - 1}<br>= <b>${ipHL(bcast, oct)}</b>`,
+        'Nächste Netz-ID minus 1. Oktette danach = 255.'),
+      step('Erster & letzter Host', `Netz-ID + 1 = ${ipStr(net + 1)}<br>Broadcast − 1 = ${ipStr(bcast - 1)}`, ''),
+      step('Anzahl nutzbarer Hosts', `2<sup>(32 − ${p})</sup> − 2 = 2<sup>${32 - p}</sup> − 2 = <b>${de(usable(p))}</b>`, '−2 für Netz-ID und Broadcast.'),
+    ];
+  }
+
+  function solveFLSM(t) {
+    const { net, p, k, bits, np, m, mNet } = t, size = blockSize(np);
+    const oct = octetOf(np), st = stepOf(np);
+    const pw = []; for (let b = 1; b <= bits; b++) pw.push(`2<sup>${b}</sup> = ${2 ** b}`);
+    return [
+      step('Benötigte Subnetz-Bits', `${pw.join(' · ')} ≥ ${k} → <b>${bits} Bit${bits > 1 ? 's' : ''}</b>`, `Kleinste 2er-Potenz, die mindestens ${k} ergibt. Es entstehen ${2 ** bits} Subnetze.`),
+      step('Neues Präfix', `/${p} + ${bits} = <b>/${np}</b>`, ''),
+      maskSteps(np),
+      step('Blockgröße & Hosts', `Schrittweite im ${oct}. Oktett: 256 − ${maskOctetVal(np)} = <span class="hl2">${st}</span><br>Hosts: 2<sup>${32 - np}</sup> − 2 = <b>${de(size - 2)}</b>`,
+        `Jedes Subnetz umfasst ${de(size)} Adressen.`),
+      step(`${m}. Subnetz`, `Netz-ID = ${ipStr(net)} + (${m} − 1) × ${de(size)} Adressen<br>= <b>${ipHL(mNet, oct)}</b><br>Broadcast = <b>${ipHL(mNet + size - 1, oct)}</b>`,
+        `1. Subnetz = ${ipStr(net)}, jedes weitere ${st} weiter im ${oct}. Oktett.`),
+    ];
+  }
+
+  function solveMaske(t) {
+    const p = t.p, oct = octetOf(p), st = stepOf(p);
+    return [
+      maskSteps(p),
+      step('Oktett', `/${p} liegt im Bereich ${['/1–/8', '/9–/16', '/17–/24', '/25–/32'][oct - 1]} → <b>${oct}. Oktett</b>`, 'Dort steht die letzte 1 der Maske.'),
+      step('Schrittweite', `256 − ${maskOctetVal(p)} = <b>${st}</b>`, `Netze gehen im ${oct}. Oktett in ${st}er-Schritten.`),
+      step('Nutzbare Hosts', `2<sup>(32 − ${p})</sup> − 2 = 2<sup>${32 - p}</sup> − 2 = <b>${de(usable(p))}</b>`, ''),
+    ];
+  }
+
+  function solveVLSM(t) {
+    const { parent, rows, model, order, free } = t;
+    const tbl = order.map(i => {
+      const r = rows[i], m = model[i];
+      return { name: r.name, hosts: r.hosts, need: r.hosts + 2, size: r.size, p: r.p, mask: ipStr(maskInt(r.p)),
+        net: ipStr(m.net), first: ipStr(m.first), last: ipStr(m.last), bcast: ipStr(m.bcast) };
+    });
+    const steps = [
+      step('Blockgröße je Niederlassung', order.map(i => { const r = rows[i]; return `${r.name}: ${de(r.hosts)} + 2 = ${de(r.hosts + 2)} → ${de(r.size)} (2<sup>${32 - r.p}</sup>) → /${r.p}`; }).join('<br>'),
+        'Hosts + 2, dann die nächste 2er-Potenz. Präfix = 32 − Exponent.'),
+      step('Größtes Netz zuerst', order.map((i, n) => `${n + 1}. ${rows[i].name} (/${rows[i].p})`).join(' · '),
+        'So liegen alle Netze ohne Lücken hintereinander, und am Ende bleibt ein zusammenhängender Block frei.'),
+      step('Netze hintereinander vergeben', `Start: ${ipStr(parent.net)}/${parent.p}`,
+        'Netz-ID des nächsten Netzes = Broadcast des vorherigen + 1.'),
+    ];
+    return { steps, tbl, free };
+  }
+
+  const solve = t => (t.type === 'vlsm' ? solveVLSM(t) : { analyse: solveAnalyse, flsm: solveFLSM, maske: solveMaske }[t.type](t));
+
+  return { parseIP, ipStr, octets, maskInt, blockSize, usable, netOf, octetOf, stepOf, maskOctetVal, onesIn, parsePrefix, maskToPrefix,
+    parseCount, prefixForHosts, maskBin, bin8, de, ipHL, ONES_VAL, RANGES, DIFF_LABEL, generate, genVLSM, genAnalyse, genFLSM, genMaske,
+    parseKind, validFormat, check, checkVLSM, checkFields, solve, setRng: f => { rng = f; } };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+</script>
+
+<!-- ===================== OBERFLÄCHE ===================== -->
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canHover = window.matchMedia && matchMedia('(hover:hover)').matches;
+  const S = { type: 'vlsm', diff: 'mixed', task: null, attempts: 0, done: false, count: 0,
+              stats: null };
+  /* ---------- Lernstand speichern (IT-Prüfungskompass) ---------- */
+  const STORE_KEY = 'kompass:trainer:subnetting';
+  const EMBED = window.parent !== window;
+  const freshStats = () => ({ answered: 0, correct: 0, wrong: 0, streak: 0, best: 0,
+    byType: { vlsm: { a: 0, c: 0 }, analyse: { a: 0, c: 0 }, flsm: { a: 0, c: 0 }, maske: { a: 0, c: 0 } } });
+  function loadSaved() {
+    const f = freshStats();
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (d && typeof d === 'object') { Object.assign(f, d); f.byType = Object.assign(freshStats().byType, d.byType || {}); }
+    } catch (e) {}
+    return f;
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S.stats)); } catch (e) {} }
+  S.stats = loadSaved();
+  window.__ap1 = { get task() { return S.task; } };
+  const PRAISE = ['Richtig! 🎉', 'Super, alles stimmt! ✅', 'Perfekt gerechnet! 💪', 'Sauber! 🚀'];
+  const animate = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const VLSM_COLS = [
+    ['prefix', 'Präfix', '/..', 'prefix', 'w-pre'], ['mask', 'Subnetzmaske', '255.…', 'ip', ''],
+    ['net', 'Netz-ID', '', 'ip', ''], ['first', 'Erster Host', '', 'ip', ''], ['last', 'Letzter Host', '', 'ip', ''], ['bcast', 'Broadcast', '', 'ip', '']];
+
+  /* ---------- Hilfsblatt ---------- */
+  function buildAside() {
+    let h = '<thead><tr><th>Einsen</th><th>Bits</th><th>Wert</th><th>Schritt</th></tr></thead><tbody>';
+    for (let n = 0; n <= 8; n++) {
+      const bits = '1'.repeat(n) + '0'.repeat(8 - n);
+      const sum = [128, 64, 32, 16, 8, 4, 2, 1].slice(0, n);
+      h += `<tr><td>${n}</td><td class="bitstr">${[...bits].map(b => (b === '1' ? '<i>1</i>' : '<u>0</u>')).join('')}</td>
+        <td><b>${Core.ONES_VAL[n]}</b>${n > 1 ? ` <span class="muted small">(${Core.ONES_VAL[n - 1]}+${sum[n - 1]})</span>` : ''}</td><td>${n === 0 ? '–' : 256 - Core.ONES_VAL[n]}</td></tr>`;
+    }
+    $('onesTable').innerHTML = h + '</tbody>';
+    let p = '<thead><tr><th>Präfix</th><th>Maske</th><th>Schritt</th><th>Hosts</th></tr></thead><tbody>';
+    const groups = { 1: '1. Oktett', 2: '2. Oktett (/9–/16)', 3: '3. Oktett (/17–/24)', 4: '4. Oktett (/25–/32)' };
+    let lastOct = 0;
+    for (let x = 8; x <= 32; x++) {
+      const oct = Core.octetOf(x);
+      if (oct !== lastOct) { p += `<tr class="grp"><td colspan="4">${groups[oct]}</td></tr>`; lastOct = oct; }
+      const hosts = x === 32 ? '1 (Host)' : x === 31 ? '2 (P2P)' : Core.de(Core.usable(x));
+      p += `<tr data-p="${x}"><td>/${x}</td><td>${Core.ipHL(Core.maskInt(x), oct)}</td><td class="step">${Core.stepOf(x)}</td><td>${hosts}</td></tr>`;
+    }
+    $('prefixTable').innerHTML = p + '</tbody>';
+  }
+  function highlightPrefixes(list) {
+    document.querySelectorAll('#prefixTable tr[data-p]').forEach(tr => tr.classList.toggle('cur', list.includes(+tr.dataset.p)));
+  }
+  function toggleAside() {
+    if (window.innerWidth <= 1100) document.body.classList.toggle('aside-open');
+    else document.body.classList.toggle('aside-hidden');
+  }
+  $('btnAside').addEventListener('click', toggleAside);
+  $('btnFab').addEventListener('click', () => document.body.classList.add('aside-open'));
+  $('btnAsideClose').addEventListener('click', () => document.body.classList.remove('aside-open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('aside-open'); });
+
+  /* ---------- Statistik ---------- */
+  function renderStats(changed) {
+    const st = S.stats;
+    $('sAnswered').textContent = st.answered; $('sCorrect').textContent = st.correct; $('sWrong').textContent = st.wrong;
+    const rate = st.answered ? Math.round(st.correct / st.answered * 100) : null;
+    $('sRate').textContent = rate === null ? '–' : rate + ' %';
+    $('sRateBar').style.width = (rate || 0) + '%';
+    $('sStreak').textContent = st.streak; $('sBest').textContent = st.best;
+    (changed || []).forEach(id => animate($(id), 'pop'));
+  }
+
+  /* ---------- Aufgabe darstellen ---------- */
+  /* Eingabefeld je nach Art: IP = 4 Kästchen (Punkte automatisch), Präfix = "/" fest, Anzahl = normal */
+  const IN = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric"';
+  function inp(attrs, ph, kind) {
+    if (kind === 'ip') {
+      const o = i => `<input data-o="${i}" maxlength="3" ${IN} aria-label="Oktett ${i + 1}">`;
+      return `<div class="fw ip" ${attrs} data-kind="ip">${o(0)}<span class="dot">.</span>${o(1)}<span class="dot">.</span>${o(2)}<span class="dot">.</span>${o(3)}</div>`;
+    }
+    if (kind === 'prefix') return `<div class="fw pfx" ${attrs} data-kind="prefix"><span class="slash">/</span><input maxlength="2" ${IN}></div>`;
+    return `<div class="fw" ${attrs} data-kind="${kind}"><input ${IN} placeholder="${ph}"></div>`;
+  }
+  const valueOf = w => {
+    const ins = [...w.querySelectorAll('input')];
+    if (w.dataset.kind !== 'ip') return ins[0].value.trim();
+    const v = ins.map(i => i.value.trim());
+    return v.every(x => x === '') ? '' : v.join('.');
+  };
+  const allInputs = () => [...$('tBody').querySelectorAll('.fw input')];
+  function focusNext(el) {
+    const list = allInputs(), i = list.indexOf(el);
+    if (i >= 0 && i < list.length - 1) { list[i + 1].focus(); list[i + 1].select(); }
+  }
+  function focusPrev(el) {
+    const list = allInputs(), i = list.indexOf(el);
+    if (i > 0) { const p = list[i - 1]; p.focus(); const n = p.value.length; p.setSelectionRange(n, n); }
+  }
+  const octetComplete = v => v.length === 3 || v === '0' || Number(v) * 10 > 255;
+  const prefixComplete = v => v.length === 2 || (v.length === 1 && Number(v) >= 4);
+  function wireField(w) {
+    const kind = w.dataset.kind;
+    const refresh = () => { w.classList.remove('ok', 'err'); w.classList.toggle('bad', !Core.validFormat(kind, valueOf(w))); };
+    w.querySelectorAll('input').forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); S.done ? newTask() : check(); return; }
+        if (kind === 'ip' && ['.', ',', ' ', 'Decimal'].includes(e.key)) { e.preventDefault(); if (el.value !== '') focusNext(el); return; }
+        if (e.key === 'Backspace' && el.value === '' ) { e.preventDefault(); focusPrev(el); return; }
+        if (e.key === 'ArrowLeft' && el.selectionStart === 0 && el.selectionEnd === 0) { e.preventDefault(); focusPrev(el); }
+        if (e.key === 'ArrowRight' && el.selectionStart === el.value.length) { e.preventDefault(); focusNext(el); }
+      });
+      el.addEventListener('paste', e => {
+        const txt = (e.clipboardData || window.clipboardData).getData('text').trim();
+        if (kind === 'ip' && /^\d{1,3}(\.\d{1,3}){3}$/.test(txt)) {
+          e.preventDefault();
+          const parts = txt.split('.'); w.querySelectorAll('input').forEach((x, i) => { x.value = parts[i]; });
+          refresh(); focusNext(w.querySelectorAll('input')[3]);
+        }
+      });
+      el.addEventListener('input', e => {
+        const typedSep = kind === 'ip' && /[.,\s]/.test(el.value);
+        el.value = kind === 'count' ? el.value.replace(/[^\d.]/g, '') : el.value.replace(/\D/g, '');
+        refresh();
+        if (e.inputType && e.inputType.startsWith('delete')) return;
+        if (typedSep && el.value !== '') { focusNext(el); return; }
+        if (kind === 'ip' && el.value && octetComplete(el.value)) focusNext(el);
+        if (kind === 'prefix' && el.value && prefixComplete(el.value)) focusNext(el);
+      });
+      el.addEventListener('focus', () => el.select());
+    });
+  }
+
+  function bodyHTML(t) {
+    const C = Core;
+    if (t.type === 'vlsm') {
+      const req = t.rows.map(r => `<tr><td>${r.name}</td><td>${C.de(r.hosts)}</td></tr>`).join('');
+      const blocks = t.rows.map((r, i) => `<div class="vrow"><div class="vname">${r.name} <span class="vh">${C.de(r.hosts)} Host${r.hosts > 1 ? 's' : ''}</span></div><div class="fgrid">` +
+        VLSM_COLS.map(([k, lbl, ph, kind]) => `<label class="fld"><span>${lbl}</span>${inp(`data-row="${i}" data-key="${k}" aria-label="${r.name} ${lbl}"`, ph, kind)}</label>`).join('') + '</div></div>');
+      return `<h2>VLSM-Adressierungsschema</h2>
+        <div class="given">${C.ipStr(t.parent.net)}/${t.parent.p} <span class="sub">(Maske ${C.ipStr(C.maskInt(t.parent.p))})</span></div>
+        <p class="desc">Entwirf ein möglichst <b>effizientes Adressierungsschema mit VLSM</b>. Jede Niederlassung bekommt genau so viele Adressen wie nötig, damit möglichst viel Platz für weitere Subnetze übrig bleibt.</p>
+        <table class="req card" style="padding:0"><thead><tr><th>Niederlassung</th><th>Benötigte Hosts</th></tr></thead><tbody>${req}</tbody></table>
+        <div class="vgrid">${blocks.join('')}</div>`;
+    }
+    let head = '';
+    if (t.type === 'analyse') head = `<h2>IP-Adresse analysieren</h2><div class="given">${C.ipStr(t.ip)}/${t.p}</div>
+        <p class="desc">Ein Host hat die oben stehende Adresse. Bestimme <b>Subnetzmaske, Netz-ID, Broadcast, ersten und letzten Host</b> sowie die <b>Anzahl nutzbarer Hosts</b>.</p>`;
+    if (t.type === 'flsm') head = `<h2>Netz in gleich große Subnetze teilen</h2><div class="given">${C.ipStr(t.net)}/${t.p} <span class="sub">→ ${t.k} Subnetze</span></div>
+        <p class="desc">Das Netz soll in <b>mindestens ${t.k} gleich große Subnetze</b> aufgeteilt werden. Leihe dir dafür so wenige Bits wie möglich.</p>`;
+    if (t.type === 'maske') head = `<h2>Maske ↔ Präfix</h2><div class="given">${t.given === 'prefix' ? '/' + t.p : C.ipStr(C.maskInt(t.p))}</div>
+        <p class="desc">Ergänze die fehlenden Angaben. <b>Oktett</b> = das Oktett, in dem die letzte 1 der Maske steht.</p>`;
+    return head + `<div class="fgrid">${t.fields.map(f => `<label class="fld"><span>${f.label}</span>${inp(`data-key="${f.key}"`, f.ph, f.kind)}</label>`).join('')}</div>`;
+  }
+
+  function inputs() { return [...$('tBody').querySelectorAll('.fw')]; }
+
+  function newTask() {
+    const t = Core.generate(S.type, S.diff);
+    S.task = t; S.attempts = 0; S.done = false; S.count++;
+    $('tBadge').textContent = Core.DIFF_LABEL[t.diff]; $('tBadge').className = 'badge ' + t.diff;
+    $('tNo').textContent = 'Aufgabe ' + S.count;
+    $('tBody').innerHTML = bodyHTML(t);
+    $('feedback').hidden = true;
+    $('solution').hidden = true; $('solution').innerHTML = '';
+    $('btnSolution').disabled = true;
+    $('btnCheck').textContent = 'Antwort überprüfen';
+    highlightPrefixes(t.prefixes);
+    inputs().forEach(wireField);
+    animate($('taskCard'), 'enter');
+    if (canHover) allInputs()[0].focus({ preventScroll: true });
+  }
+
+  function collect() {
+    const t = S.task;
+    if (t.type === 'vlsm') {
+      const ans = t.rows.map(() => ({}));
+      inputs().forEach(el => { ans[+el.dataset.row][el.dataset.key] = valueOf(el); });
+      return ans;
+    }
+    const ans = {}; inputs().forEach(el => { ans[el.dataset.key] = valueOf(el); }); return ans;
+  }
+
+  function showFeedback(kind, html) {
+    const fb = $('feedback'); fb.className = 'feedback ' + kind; fb.innerHTML = html; fb.hidden = false; animate(fb, 'enter');
+  }
+
+  function check() {
+    const all = inputs();
+    const empty = all.filter(el => !valueOf(el)).length;
+    const badFmt = all.filter(el => !Core.validFormat(el.dataset.kind, valueOf(el)));
+    if (empty === all.length) { showFeedback('warn', '<div class="fb-title">⚠ Bitte fülle zuerst die Felder aus.</div>'); animate($('taskCard'), 'shake'); return; }
+    if (badFmt.length) {
+      badFmt.forEach(el => el.classList.add('bad'));
+      showFeedback('warn', '<div class="fb-title">⚠ Ungültiges Format in den gelb markierten Feldern.</div><p class="small">IP/Maske: <span class="mono">192.168.1.0</span> · Präfix: <span class="mono">/24</span> oder <span class="mono">24</span> · Anzahl: <span class="mono">254</span></p>');
+      return;
+    }
+    const t = S.task, res = Core.check(t, collect());
+    // Felder markieren
+    if (t.type === 'vlsm') all.forEach(el => { const ok = res.rows[+el.dataset.row].f[el.dataset.key]; el.classList.toggle('ok', ok); el.classList.toggle('err', !ok); });
+    else all.forEach(el => { const ok = res.marks[el.dataset.key]; el.classList.toggle('ok', ok); el.classList.toggle('err', !ok); });
+
+    S.attempts++;
+    const first = S.attempts === 1;
+    if (first) {
+      const st = S.stats; st.answered++;
+      const bt = st.byType[t.type]; if (bt) { bt.a++; if (res.correct) bt.c++; }
+      if (res.correct) { st.correct++; st.streak++; st.best = Math.max(st.best, st.streak); renderStats(['sAnswered', 'sCorrect', 'sStreak', 'sRate']); }
+      else { st.wrong++; st.streak = 0; renderStats(['sAnswered', 'sWrong', 'sStreak', 'sRate']); }
+      save();
+    }
+    if (res.correct) {
+      const gapTip = res.gaps ? '<p>⚠️ Gültig, aber mit <b>Lücken</b>. Wenn du das größte Netz zuerst vergibst, bleibt am Ende ein zusammenhängender Block frei.</p>' : '';
+      showFeedback('ok', `<div class="fb-title">${first ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : `Richtig – im ${S.attempts}. Versuch.`}</div>
+        ${first ? '' : '<p class="small muted">Zählt in der Statistik als falsch, weil der erste Versuch falsch war.</p>'}${gapTip}`);
+      finish();
+    } else {
+      const wrongN = t.type === 'vlsm' ? res.rows.filter(r => !r.ok).length : Object.values(res.marks).filter(v => !v).length;
+      const what = t.type === 'vlsm' ? `${wrongN} von ${t.rows.length} Niederlassungen noch nicht ganz richtig` : `${wrongN} Feld${wrongN > 1 ? 'er' : ''} falsch`;
+      showFeedback('err', `<div class="fb-title">✗ ${what}.</div>
+        ${res.hints.length ? `<ul>${res.hints.slice(0, 5).map(h => `<li>💡 ${h}</li>`).join('')}</ul>` : ''}
+        <p class="small muted">Rote Felder korrigieren und nochmal prüfen – oder die Lösung anzeigen.</p>`);
+      $('btnSolution').disabled = false;
+      animate($('taskCard'), 'shake');
+      const firstErr = all.find(el => el.classList.contains('err')); if (firstErr) firstErr.querySelector('input').focus({ preventScroll: false });
+    }
+  }
+
+  function solutionHTML(t) {
+    const C = Core;
+    const stepList = steps => `<ol class="steps">${steps.map(s => `<li><div class="st-title">${s.title}</div><div class="st-expr">${s.expr}</div>${s.explain ? `<div class="st-explain">${s.explain}</div>` : ''}</li>`).join('')}</ol>`;
+    if (t.type === 'vlsm') {
+      const s = C.solve(t);
+      const rows = s.tbl.map(r => `<tr><td>${r.name}</td><td>${C.de(r.hosts)}</td><td>${C.de(r.need)}</td><td>${C.de(r.size)}</td><td>/${r.p}</td><td>${r.mask}</td><td>${r.net}</td><td>${r.first}</td><td>${r.last}</td><td>${r.bcast}</td></tr>`).join('');
+      const free = s.free ? `<div class="tip">🟢 Frei für weitere Subnetze: <span class="mono">${C.ipStr(s.free.from)} – ${C.ipStr(s.free.to)}</span> (${C.de(s.free.count)} Adressen)</div>`
+                          : '<div class="tip">Das gegebene Netz ist vollständig belegt.</div>';
+      return `<h3>Lösung &amp; Rechenweg</h3>${stepList(s.steps)}
+        <div class="table-scroll"><table class="sol-table"><thead><tr><th>Niederlassung</th><th>Hosts</th><th>+2</th><th>Block</th><th>Präfix</th><th>Maske</th><th>Netz-ID</th><th>Erster Host</th><th>Letzter Host</th><th>Broadcast</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${free}<div class="tip">💡 Gleich große Netze dürfen auch in anderer Reihenfolge stehen. Der Trainer akzeptiert jede gültige Lösung ohne Überschneidungen.</div>`;
+    }
+    const res = t.fields.map(f => `<tr><td>${f.label}</td><td class="mono"><b>${f.kind === 'ip' ? C.ipStr(f.expect) : f.kind === 'prefix' ? '/' + f.expect : C.de(f.expect)}</b></td></tr>`).join('');
+    return `<h3>Lösung &amp; Rechenweg</h3>${stepList(C.solve(t))}
+      <div class="table-scroll" style="max-width:560px"><table><tbody>${res}</tbody></table></div>`;
+  }
+
+  function finish() {
+    S.done = true;
+    allInputs().forEach(el => { el.disabled = true; }); inputs().forEach(w => w.classList.add('disabled'));
+    $('btnSolution').disabled = true;
+    $('btnCheck').textContent = 'Nächste Aufgabe →';
+    const sol = $('solution'); sol.innerHTML = solutionHTML(S.task); sol.hidden = false; animate(sol, 'enter');
+    $('btnCheck').focus({ preventScroll: true });
+  }
+
+  $('btnCheck').addEventListener('click', () => (S.done ? newTask() : check()));
+  $('btnSolution').addEventListener('click', () => { if (S.attempts && !S.done) { finish(); $('solution').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('btnNew').addEventListener('click', newTask);
+
+  function segHandler(segId, attr, apply) {
+    $(segId).addEventListener('click', e => {
+      const b = e.target.closest(`button[data-${attr}]`); if (!b) return;
+      [...$(segId).children].forEach(x => x.classList.toggle('active', x === b));
+      apply(b.dataset[attr]); newTask();
+    });
+  }
+  segHandler('typeSeg', 'type', v => { S.type = v; });
+  segHandler('diffSeg', 'diff', v => { S.diff = v; });
+
+  let armed = null;
+  $('btnReset').addEventListener('click', () => {
+    const b = $('btnReset');
+    if (armed) { clearTimeout(armed); armed = null; b.textContent = '↺ Statistik zurücksetzen'; b.classList.remove('danger-confirm');
+      S.stats = freshStats(); save(); renderStats(['sAnswered', 'sCorrect', 'sWrong', 'sRate', 'sStreak']); return; }
+    b.textContent = 'Wirklich zurücksetzen?'; b.classList.add('danger-confirm');
+    armed = setTimeout(() => { armed = null; b.textContent = '↺ Statistik zurücksetzen'; b.classList.remove('danger-confirm'); }, 3000);
+  });
+
+  /* ---------- Hell / Dunkel ---------- */
+  function setTheme(dark, persist) {
+    document.documentElement.classList.toggle('dark', dark);
+    $('btnTheme').textContent = dark ? '☀️ Hell' : '🌙 Dunkel';
+    if (persist) try { localStorage.setItem('kompass:theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  setTheme(document.documentElement.classList.contains('dark'), false);
+  $('btnTheme').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark'), true));
+  window.addEventListener('storage', e => {
+    if (e.key === 'kompass:theme') setTheme(e.newValue !== 'light', false);
+    if (e.key === STORE_KEY) { S.stats = loadSaved(); renderStats(); }
+  });
+
+  /* Vorauswahl per URL: ?typ=vlsm|analyse|flsm|maske&stufe=easy|medium|hard|mixed */
+  const q = new URLSearchParams(location.search);
+  const pick = (seg, attr, val, apply) => {
+    const b = val && document.querySelector(`#${seg} button[data-${attr}="${val}"]`);
+    if (b) { apply(val); [...$(seg).children].forEach(x => x.classList.toggle('active', x === b)); }
+  };
+  pick('typeSeg', 'type', q.get('typ'), v => { S.type = v; });
+  pick('diffSeg', 'diff', q.get('stufe'), v => { S.diff = v; });
+  if (EMBED && window.innerWidth > 1100) document.body.classList.toggle('aside-hidden', q.get('hilfsblatt') === 'aus');
+
+  buildAside();
+  renderStats();
+  newTask();
+})();
+</script>
+</body>
+</html>

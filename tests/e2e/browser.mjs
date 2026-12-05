@@ -251,9 +251,60 @@ ok('Lernplan: Erledigt-Markierung und Einstellungen bleiben nach dem Neuladen er
 await page.goto(base + '/fortschritt');
 ok('Lernplan: Lernstand verweist auf den angelegten Plan', (await text('#k-plan')).includes('Lernplan bis zur Prüfung'));
 
+/* ---------- Rechentrainer (seit v0.4) ---------- */
+await page.goto(base + '/trainer');
+ok('Rechentrainer: Übersicht zeigt beide Trainer', (await page.locator('[data-trainer]').count()) === 2);
+await page.goto(base + '/trainer/subnetting?typ=analyse&stufe=easy');
+const trSub = page.frameLocator('#trainer-frame');
+await trSub.locator('#tBody .fw').first().waitFor();
+const subFrame = page.frames().find((f) => f.url().includes('/trainer/app/subnetting.html'));
+ok('Rechentrainer Subnetting: Vorauswahl per Adresse (IP-Analyse)', (await subFrame.evaluate(() => window.__ap1.task.type)) === 'analyse');
+ok('Rechentrainer Subnetting: eingebettet ohne eigenen Kopf', !(await trSub.locator('.brand').isVisible()));
+await subFrame.evaluate(() => {
+  const t = window.__ap1.task;
+  for (const f of t.fields) {
+    const ins = document.querySelectorAll(`.fw[data-key="${f.key}"] input`);
+    const v = f.kind === 'ip' ? Core.ipStr(f.expect).split('.') : [String(f.expect)];
+    ins.forEach((el, i) => (el.value = v[i]));
+  }
+});
+await trSub.locator('#btnCheck').click();
+ok('Rechentrainer Subnetting: richtige Lösung erkannt', (await trSub.locator('#feedback').getAttribute('class')).includes('ok'));
+const subStats = await page.evaluate(() => JSON.parse(localStorage.getItem('kompass:trainer:subnetting')));
+ok('Rechentrainer Subnetting: Statistik gespeichert', subStats.answered === 1 && subStats.byType.analyse.c === 1);
+await page.locator('#theme-toggle').click();
+await page.waitForTimeout(200);
+const themeNow = await page.evaluate(() => document.documentElement.dataset.theme);
+ok('Rechentrainer: Trainer übernimmt Hell/Dunkel live', (await subFrame.evaluate(() => document.documentElement.classList.contains('dark'))) === (themeNow === 'dark'));
+await page.locator('#theme-toggle').click();
+
+await page.goto(base + '/trainer/dateneinheiten');
+const un = page.frameLocator('#trainer-frame');
+await un.locator('#tQuestion .qv').waitFor();
+const unFrame = page.frames().find((f) => f.url().includes('/trainer/app/dateneinheiten.html'));
+const unAnswer = await unFrame.evaluate(() => {
+  const v = Core.parseInput(document.querySelector('#tQuestion .qv').textContent).value;
+  const u = [...document.querySelectorAll('#tQuestion .qu')].map((x) => Core.BY_SYM[x.textContent]);
+  const r = (v * Number(u[0].bits)) / Number(u[1].bits);
+  return document.getElementById('tInstr').textContent.includes('exakte') ? r.toExponential(15) : (Math.round(r * 100) / 100).toExponential(15);
+});
+await un.locator('#answer').fill(unAnswer);
+await un.locator('#answer').press('Enter');
+ok('Rechentrainer Dateneinheiten: richtige Antwort erkannt', (await un.locator('#feedback').getAttribute('class')).includes('ok'));
+await page.goto(base + '/trainer/dateneinheiten?modus=pruefung');
+ok('Rechentrainer Dateneinheiten: Prüfungsmodus per Adresse', await page.frameLocator('#trainer-frame').locator('#exam').isVisible());
+
+await page.goto(base + '/fortschritt');
+ok('Lernstand: Trainer-Statistik sichtbar', (await text('#trainers')).includes('1 Aufgaben'));
+const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#export').click()]);
+const exported = JSON.parse(await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'));
+ok('Lernstand: Export enthält Trainer-Statistik', exported.trainers?.subnetting?.answered === 1 && exported.trainers?.dateneinheiten?.answered === 1);
+await page.goto(base + '/lernen/subnetting-ipv4');
+ok('Kapitel Subnetting verweist auf den Rechentrainer', (await page.locator('a[href="/trainer/subnetting"]').count()) >= 2);
+
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
 let overflow = [];
-for (const p of ['/', '/themen', '/lernen/subnetting-ipv4', '/lernen/firewall-und-vpn', '/training', '/fortschritt', '/ports', '/ap1/simulation/uebungspruefung-3', '/suche?q=raid', '/ap1/themen-radar', '/labor', '/labor/netzwerkfehler', '/labor/schreibtischtest', '/labor/netzplan', '/labor/hardware', '/labor/dns-dhcp', '/labor/netzwerk-konfigurieren', '/labor/ip-adressen', '/karteikarten', '/lernplan']) {
+for (const p of ['/', '/themen', '/lernen/subnetting-ipv4', '/lernen/firewall-und-vpn', '/training', '/fortschritt', '/ports', '/ap1/simulation/uebungspruefung-3', '/suche?q=raid', '/ap1/themen-radar', '/labor', '/labor/netzwerkfehler', '/labor/schreibtischtest', '/labor/netzplan', '/labor/hardware', '/labor/dns-dhcp', '/labor/netzwerk-konfigurieren', '/labor/ip-adressen', '/karteikarten', '/lernplan', '/trainer', '/trainer/subnetting', '/trainer/dateneinheiten']) {
   await mobile.goto(base + p);
   const w = await mobile.evaluate(() => document.documentElement.scrollWidth);
   if (w > 391) overflow.push(`${p} (${w}px)`);

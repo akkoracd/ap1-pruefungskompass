@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { TRAINERS } from '../../config/trainer';
+---
+
+<BaseLayout
+  title="Rechentrainer – Subnetting und Dateneinheiten üben"
+  description="Unbegrenzt neue Rechenaufgaben für die AP1: IPv4-Subnetting mit VLSM, IP-Analyse und Subnetzen sowie Dateneinheiten (bit/Byte, KiB/kB) mit Rechenweg und Prüfungsmodus."
+  breadcrumbs={[{ label: 'Rechentrainer', href: '/trainer' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Rechnen bis es sitzt</p>
+      <h1>Rechentrainer</h1>
+      <p class="lead">
+        Zwei Trainer für die Rechenaufgaben, die in der AP1 fast immer vorkommen. Jede Aufgabe wird neu erzeugt, sofort geprüft und mit Rechenweg erklärt.
+        Deine Statistik bleibt in diesem Browser und erscheint auch in <a href="/fortschritt">deinem Lernstand</a>.
+      </p>
+    </header>
+
+    <ul class="trainers">
+      {
+        TRAINERS.map((t) => (
+          <li class="card trainer" data-trainer={t.slug} data-key={t.storageKey} data-feld={t.kategorien.feld} data-param={t.kategorien.param}>
+            <div class="head">
+              <span class="ic"><Icon name={t.icon} size={24} /></span>
+              <div>
+                <h2>{t.title}</h2>
+                <p class="muted small">{t.kurz}</p>
+              </div>
+            </div>
+            <ul class="feat small">
+              {t.features.map((f) => (
+                <li>
+                  <Icon name="check" size={14} /> {f}
+                </li>
+              ))}
+            </ul>
+            <div class="stats mono small" data-stats>Noch nicht geübt</div>
+            <div class="cats">
+              {Object.entries(t.kategorien.namen).map(([key, name]) => (
+                <a class="cat" href={`/trainer/${t.slug}?${t.kategorien.param}=${key}`} data-cat={key}>
+                  <span>{name}</span>
+                  <span class="progress"><span style="width:0%" /></span>
+                  <span class="mono small val">neu</span>
+                </a>
+              ))}
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href={`/trainer/${t.slug}`}><Icon name="play" size={16} /> Trainer öffnen</a>
+              {t.slug === 'dateneinheiten' && <a class="btn btn-ghost" href="/trainer/dateneinheiten?modus=pruefung"><Icon name="timer" size={16} /> Prüfungsmodus</a>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <aside class="notice info">
+      <Icon name="info" size={18} />
+      <p>Die Trainer erzeugen eigene Übungsaufgaben im Stil der AP1. Für Grundlagen und Beispiele lies zuerst die Kapitel <a href="/lernen/subnetting-ipv4">Subnetting mit IPv4</a> und <a href="/lernen/speichereinheiten-uebertragung">Speichereinheiten und Übertragung</a>.</p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trainer]').forEach((el) => {
+    let d: any = null;
+    try {
+      d = JSON.parse(localStorage.getItem(el.dataset.key!) || 'null');
+    } catch {}
+    if (!d || !d.answered) return;
+    const rate = Math.round((d.correct / d.answered) * 100);
+    el.querySelector('[data-stats]')!.textContent = `${d.answered} gelöst · ${rate} % richtig im 1. Versuch · beste Serie ${d.best ?? 0}`;
+    const cats = d[el.dataset.feld!] || {};
+    el.querySelectorAll<HTMLElement>('[data-cat]').forEach((c) => {
+      const s = cats[c.dataset.cat!];
+      if (!s || !s.a) return;
+      const r = Math.round((s.c / s.a) * 100);
+      (c.querySelector('.progress span') as HTMLElement).style.width = `${r}%`;
+      c.querySelector('.val')!.textContent = `${s.c}/${s.a}`;
+    });
+  });
+</script>
+
+<style>
+  .trainers {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-6);
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  }
+  .trainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .head h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+  }
+  .head p {
+    margin: 0;
+  }
+  .ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-line);
+  }
+  .feat {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.3rem;
+    color: var(--text-muted);
+  }
+  .feat :global(svg) {
+    color: var(--green);
+    vertical-align: -2px;
+  }
+  .stats {
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-3);
+  }
+  .cats {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .cat {
+    display: grid;
+    grid-template-columns: 11rem 1fr 3.5rem;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    margin: 0 -0.5rem;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .cat:hover {
+    background: var(--surface-hover);
+  }
+  .cat .val {
+    text-align: right;
+    color: var(--text-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+  @media (max-width: 520px) {
+    .cat {
+      grid-template-columns: 8.5rem 1fr 3rem;
+    }
+  }
+</style>

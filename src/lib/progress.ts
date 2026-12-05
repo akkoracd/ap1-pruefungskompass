@@ -36,6 +36,8 @@ export interface ProgressData {
   cards?: Record<string, CardState>;
   /** Persönlicher Lernplan (seit v0.3). */
   plan?: PlanSettings;
+  /** Statistik der Rechentrainer – nur in Exportdateien (seit v0.4), im Browser unter eigenen Schlüsseln. */
+  trainers?: Record<string, unknown>;
 }
 
 /** Einstellungen des Lernplans – der Plan selbst wird daraus jederzeit neu berechnet. */

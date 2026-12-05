@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { TRAINERS, type TrainerDef } from '../../config/trainer';
+
+export function getStaticPaths() {
+  return TRAINERS.map((t) => ({ params: { slug: t.slug }, props: { trainer: t } }));
+}
+const { trainer } = Astro.props as { trainer: TrainerDef };
+const lessons = await getCollection('lessons');
+const kapitel = trainer.kapitel.map((k) => lessons.find((l) => l.id === k)).filter((l): l is NonNullable<typeof l> => Boolean(l));
+const other = TRAINERS.find((t) => t.slug !== trainer.slug)!;
+---
+
+<BaseLayout
+  title={`${trainer.title} – Rechentrainer`}
+  description={trainer.kurz}
+  breadcrumbs={[
+    { label: 'Rechentrainer', href: '/trainer' },
+    { label: trainer.title, href: `/trainer/${trainer.slug}` },
+  ]}
+>
+  <div class="container">
+    <header class="t-head">
+      <div>
+        <p class="eyebrow">Rechentrainer</p>
+        <h1>{trainer.title}</h1>
+        <p class="muted">{trainer.kurz}</p>
+      </div>
+      <div class="links">
+        {
+          kapitel.map((l) => (
+            <a class="btn btn-ghost" href={`/lernen/${l.id}`}>
+              <Icon name="book-open" size={16} /> Kapitel: {l.data.title}
+            </a>
+          ))
+        }
+        <a class="btn btn-ghost" href={`/trainer/${other.slug}`}><Icon name={other.icon} size={16} /> {other.title}</a>
+        <a class="btn btn-ghost" href={trainer.file} target="_blank" rel="noopener" title="Trainer ohne Seitenrahmen in einem neuen Tab öffnen"><Icon name="external-link" size={16} /> Vollbild</a>
+      </div>
+    </header>
+  </div>
+  <div class="frame-wrap">
+    <iframe id="trainer-frame" title={trainer.title} data-src={trainer.file} loading="eager"></iframe>
+    <noscript><p class="container">Der Trainer braucht JavaScript. <a href={trainer.file}>Trainer direkt öffnen</a></p></noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  // Vorauswahl aus der Adresse an den Trainer weitergeben (z. B. ?typ=vlsm oder ?modus=pruefung)
+  const f = document.getElementById('trainer-frame') as HTMLIFrameElement;
+  f.src = f.dataset.src + location.search;
+</script>
+
+<style>
+  .t-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding: var(--space-4) 0 var(--space-3);
+  }
+  .t-head h1 {
+    margin: 0 0 0.25rem;
+  }
+  .t-head p.muted {
+    margin: 0;
+    max-width: 46rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .frame-wrap {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: calc(100vh - var(--header-h) - 1rem);
+    min-height: 640px;
+    border: 0;
+    background: transparent;
+  }
+  @media (max-width: 640px) {
+    .frame-wrap {
+      padding: 0 var(--space-2);
+    }
+    iframe {
+      height: calc(100vh - var(--header-h));
+    }
+  }
+</style>

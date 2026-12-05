@@ -26,6 +26,7 @@ export const navGroups = [
     items: [
       { href: '/lernplan', label: 'Lernplan', icon: 'calendar-days' },
       { href: '/karteikarten', label: 'Karteikarten', icon: 'layers-3' },
+      { href: '/trainer', label: 'Rechentrainer', icon: 'binary' },
       { href: '/labor', label: 'IT-Labor', icon: 'flask-conical' },
       { href: '/fortschritt', label: 'Dein Lernstand', icon: 'gauge' },
     ],

@@ -4,6 +4,7 @@ import { abbreviations, areaById, formulas, glossary, tasks, topicById, topics }
 import { mdxToPlainText, type SearchDoc } from '../lib/search';
 import portsData from '../data/ports.json';
 import { LAB_STATIONS } from '../config/labor';
+import { TRAINERS } from '../config/trainer';
 import { flashcards } from '../lib/cards-data';
 
 /** Suchindex für /suche – wird beim Build als statische JSON-Datei erzeugt. */
@@ -68,6 +69,14 @@ export const GET: APIRoute = async () => {
     { type: 'seite', title: 'Prüfungsarchiv 2000–2026', url: '/ap1/archiv', text: 'Prüfungsjahre, Zwischenprüfung alte Ausbildungsordnung, Originalprüfungen u-form', keywords: 'archiv alte prüfungen' },
     { type: 'seite', title: 'Prüfungssimulation', url: '/ap1/simulation', text: 'Übungsprüfungen mit 100 Punkten, Timer, Note und Auswertung', keywords: 'simulation probeprüfung übungsprüfung' },
     { type: 'seite', title: 'Lernmodus', url: '/training', text: 'Prüfungsmix, Schwächen, Wiederholung, markierte Kapitel trainieren', keywords: 'training lernmodus wiederholung' },
+    ...TRAINERS.map((t) => ({
+      type: 'seite' as const,
+      title: `Rechentrainer: ${t.title}`,
+      url: `/trainer/${t.slug}`,
+      meta: 'Rechentrainer',
+      text: `${t.kurz} ${t.features.join(' ')} ${Object.values(t.kategorien.namen).join(' ')}`,
+      keywords: 'trainer rechnen üben aufgaben subnetting vlsm broadcast netz-id dateneinheiten kib mib bit byte',
+    })),
     ...LAB_STATIONS.map((st) => ({
       type: 'seite' as const,
       title: `IT-Labor: ${st.title}`,

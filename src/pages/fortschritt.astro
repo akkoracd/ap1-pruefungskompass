@@ -77,6 +77,14 @@ const payload = JSON.stringify({
       <div id="sims"><p class="muted">Noch keine Simulation gespeichert. <a href="/ap1/simulation">Jetzt eine Prüfung simulieren</a>.</p></div>
     </section>
 
+    <section class="block" aria-labelledby="tr-title">
+      <div class="section-title">
+        <h2 id="tr-title">Rechentrainer</h2>
+        <a class="btn btn-ghost" href="/trainer"><Icon name="binary" /> Zu den Trainern</a>
+      </div>
+      <div id="trainers" class="trainer-stats"></div>
+    </section>
+
     <section class="block manage">
       <h2>Daten verwalten</h2>
       <p class="muted small">Sichere deinen Lernstand als Datei, um ihn in einem anderen Browser wieder einzuspielen.</p>
@@ -92,6 +100,7 @@ const payload = JSON.stringify({
 <script>
   import { latestAttempts, localProgressStore, type ProgressData } from '../lib/progress';
   import { dayString } from '../lib/flashcards';
+  import { TRAINERS, readTrainerStats, exportTrainers, importTrainers, clearTrainers } from '../config/trainer';
   import { areaMastery, lessonStatus, recommendations, topicMastery, type LessonLite, type TaskLite } from '../lib/learning';
   const meta = JSON.parse(document.getElementById('p-data')!.textContent!) as {
     areas: { id: string; title: string }[];
@@ -183,10 +192,28 @@ const payload = JSON.stringify({
       $('sims').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Simulation</th><th>Punkte</th><th>Prozent</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
   }
+  function renderTrainers() {
+    $('trainers').innerHTML = TRAINERS.map((t) => {
+      const s = readTrainerStats(t, localStorage);
+      const rate = s.answered ? s.correct / s.answered : null;
+      const cats = s.kategorien
+        .map((k) => {
+          const r = k.a ? k.c / k.a : null;
+          const lvl = r === null ? 'offen' : r >= 0.81 ? 'beherrscht' : r >= 0.67 ? 'solide' : 'lernbedarf';
+          return `<a class="arow" href="/trainer/${t.slug}?${t.kategorien.param}=${k.key}"><span class="aname">${esc(k.name)}</span><span class="abar"><span class="lvlbg-${lvl}" style="width:${r === null ? 0 : r * 100}%"></span></span><span class="mono aval lvl-${lvl}">${k.a ? `${k.c}/${k.a}` : '–'}</span></a>`;
+        })
+        .join('');
+      const exam = s.exams.length ? ` · Prüfungsmodus: ${s.exams.length}×, zuletzt ${s.exams[s.exams.length - 1].pct} %` : '';
+      return `<div class="tcard"><h3><a href="/trainer/${t.slug}">${esc(t.title)}</a></h3>
+        <p class="muted small">${s.answered ? `${s.answered} Aufgaben · ${pct(rate)} richtig im 1. Versuch · beste Serie ${s.best}${exam}` : 'Noch nicht geübt.'}</p><div class="areas">${cats}</div></div>`;
+    }).join('');
+  }
   render(localProgressStore.load());
+  renderTrainers();
 
   $('export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(localProgressStore.load(), null, 2)], { type: 'application/json' });
+    const data: ProgressData = { ...localProgressStore.load(), trainers: exportTrainers(localStorage) };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `lernstand-${new Date().toISOString().slice(0, 10)}.json`;
@@ -199,8 +226,11 @@ const payload = JSON.stringify({
     try {
       const data = JSON.parse(await file.text()) as ProgressData;
       if (data.version !== 1 || typeof data.tasks !== 'object') throw new Error('Unbekanntes Format');
-      localProgressStore.save({ ...data, flaggedLessons: data.flaggedLessons ?? {} });
+      const { trainers, ...rest } = data;
+      localProgressStore.save({ ...rest, flaggedLessons: data.flaggedLessons ?? {} });
+      if (trainers) importTrainers(trainers, localStorage);
       render(localProgressStore.load());
+      renderTrainers();
     } catch (err) {
       alert('Import fehlgeschlagen: ' + (err as Error).message);
     }
@@ -208,6 +238,7 @@ const payload = JSON.stringify({
   $('reset').addEventListener('click', () => {
     if (!confirm('Gesamten Lernstand in diesem Browser löschen?')) return;
     localProgressStore.reset();
+    clearTrainers(localStorage);
     location.reload();
   });
 </script>
@@ -272,6 +303,22 @@ const payload = JSON.stringify({
   }
   .recs :global(.rec-schwaeche .ri) {
     color: var(--red);
+  }
+  .trainer-stats {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+  .tcard h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+  .tcard .areas {
+    margin: var(--space-3) 0 0;
+  }
+  .tcard :global(a.arow) {
+    color: inherit;
+    text-decoration: none;
   }
   .areas {
     display: grid;
