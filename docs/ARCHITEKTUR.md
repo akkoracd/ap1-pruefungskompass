@@ -71,3 +71,15 @@ Die Wissensabfrage eines Kapitels wird automatisch gebildet: die fünf passenden
 - `tests/radar.test.ts`, `tests/freetext.test.ts` – externe Auswertung (Plausibilität 1.097 von 1.100 Punkten), Begriffshinweis
 - `tests/lab.test.ts`, `tests/flashcards.test.ts`, `tests/studyplan.test.ts` – IT-Labor, Netzplan, Schreibtischtest, Karteikarten, Lernplan
 - `tests/e2e/browser.mjs` – 62 Browser-Tests (alle Seiten, Werkzeuge, Lernsystem, Radar, Freitext, Labor, Karteikarten, Lernplan, Smartphone-Breite)
+
+## Ergänzungen in Version 0.4
+
+| Modul | Aufgabe |
+|---|---|
+| `public/trainer/app/*.html` | Die zwei Rechentrainer als eigenständige Seiten. Erzeugt mit `scripts/trainers/patch.py` aus den Originalen in `scripts/trainers/original/` (Lernstand, Design-Anbindung, Einbettung, Vorauswahl per URL). Die Kernlogik (`<script id="core">`) bleibt unverändert – ein Test prüft das. |
+| `src/config/trainer.ts` | Konfiguration der Trainer (Datei, Speicherschlüssel, Kapitel, Kategorien) und reine Funktionen für Statistik, Export, Import und Zurücksetzen. |
+| `src/pages/trainer/` | Übersicht und Einbettungsseiten. Die Dateien liegen unter `/trainer/app/`, damit `/trainer/subnetting` (Seite) und die Trainerdatei sich nicht überschneiden. |
+| `desktop/` | PC-Version in Go: bettet `dist/` ein (`go:embed`), liefert es über 127.0.0.1:47321 aus, öffnet Edge/Chrome im App-Modus mit eigenem Profil, beendet sich ohne Herzschlag der Seiten. `rsrc_windows_amd64.syso` enthält das Programmsymbol (erzeugt mit `scripts/desktop/make_syso.py`). |
+
+Die Rechentrainer speichern unter `kompass:trainer:subnetting` und `kompass:trainer:dateneinheiten` und lesen das Design aus `kompass:theme` (Änderungen kommen über das `storage`-Ereignis an).
+

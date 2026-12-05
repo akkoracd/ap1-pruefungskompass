@@ -2,7 +2,7 @@
 
 Kostenlose Lernplattform zur Vorbereitung auf die **IHK-Abschlussprüfung Teil 1 (AP1)** der IT-Berufe – „Einrichten eines IT-gestützten Arbeitsplatzes“. Die AP1 ist für alle IT-Berufe identisch (Fachinformatiker/-in aller Fachrichtungen, IT-System-Elektroniker/-in, Kaufleute für IT-System- bzw. Digitalisierungsmanagement).
 
-Stand: Version 0.3 (Dezember 2026) – läuft vollständig lokal, ist aber für eine spätere Veröffentlichung vorbereitet. Änderungen je Entwicklungsphase: [`docs/ENTWICKLUNGSPROTOKOLL.md`](docs/ENTWICKLUNGSPROTOKOLL.md).
+Stand: Version 0.4 (Dezember 2026) – läuft lokal, als **PC-Programm für Windows** (eine `.exe`, offline) und ist für eine spätere Veröffentlichung vorbereitet. Änderungen je Entwicklungsphase: [`docs/ENTWICKLUNGSPROTOKOLL.md`](docs/ENTWICKLUNGSPROTOKOLL.md).
 
 ## Was enthalten ist
 
@@ -10,6 +10,7 @@ Stand: Version 0.3 (Dezember 2026) – läuft vollständig lokal, ist aber für 
 |---|---|
 | Lernkapitel | 48 ausführliche Kapitel nach einheitlichem Aufbau (Überblick, Grundlagen, Erklärung, Visualisierung, Praxis, Prüfungsrelevanz, typische Fragen, häufige Fehler, Zusammenfassung, Wissensabfrage) – priorisiert nach der Prüfungsrelevanz laut externer Auswertung |
 | Themen-Radar | Häufigkeit und Punkte der Themen in 11 ausgewerteten AP1-Prüfungen (externe, gekennzeichnete Quelle) neben dem eigenen Lernstand, mit Heatmap und Empfehlungen |
+| Rechentrainer | **IPv4 & Subnetting** (VLSM, IP-Analyse, Subnetze teilen, Maske ↔ Präfix, Hilfsblatt) und **Dateneinheiten** (bit/Byte, dezimal/binär, Fehleranalyse, Prüfungsmodus mit Note) – unbegrenzt neue Aufgaben mit Rechenweg, Statistik im Lernstand |
 | IT-Labor | 11 Stationen: Netzwerk konfigurieren, IPv4/IPv6, Subnetting, DHCP/DNS, Firewall, Netzwerkfehler simulieren, OSI-Modell, RAID, Hardware (Mainboard), Schreibtischtest, Netzplan |
 | Karteikarten | 208 Karten (140 ausführliche Prüfungskarten, 68 Begriffskarten) mit Leitner-Wiederholungssystem in 5 Fächern |
 | Lernplan | persönlicher Plan bis zum Prüfungsdatum: Kapitel nach Priorität und Schwächen, Wiederholungen, Übungsprüfungen, Abhaken, Druckansicht |
@@ -21,7 +22,8 @@ Stand: Version 0.3 (Dezember 2026) – läuft vollständig lokal, ist aber für 
 | Prüfungsarchiv | Jahre 2000–2026 mit ehrlicher Kennzeichnung (vor Herbst 2021 keine AP1; Originale urheberrechtlich geschützt) |
 | Statistik | Themengewichtung **nur** aus selbst erfassten Originalprüfungs-Metadaten (aktuell 0); externe Auswertung getrennt im Themen-Radar |
 | Nachschlagen | Volltextsuche, Glossar, Formelsammlung, Ports und Protokolle, Abkürzungsverzeichnis |
-| Lernstand | lokal im Browser (Aufgaben, Kapitel, Karteikarten, Lernplan), mit Export/Import |
+| Lernstand | lokal im Browser (Aufgaben, Kapitel, Karteikarten, Lernplan, Rechentrainer), mit Export/Import |
+| PC-Version | `IT-Pruefungskompass.exe`: enthält die komplette Website, startet einen lokalen Server (nur 127.0.0.1) und öffnet die App als eigenes Edge-/Chrome-Fenster |
 
 ## Installation und Start (lokal)
 
@@ -45,12 +47,14 @@ Dann im Browser **http://localhost:4321** öffnen. Änderungen an Inhalten werde
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit automatischem Neuladen |
-| `npm test` | 91 automatisierte Tests (Netzwerk, Bewertung, Freitext, Lernlogik, Radar, Labor, Netzplan, Karteikarten, Lernplan, Datenkonsistenz) |
+| `npm test` | 97 automatisierte Tests (Netzwerk, Bewertung, Freitext, Lernlogik, Radar, Labor, Netzplan, Karteikarten, Lernplan, Rechentrainer, Datenkonsistenz) |
 | `npm run validate` | nur die Inhaltsdaten prüfen (IDs, Themen, Punktsummen, Musterlösungen) |
 | `npm run build` | statische Website nach `dist/` erzeugen |
 | `npm run preview` | den Build lokal ansehen (wie später online) |
 | `npm run verify` | Validierung + Tests + Build in einem Schritt |
-| `npm run test:e2e` | 62 Browser-Tests (benötigt `npm run build` und `npm run preview` in einem zweiten Terminal sowie Google Chrome; anderer Pfad über `CHROME_PATH`) |
+| `npm run test:e2e` | 73 Browser-Tests (benötigt `npm run build` und `npm run preview` in einem zweiten Terminal sowie Google Chrome; anderer Pfad über `CHROME_PATH`) |
+| `npm run build:pc` | PC-Version bauen → `release/IT-Pruefungskompass-PC-v<version>.zip` (benötigt zusätzlich [Go](https://go.dev) ≥ 1.22) |
+| `npm run build:trainer` | Rechentrainer aus `scripts/trainers/original/` neu erzeugen (Python 3) |
 
 ## Projektstruktur
 

@@ -3,3 +3,7 @@ dist/
 .astro/
 .env
 .DS_Store
+
+# PC-Version
+desktop/dist/
+release/

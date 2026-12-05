@@ -1,0 +1,50 @@
+IT-PRÜFUNGSKOMPASS – PC-VERSION {version}
+==========================================
+
+Kostenlose Lernplattform für die AP1 (Abschlussprüfung Teil 1) der IT-Berufe –
+als Programm für deinen Windows-PC. Läuft komplett offline.
+
+Enthalten: alle Lernkapitel, Aufgaben, Lernmodus, Übungsprüfungen, Karteikarten,
+Lernplan, IT-Labor, Nachschlagen (Glossar, Formeln, Ports) und die Rechentrainer
+„IPv4 & Subnetting“ und „Dateneinheiten“.
+
+
+SO GEHT'S
+---------
+1. ZIP-Datei entpacken (Rechtsklick → „Alle extrahieren…“),
+   z. B. nach  Dokumente\IT-Pruefungskompass
+
+2. Doppelklick auf  IT-Pruefungskompass.exe
+   → Die App öffnet sich in einem eigenen Fenster (Microsoft Edge oder Google Chrome).
+   → Es wird nichts installiert.
+
+3. Tipp: Rechtsklick auf die .exe → „An Taskleiste anheften“ oder
+   „Senden an“ → „Desktop (Verknüpfung erstellen)“.
+
+
+WINDOWS-WARNUNG BEIM ERSTEN START
+---------------------------------
+Das Programm ist nicht digital signiert. Windows zeigt deshalb evtl.
+„Der Computer wurde durch Windows geschützt“.
+→ „Weitere Informationen“ → „Trotzdem ausführen“.
+
+
+WIE FUNKTIONIERT DAS?
+---------------------
+Die .exe enthält die komplette Website. Sie startet einen kleinen Webserver,
+der nur auf diesem PC erreichbar ist (http://127.0.0.1:47321), und öffnet die
+App im Browser-Fenster. Es werden keine Daten ins Internet gesendet.
+
+Das Programm beendet sich von selbst etwa 3 Minuten, nachdem du das letzte
+Fenster der App geschlossen hast.
+
+
+LERNSTAND
+---------
+• Wird automatisch gespeichert – in einem eigenen Browserprofil unter
+  %LOCALAPPDATA%\IT-Pruefungskompass
+• „Dein Lernstand“ → „Exportieren“ erzeugt eine Sicherungsdatei (.json).
+  Damit nimmst du deinen Stand auf einen anderen PC oder in die Website mit
+  („Importieren“) – inklusive Statistik der Rechentrainer.
+
+Viel Erfolg bei der AP1!

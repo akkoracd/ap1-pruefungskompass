@@ -4,6 +4,39 @@ Kurze Zusammenfassungen jeder abgeschlossenen Entwicklungsphase. Neueste Einträ
 
 ---
 
+## Version 0.4 – Rechentrainer und PC-Version (05.12.2026)
+
+**1. Was wurde verändert?**
+- Die beiden eigenständigen Trainer **„IPv4 & Subnetting“** und **„Dateneinheiten umrechnen“** sind jetzt Teil der Plattform.
+- Neue Seiten: `/trainer` (Übersicht mit Statistik je Aufgabentyp), `/trainer/subnetting`, `/trainer/dateneinheiten`.
+- Die Trainer laufen eingebettet (iframe, gleiche Herkunft), übernehmen Farben, Schrift (IBM Plex) und Hell/Dunkel der Plattform – auch live beim Umschalten.
+- Vorauswahl per Adresse, z. B. `/trainer/subnetting?typ=vlsm`, `/trainer/dateneinheiten?modus=pruefung`.
+- Ein früherer Neuaufbau (v1.0, Vite) wurde verworfen; er liegt im Branch `v1-neuaufbau`.
+
+**2. Neue Funktionen**
+- **Lernstand:** eigener Abschnitt „Rechentrainer“ mit Quote je Aufgabentyp bzw. Schwierigkeit und Prüfungsmodus-Verlauf. Export, Import und Zurücksetzen schließen die Trainer ein (`trainers` im Export, rückwärtskompatibel).
+- **Verweise:** Navigation (Trainieren → Rechentrainer), Startseite, Kapitel „Subnetting“ und „Speichereinheiten“ (Hinweis oben + Schaltfläche unten), IT-Labor-Station Subnetting, Volltextsuche.
+- **PC-Version für Windows:** `IT-Pruefungskompass.exe` (Go, ca. 20 MB) enthält die komplette Website, startet einen Server nur für diesen PC (127.0.0.1:47321) und öffnet die App als eigenes Edge-/Chrome-Fenster mit eigenem Profil. Das Programm beendet sich selbst ca. 3 Minuten nach dem Schließen des letzten Fensters. Programmsymbol aus dem Favicon.
+
+**3. Lerninhalte**
+- Keine neuen Kapitel. Die Trainer ergänzen die Kapitel „Subnetting mit IPv4“ und „Speichereinheiten und Übertragung“ um unbegrenzt viele Übungsaufgaben.
+
+**4. Tests**
+- 6 neue Unit-Tests (insgesamt 97): Konfiguration, unveränderte Kernlogik gegenüber dem Original, 300 Zufallsaufgaben Dateneinheiten und 200 Subnetting-Aufgaben gegen die eigene Musterlösung, robustes Lesen sowie Export/Import der Statistik.
+- 11 neue Browser-Tests (insgesamt 73): Übersicht, Vorauswahl, Einbettung, Lösen, Speichern, Hell/Dunkel, Prüfungsmodus, Lernstand, Export, Kapitelverweis, Smartphone-Breite.
+- Alle 73 Browser-Tests bestehen auch gegen den Server der PC-Version.
+- Typprüfung ohne Fehler, Build mit 121 Seiten.
+
+**5. Offen**
+- Die `.exe` wurde unter Linux gebaut und geprüft (Ressourcen, Fenster-Subsystem), aber noch nicht auf einem echten Windows-PC gestartet.
+- Das Programm ist nicht signiert → Windows-SmartScreen-Hinweis beim ersten Start.
+
+**6. Als Nächstes**
+- Test der PC-Version unter Windows 10/11.
+- Weitere Rechentrainer (Übertragungszeit, Stromkosten/USV, Nutzwertanalyse) nach demselben Muster.
+
+---
+
 ## Version 0.3 – Phase 7: Gesamtprüfung und Dokumentation (01.12.2026)
 
 **1. Was wurde verbessert?**
