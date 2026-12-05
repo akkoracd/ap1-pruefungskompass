@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import SessionStatus from '../../../components/ui/SessionStatus.astro';
+import { archiveYears, exams } from '../../../lib/data';
+
+const analyzedSessions = new Set(exams.map((e) => e.sessionId));
+const years = [...archiveYears].sort((a, b) => b.year - a.year);
+const eraLabel: Record<string, string> = { ap1: 'AP1', uebergang: 'Übergang', 'alte-ao': 'Zwischenprüfung (alte AO)' };
+---
+
+<BaseLayout
+  title="AP1 Prüfungsarchiv 2000–2026"
+  description="Prüfungsarchiv der IT-Berufe von 2000 bis 2026: welche Prüfungen es gab, seit wann die AP1 existiert und wo Originalprüfungen legal erhältlich sind."
+  breadcrumbs={[
+    { label: 'AP1', href: '/ap1' },
+    { label: 'Prüfungsarchiv', href: '/ap1/archiv' },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Prüfungsarchiv</p>
+      <h1>Prüfungsarchiv 2000–2026</h1>
+      <p class="lead">Jedes Jahr hat einen eigenen Bereich. Hier siehst du, welche Prüfung in welchem Zeitraum stattfand – und was davon auf dieser Plattform verfügbar ist.</p>
+    </header>
+
+    <div class="facts-grid">
+      <div class="notice info">
+        <Icon name="info" />
+        <div>
+          <p><strong>Die AP1 gibt es erst seit Herbst 2021.</strong> Bis dahin legten Auszubildende der IT-Berufe nach der Ausbildungsordnung von 1997 eine
+          <em>Zwischenprüfung</em> ab, die nicht in die Abschlussnote einging. Die Jahre 2000–2020 sind deshalb als „Zwischenprüfung (alte AO)“ geführt.</p>
+        </div>
+      </div>
+      <div class="notice">
+        <Icon name="file-lock-2" />
+        <div>
+          <p><strong>Originalprüfungen sind urheberrechtlich geschützt.</strong> Die Aufgabensätze der ZPA Nord-West werden über den
+          <a href="https://www.u-form-shop.de" rel="noopener">u-form Verlag</a> verkauft und hier weder abgebildet noch nachgebaut. Für Prüfungen, die du rechtmäßig besitzt,
+          kannst du lokal Metadaten (Themen, Punkte) erfassen – sie fließen dann automatisch in die <a href="/ap1/statistik">Statistik</a> ein.
+          Anleitung: <code>docs/PRUEFUNGEN-ERFASSEN.md</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="archive">
+        <thead>
+          <tr><th>Jahr</th><th>Prüfungsart</th><th>Zeiträume</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {
+            years.map((y) => (
+              <tr>
+                <td class="mono year">
+                  <a href={`/ap1/archiv/${y.year}`}>{y.year}</a>
+                </td>
+                <td>{eraLabel[y.era]}</td>
+                <td>{y.sessions.length ? y.sessions.map((s) => s.label.replace(` ${y.year}`, '')).join(', ') : '–'}</td>
+                <td>
+                  <div class="chip-row">
+                    {y.sessions.length ? (
+                      y.sessions.map((s) => <SessionStatus status={s.status} analyzed={analyzedSessions.has(s.id)} />)
+                    ) : (
+                      <span class="badge badge-amber">Keine AP1</span>
+                    )}
+                  </div>
+                </td>
+                <td>
+                  <a class="row-link" href={`/ap1/archiv/${y.year}`} aria-label={`Prüfungsjahr ${y.year} öffnen`}>
+                    <Icon name="chevron-right" />
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="faint small">Ausgewertete Originalprüfungen: <strong class="mono">{exams.length}</strong>. Selbst erstellte Übungsprüfungen findest du getrennt davon unter <a href="/ap1/simulation">Prüfungssimulation</a>.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .facts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+  .year a {
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .year a:hover {
+    color: var(--accent);
+  }
+  .archive td {
+    vertical-align: middle;
+  }
+  .row-link {
+    color: var(--text-faint);
+    display: inline-grid;
+  }
+  .small {
+    font-size: 0.82rem;
+  }
+  @media (max-width: 860px) {
+    .facts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

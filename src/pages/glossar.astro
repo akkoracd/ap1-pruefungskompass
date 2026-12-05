@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { glossary, topicById } from '../lib/data';
+
+const letters = [...new Set(glossary.map((g) => g.term[0].toUpperCase()))];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: 'Glossar AP1 IT-Berufe',
+  hasDefinedTerm: glossary.map((g) => ({ '@type': 'DefinedTerm', name: g.term, description: g.definition })),
+};
+---
+
+<BaseLayout
+  title="Glossar – IT-Fachbegriffe für die AP1"
+  description="Fachbegriffe der AP1 kurz und korrekt erklärt: von ARP über RAID bis Werkvertrag. Mit Verweisen auf die passenden Lernkapitel."
+  breadcrumbs={[{ label: 'Glossar', href: '/glossar' }]}
+  jsonLd={jsonLd}
+>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Nachschlagen</p>
+      <h1>Glossar</h1>
+      <p class="lead">{glossary.length} Fachbegriffe, knapp und prüfungsgenau definiert.</p>
+    </header>
+    <div class="field search">
+      <label for="g-q">Begriff suchen</label>
+      <input id="g-q" type="search" placeholder="z. B. Hypervisor" autocomplete="off" />
+    </div>
+    <nav class="letters" aria-label="Buchstaben">{letters.map((l) => <a href={`#buchstabe-${l}`}>{l}</a>)}</nav>
+    {
+      letters.map((l) => (
+        <section class="letter-block" id={`buchstabe-${l}`}>
+          <h2 class="mono">{l}</h2>
+          <dl>
+            {glossary
+              .filter((g) => g.term[0].toUpperCase() === l)
+              .map((g) => (
+                <div class="entry" data-search={`${g.term} ${g.definition}`.toLowerCase()} id={g.term.toLowerCase().replace(/[^a-z0-9äöü]+/g, '-')}>
+                  <dt>{g.term}</dt>
+                  <dd>
+                    {g.definition}
+                    {g.topics.length > 0 && (
+                      <span class="refs">
+                        {g.topics.map((t) => (
+                          <a href={`/themen#${t}`}>{topicById(t)?.title ?? t}</a>
+                        ))}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById('g-q') as HTMLInputElement;
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('.entry').forEach((e) => (e.hidden = !!term && !e.dataset.search!.includes(term)));
+    document.querySelectorAll<HTMLElement>('.letter-block').forEach((b) => (b.hidden = !b.querySelector('.entry:not([hidden])')));
+  });
+</script>
+
+<style>
+  .narrow {
+    max-width: 52rem;
+  }
+  .search {
+    margin-bottom: var(--space-4);
+  }
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: var(--space-6);
+  }
+  .letters a {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .letters a:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .letter-block {
+    margin-bottom: var(--space-6);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .letter-block h2 {
+    color: var(--accent);
+    font-size: var(--step-2);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: var(--space-2);
+  }
+  dl {
+    margin: 0;
+  }
+  .entry {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+  }
+</style>

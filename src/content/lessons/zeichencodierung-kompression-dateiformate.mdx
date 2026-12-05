@@ -1,0 +1,166 @@
+---
+title: Zahlensysteme, Zeichencodierung, Prüfziffern, Kompression und Dateiformate
+description: Binär, Hexadezimal und Zweierpotenzen, ASCII, Unicode und UTF-8, EAN- und QR-Code, verlustfreie und verlustbehaftete Kompression sowie gängige Dateiformate.
+area: hardware
+topics: [zeichencodierung, multimedia-formate]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 35
+sources:
+  - title: The Unicode Standard
+    url: https://www.unicode.org/standard/standard.html
+  - title: RFC 3629 – UTF-8, a transformation format of ISO 10646
+    url: https://www.rfc-editor.org/rfc/rfc3629
+  - title: ISO/IEC 18004 – QR Code bar code symbology specification
+  - title: GS1 Germany – Prüfziffernberechnung (GTIN/EAN)
+    url: https://www.gs1-germany.de/
+  - title: Huffman, D. A. (1952) – A Method for the Construction of Minimum-Redundancy Codes. Proceedings of the IRE 40(9)
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Ein Rechner kennt nur zwei Zustände: 0 und 1. Damit daraus Zahlen, Buchstaben, Bilder und Töne werden, braucht es **Codes** – Vereinbarungen, welches Bitmuster was bedeutet. Und weil Speicherplatz und Bandbreite begrenzt sind, werden Daten **komprimiert**. Der Multimedia-Cluster war laut externer Auswertung in sechs von elf AP1-Prüfungen vertreten; Einzelthemen waren u. a. ASCII, QR-Codes, Zweierpotenzen und Dateiformate. Größen- und Übertragungsberechnungen stehen im Kapitel [Speichereinheiten und Übertragung](/lernen/speichereinheiten-uebertragung).
+
+## Grundlagen
+
+### Zahlensysteme
+
+| Dezimal | Binär | Hexadezimal |
+|---|---|---|
+| 0 | 0000 | 0 |
+| 9 | 1001 | 9 |
+| 10 | 1010 | A |
+| 15 | 1111 | F |
+| 200 | 1100 1000 | C8 |
+| 255 | 1111 1111 | FF |
+
+- **Binär → Dezimal:** Stellenwerte addieren: 1011₂ = 8 + 0 + 2 + 1 = **11**.
+- **Hex → Dezimal:** 3F₁₆ = 3 · 16 + 15 = **63**.
+- **Binär ↔ Hex:** Je **4 Bit** ergeben **eine Hex-Ziffer** (1100 1000 = C8). Deshalb sind MAC- und IPv6-Adressen hexadezimal notiert.
+
+### Zweierpotenzen
+
+| 2ⁿ | Wert | Bedeutung |
+|---|---|---|
+| 2⁸ | 256 | Werte in einem Byte (0–255) |
+| 2¹⁰ | 1.024 | 1 KiB |
+| 2¹⁶ | 65.536 | Anzahl TCP/UDP-Ports (0–65535) |
+| 2²⁴ | 16.777.216 | Farben bei 24 Bit Farbtiefe |
+| 2³² | 4.294.967.296 | IPv4-Adressen |
+
+Mit **n Bit** lassen sich **2ⁿ verschiedene Werte** darstellen. Um 3.000 Artikel zu nummerieren, braucht man 12 Bit (2¹¹ = 2.048 reicht nicht, 2¹² = 4.096 reicht).
+
+### Zeichencodierung
+
+| Code | Bit je Zeichen | Umfang | Bemerkung |
+|---|---|---|---|
+| **ASCII** | 7 | 128 Zeichen | Buchstaben ohne Umlaute, Ziffern, Satz- und Steuerzeichen; 'A' = 65 = 41₁₆ |
+| **ISO 8859-1 / -15** (Latin-1/-9) | 8 | 256 Zeichen | westeuropäische Umlaute; -15 enthält das €-Zeichen |
+| **Unicode** | – | über 150.000 Zeichen | Zeichensatz: jedem Zeichen ist ein **Codepunkt** zugeordnet (U+00E4 = ä) |
+| **UTF-8** | 8 bis 32 (1–4 Byte) | ganz Unicode | ASCII-kompatibel; Standard im Web |
+| **UTF-16** | 16 oder 32 | ganz Unicode | intern u. a. in Windows und Java |
+
+In UTF-8 belegen ASCII-Zeichen **1 Byte**, Umlaute wie „ä“ **2 Byte**, das „€“ **3 Byte**, viele Emojis **4 Byte**.
+
+<Callout type="merke">
+**Unicode** ist der Zeichensatz (welche Zeichen und welche Nummer), **UTF-8** die Codierung (wie die Nummer als Bytes gespeichert wird). Falsch interpretierte Codierung erzeugt „Zeichensalat“ wie „GrÃ¼ÃŸe“ statt „Grüße“: UTF-8-Bytes wurden als Latin-1 gelesen.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Prüfziffern: EAN und IBAN
+
+Prüfziffern erkennen Eingabe- und Lesefehler. Beim **EAN-13** (GTIN) werden die ersten 12 Ziffern abwechselnd mit **1 und 3** gewichtet und addiert; die Prüfziffer ergänzt die Summe zum nächsten Vielfachen von 10.
+
+Beispiel: Prüfziffer für die Ziffernfolge 400638133393
+
+| Ziffer | 4 | 0 | 0 | 6 | 3 | 8 | 1 | 3 | 3 | 3 | 9 | 3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Gewicht | 1 | 3 | 1 | 3 | 1 | 3 | 1 | 3 | 1 | 3 | 1 | 3 |
+| Produkt | 4 | 0 | 0 | 18 | 3 | 24 | 1 | 9 | 3 | 9 | 9 | 9 |
+
+Summe = 89 → nächstes Vielfaches von 10 ist 90 → **Prüfziffer 1** → 4006381333931.
+
+Die **IBAN** enthält zwei Prüfziffern nach dem Verfahren Modulo 97: Eine Zahlendreher-Eingabe fällt so fast immer auf, bevor Geld falsch überwiesen wird.
+
+### QR-Code
+
+Ein QR-Code ist ein **zweidimensionaler Code** aus schwarzen und weißen Modulen. Drei große **Positionsmarker** in den Ecken erlauben das Lesen aus jedem Winkel. Je nach **Version** (1 bis 40) hat er 21 × 21 bis 177 × 177 Module und kann bis zu einigen tausend Zeichen aufnehmen (z. B. URL, WLAN-Zugangsdaten, Kontaktdaten). Dank **Reed-Solomon-Fehlerkorrektur** bleibt er lesbar, auch wenn ein Teil verdeckt oder beschädigt ist:
+
+| Stufe | L | M | Q | H |
+|---|---|---|---|---|
+| wiederherstellbar ca. | 7 % | 15 % | 25 % | 30 % |
+
+Höhere Fehlerkorrektur kostet Platz: Bei gleicher Größe passen weniger Daten hinein. Sicherheitsaspekt: Ein QR-Code zeigt sein Ziel nicht an – manipulierte Codes können auf Phishing-Seiten führen („Quishing“).
+
+### Kompression
+
+| | **Verlustfrei** | **Verlustbehaftet** |
+|---|---|---|
+| Prinzip | Redundanz entfernen; Original exakt wiederherstellbar | für Menschen kaum wahrnehmbare Informationen weglassen |
+| Verfahren | Lauflängenkodierung (RLE), Huffman, LZ77/LZW | Transformation und Quantisierung (z. B. DCT), psychoakustisches Modell |
+| Formate | ZIP, 7z, PNG, GIF, FLAC, TIFF (LZW) | JPEG, MP3, AAC, H.264/H.265, AV1, WebP (verlustbehaftet) |
+| Einsatz | Programme, Dokumente, Datenbanken, Screenshots | Fotos, Musik, Video, Streaming |
+
+**Lauflängenkodierung:** `WWWWBBBWW` → `4W3B2W` – lohnt sich nur bei vielen Wiederholungen.
+
+**Huffman-Codierung:** Häufige Zeichen erhalten **kurze**, seltene **lange** Bitfolgen (präfixfrei: kein Code ist Anfang eines anderen). Für „ABRACADABRA“ (A 5×, B 2×, R 2×, C 1×, D 1×) ergibt sich z. B. A = 0, B = 110, R = 111, C = 100, D = 101 – zusammen **23 Bit** statt 33 Bit mit festen 3 Bit je Zeichen oder 88 Bit in 8-Bit-ASCII.
+
+<Callout type="achtung">
+Wiederholtes Speichern als JPEG verschlechtert das Bild jedes Mal ein wenig (Generationsverlust). Bereits komprimierte Dateien (JPEG, MP4, ZIP) lassen sich mit ZIP kaum weiter verkleinern.
+</Callout>
+
+### Raster- und Vektorgrafik
+
+- **Rastergrafik** (Pixel): Fotos; Formate JPEG, PNG, GIF, WebP, TIFF; beim Vergrößern pixelig. Größe = Breite · Höhe · Farbtiefe: 1920 · 1080 · 3 Byte = 6.220.800 Byte ≈ 5,93 MiB unkomprimiert.
+- **Vektorgrafik** (geometrische Formen): Logos, Pläne, Schriften; Formate SVG, EPS, PDF; beliebig skalierbar ohne Qualitätsverlust.
+
+### Audio und Video
+
+Audio wird durch **Abtastung** (Samplingrate, z. B. 44,1 kHz) und **Quantisierung** (Bittiefe, z. B. 16 Bit) digitalisiert. Eine Minute CD-Qualität in Stereo: 44.100 · 16 Bit · 2 Kanäle · 60 s = 10.584.000 Byte ≈ 10,6 MB. Video besteht aus Einzelbildern; unkomprimiert hätte eine Minute Full HD mit 25 Bildern pro Sekunde rund 9,3 GB – daher sind Videocodecs wie H.264 unverzichtbar. Ein Containerformat (MP4, MKV) bündelt Video, Audio und Untertitel.
+
+### Weitere Dateiformate
+
+| Format | Zweck |
+|---|---|
+| PDF/A | Langzeitarchivierung (eingebettete Schriften, keine externen Abhängigkeiten) |
+| CSV | Tabellendaten als Text, Trennzeichen Komma oder Semikolon |
+| JSON, XML | strukturierte Daten zum Austausch zwischen Programmen |
+| DOCX, XLSX | Office-Dokumente (gezippte XML-Dateien, Office Open XML) |
+| ODT, ODS | OpenDocument (offener ISO-Standard) |
+
+## Praxisbeispiel
+
+Ein Kunde möchte Gäste mit einem QR-Code ins WLAN lassen und ihn auf Tischaufsteller drucken. Gewählt wird Fehlerkorrektur **M**, damit kleine Verschmutzungen nichts ausmachen. Das Logo des Hotels wird als SVG geliefert, damit es auf Aufstellern und Plakaten scharf bleibt, die Fotos für die Webseite als komprimierte JPEG- bzw. WebP-Dateien. Die Gäste-WLAN-Daten werden in UTF-8 codiert, damit der Umlaut im Netzwerknamen „Gäste“ korrekt erscheint.
+
+## Prüfungsrelevanz
+
+Laut [Themen-Radar](/ap1/themen-radar) kamen QR-Codes zweimal, ASCII, Zweierpotenzen und Dateiformate je einmal vor, Dateigrößenberechnungen sogar viermal. Typisch: Umrechnungen zwischen Zahlensystemen, Unterschiede der Codierungen, Vorteile eines QR-Codes, Wahl eines Dateiformats mit Begründung.
+
+## Typische Prüfungsfragen
+
+- Rechnen Sie die Dezimalzahl 200 in das Binär- und Hexadezimalsystem um.
+- Wie viele Bit werden für 3.000 unterschiedliche Werte benötigt?
+- Erläutern Sie den Unterschied zwischen ASCII und UTF-8.
+- Berechnen Sie die Prüfziffer der EAN.
+- Nennen Sie zwei Vorteile eines QR-Codes gegenüber einem Barcode.
+- Unterscheiden Sie verlustfreie und verlustbehaftete Kompression mit je zwei Formaten.
+
+## Häufige Fehler
+
+- **Unicode und UTF-8** gleichsetzen.
+- **ASCII als 8-Bit-Code** bezeichnen – ASCII hat 7 Bit.
+- **2ⁿ − 1 und 2ⁿ** verwechseln: Mit 8 Bit gibt es 256 Werte, der größte ist 255.
+- **PNG als verlustbehaftet** einordnen oder JPEG für Screenshots mit Text empfehlen.
+- **Bit und Byte** bei Größenberechnungen vertauschen.
+
+## Zusammenfassung
+
+- n Bit → 2ⁿ Werte; 4 Bit = 1 Hex-Ziffer.
+- ASCII 7 Bit, 128 Zeichen; Unicode = Zeichensatz, UTF-8 = Codierung mit 1–4 Byte.
+- EAN-13: Gewichte 1 und 3, Ergänzung zum Vielfachen von 10; QR-Code mit Fehlerkorrektur L/M/Q/H.
+- Verlustfrei (ZIP, PNG, FLAC; RLE, Huffman) vs. verlustbehaftet (JPEG, MP3, H.264).
+- Raster vs. Vektor; Audio über Samplingrate, Bittiefe und Kanäle berechnen.

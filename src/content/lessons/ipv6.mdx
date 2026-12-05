@@ -1,0 +1,152 @@
+---
+title: IPv6 – Aufbau, Kürzung und Adresstypen
+description: IPv6 verständlich – 128-Bit-Adressen, Kürzungsregeln, Präfix und Interface-ID, Adresstypen, SLAAC und Unterschiede zu IPv4, mit interaktivem Kürz-Werkzeug.
+area: netzwerk
+topics: [ipv6]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 15
+sources:
+  - title: RFC 8200 – Internet Protocol, Version 6 (IPv6) Specification
+    url: https://www.rfc-editor.org/rfc/rfc8200
+  - title: RFC 4291 – IP Version 6 Addressing Architecture
+    url: https://www.rfc-editor.org/rfc/rfc4291
+  - title: RFC 5952 – A Recommendation for IPv6 Address Text Representation
+    url: https://www.rfc-editor.org/rfc/rfc5952
+  - title: RFC 4862 – IPv6 Stateless Address Autoconfiguration
+    url: https://www.rfc-editor.org/rfc/rfc4862
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Ipv6Tool from '../../components/interactive/Ipv6Tool.astro';
+
+## Überblick
+
+IPv4 bietet rund 4,3 Milliarden Adressen (2<sup>32</sup>) – zu wenig für die Zahl vernetzter Geräte. IPv6 vergrößert den Adressraum auf **2<sup>128</sup>** Adressen und vereinfacht dabei einiges: kein NAT mehr nötig, automatische Adresskonfiguration, keine Broadcasts. Viele Provider vergeben heute IPv6, und Windows wie Linux bevorzugen IPv6, wenn es verfügbar ist. Wer Arbeitsplätze einrichtet, muss IPv6-Adressen lesen, kürzen und einordnen können.
+
+## Grundlagen
+
+### Schreibweise
+
+Eine IPv6-Adresse ist **128 Bit** lang und wird in **acht Blöcke zu je 16 Bit** geteilt. Jeder Block wird als **vier Hexadezimalziffern** geschrieben, Blöcke werden durch Doppelpunkte getrennt:
+
+```text
+2001:0db8:0000:0000:00a1:0000:0000:0042
+```
+
+Eine Hex-Ziffer steht für 4 Bit (0–9, a–f). 4 Ziffern × 8 Blöcke × 4 Bit = 128 Bit.
+
+### Die zwei Kürzungsregeln
+
+1. **Führende Nullen** in einem Block dürfen weggelassen werden: `0db8` → `db8`, `00a1` → `a1`, `0000` → `0`.
+2. **Eine** zusammenhängende Folge von Null-Blöcken darf durch `::` ersetzt werden – aber **nur einmal** pro Adresse, sonst wäre nicht mehr eindeutig, wie viele Nullblöcke wo fehlen.
+
+Angewendet auf das Beispiel:
+
+```text
+2001:0db8:0000:0000:00a1:0000:0000:0042
+2001:db8:0:0:a1:0:0:42        (Regel 1)
+2001:db8::a1:0:0:42           (Regel 2, erste von zwei gleich langen Nullfolgen)
+```
+
+<Callout type="merke" title="Regeln nach RFC 5952">
+Die empfohlene Darstellung kürzt immer die **längste** Nullfolge (bei Gleichstand die erste), ersetzt **keinen einzelnen** Nullblock durch `::` und verwendet Kleinbuchstaben. Mehrere Kürzungen sind technisch eindeutig erlaubt, in der Prüfung wird aber meist die maximal gekürzte Form erwartet.
+</Callout>
+
+### Präfix und Interface-ID
+
+Wie bei IPv4 gibt die Präfixlänge den Netzanteil an. In lokalen Netzen ist **/64 der Standard**: Die ersten 64 Bit bilden das Netzpräfix, die letzten 64 Bit die **Interface-ID** des Geräts.
+
+```text
+2001:db8:ab:12 : 3e52:82ff:fe1a:7f04  /64
+└── Präfix ───┘  └── Interface-ID ───┘
+```
+
+Unternehmen erhalten vom Provider typischerweise ein /48 oder /56. Aus einem /48 lassen sich 2<sup>64 − 48</sup> = 2<sup>16</sup> = **65 536 Subnetze** mit je /64 bilden.
+
+## Ausführliche Erklärung
+
+### Adresstypen
+
+| Typ | Präfix | Beispiel | Bedeutung |
+|---|---|---|---|
+| Global Unicast | 2000::/3 | 2a01:4f8::1 | weltweit eindeutig und routbar (entspricht öffentlicher IPv4) |
+| Link-Local | fe80::/10 | fe80::1c2:3ff:fe4d:5e6f | nur im eigenen Segment gültig, jede IPv6-Schnittstelle hat eine |
+| Unique Local | fc00::/7 (genutzt: fd00::/8) | fd12:3456:789a::10 | intern, nicht im Internet geroutet (ähnlich privaten IPv4-Bereichen) |
+| Multicast | ff00::/8 | ff02::1 | an eine Gruppe; ff02::1 = alle Knoten im Segment |
+| Loopback | ::1/128 | ::1 | der eigene Rechner (wie 127.0.0.1) |
+| Unspezifiziert | ::/128 | :: | „keine Adresse“, z. B. beim Start |
+| Dokumentation | 2001:db8::/32 | 2001:db8::42 | für Beispiele in Büchern und Prüfungen |
+
+<Callout type="achtung">
+IPv6 kennt **keinen Broadcast**. Aufgaben, für die IPv4 Broadcasts nutzt, erledigt IPv6 über Multicast-Adressen. Deshalb gibt es auch keine „Broadcastadresse“ eines IPv6-Subnetzes.
+</Callout>
+
+### Wie ein Gerät zu seiner IPv6-Adresse kommt
+
+- **SLAAC** (Stateless Address Autoconfiguration): Der Router sendet *Router Advertisements* mit dem Präfix. Das Gerät bildet die Interface-ID selbst – zufällig (Privacy Extensions, heute Standard bei Clients) oder aus der MAC-Adresse (EUI-64).
+- **DHCPv6:** Ein Server vergibt Adressen zentral, ähnlich wie bei IPv4. Er kann auch zusätzlich zu SLAAC nur Informationen wie DNS-Server liefern.
+- **Manuell:** üblich bei Servern und Routern.
+
+Die Link-Local-Adresse (fe80::…) bildet jedes Gerät immer selbst, auch ohne Router.
+
+### Vergleich mit IPv4
+
+| Merkmal | IPv4 | IPv6 |
+|---|---|---|
+| Adresslänge | 32 Bit | 128 Bit |
+| Schreibweise | dezimal, Punkte | hexadezimal, Doppelpunkte |
+| Broadcast | ja | nein (Multicast) |
+| Adressauflösung | ARP | Neighbor Discovery (NDP, über ICMPv6) |
+| Autokonfiguration | DHCP, APIPA | SLAAC, DHCPv6, Link-Local |
+| NAT | üblich | grundsätzlich nicht nötig |
+| Header | variabel, mit Prüfsumme | feste 40 Byte, ohne Prüfsumme |
+
+Im Übergang laufen beide Protokolle meist parallel (**Dual Stack**).
+
+## Visualisierung
+
+Gib eine IPv6-Adresse ein – gekürzt oder ausgeschrieben. Das Werkzeug zeigt die vollständige und die gekürzte Form, den Adresstyp und die Trennung in Präfix und Interface-ID.
+
+<Ipv6Tool />
+
+## Praxisbeispiel
+
+Ein Kunde erhält von seinem Provider das Präfix `2001:db8:4a00::/48` und möchte für Verwaltung, Lager und Gäste getrennte Netze. Mit /64-Subnetzen bleibt der vierte Block frei für die Netznummer:
+
+| Netz | Präfix |
+|---|---|
+| Verwaltung | 2001:db8:4a00:10::/64 |
+| Lager | 2001:db8:4a00:20::/64 |
+| Gäste | 2001:db8:4a00:30::/64 |
+
+Die Clients konfigurieren sich per SLAAC selbst. `ipconfig` unter Windows zeigt danach typischerweise mehrere IPv6-Adressen: eine Link-Local-Adresse (fe80::), eine globale Adresse und eine temporäre Adresse aus den Privacy Extensions.
+
+## Prüfungsrelevanz
+
+Im Rahmen von IP-Konfiguration und Netzwerkanbindung werden IPv6-Grundlagen erwartet. Besonders prüfungsfest sind die Kürzungsregeln (in beide Richtungen), das Erkennen von Adresstypen und die Berechnung, wie viele /64-Subnetze ein Präfix enthält.
+
+## Typische Prüfungsfragen
+
+- Kürzen Sie die Adresse `fe80:0000:0000:0000:0204:61ff:fe9d:f156` so weit wie möglich.
+- Schreiben Sie `2001:db8::8:800:200c:417a` vollständig aus.
+- Nennen Sie zwei Vorteile von IPv6 gegenüber IPv4.
+- Um welchen Adresstyp handelt es sich bei `fd00::1`, `fe80::1` und `ff02::1`?
+- Wie viele /64-Subnetze enthält ein /56-Präfix?
+
+## Häufige Fehler
+
+- **`::` zweimal verwenden** – die Adresse wird mehrdeutig.
+- **Nullen am Ende eines Blocks streichen:** `0db8` wird zu `db8`, aber `db80` bleibt `db80`.
+- **Blöcke falsch zählen** beim Expandieren: Es müssen immer genau acht Blöcke herauskommen.
+- **Broadcastadresse für IPv6 angeben.**
+- **Link-Local mit Unique Local verwechseln:** fe80 = nur im Segment, fd00 = intern routbar.
+
+## Zusammenfassung
+
+- 128 Bit, acht Blöcke à 16 Bit in Hex-Schreibweise.
+- Kürzen: führende Nullen weglassen, längste Nullfolge einmal durch `::` ersetzen.
+- Standard-Subnetz /64: 64 Bit Präfix + 64 Bit Interface-ID.
+- Wichtige Typen: 2000::/3 global, fe80::/10 Link-Local, fd00::/8 Unique Local, ff00::/8 Multicast, ::1 Loopback.
+- Kein Broadcast, keine ARP – stattdessen Multicast und Neighbor Discovery.

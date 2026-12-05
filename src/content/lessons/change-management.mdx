@@ -1,0 +1,121 @@
+---
+title: Change Management – Veränderungen begleiten
+description: Veränderungsprozesse nach Lewin und Kotter, Ursachen von Widerstand, Promotoren und Opponenten, Kaizen sowie der Change-Prozess im IT-Service-Management.
+area: service
+topics: [veraenderungsprozesse, change-management]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 40
+sources:
+  - title: Lewin, K. (1947) – Frontiers in Group Dynamics. Human Relations 1(1)
+  - title: Kotter, J. P. (1996) – Leading Change. Harvard Business School Press
+  - title: AXELOS – ITIL 4 Foundation, Practice „Change Enablement“
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Eine Verwaltung führt eine elektronische Akte ein. Technisch ist alles bereit – doch nach drei Monaten drucken viele Mitarbeitende Dokumente weiter aus, legen Papierordner an und umgehen das System. Das Projekt ist nicht an der Technik gescheitert, sondern an den **Menschen**. **Change Management** sorgt dafür, dass Veränderungen angenommen werden. In der AP1 kam es laut externer Auswertung in den Prüfungen 2025 und 2026 vor.
+
+Der Begriff hat in der IT zwei Bedeutungen, die man trennen muss:
+
+| | **Organisatorisches Change Management** | **Change Management im ITSM** (ITIL: Change Enablement) |
+|---|---|---|
+| Gegenstand | Menschen und Organisation in einer Veränderung | geplante Änderungen an IT-Systemen |
+| Ziel | Akzeptanz, Beteiligung, nachhaltige Umstellung | Risiko minimieren, Störungen vermeiden |
+| Beispiel | Einführung eines neuen Ticketsystems begleiten | Firewall-Regel ändern, Update einspielen |
+
+## Grundlagen
+
+### Das Drei-Phasen-Modell nach Lewin
+
+<Figure caption="Lewins Modell: Erst muss der alte Zustand „aufgetaut“ werden, dann folgt die Veränderung, dann wird der neue Zustand gefestigt.">
+<svg viewBox="0 0 640 140" width="640" role="img" aria-label="Drei Phasen: Unfreeze auftauen, Change verändern, Refreeze einfrieren">
+  <style>{`.p{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .h{fill:var(--amber);font:700 14px var(--font-sans);text-anchor:middle} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .l{stroke:var(--text-muted);stroke-width:1.5}`}</style>
+  <rect x="10" y="20" width="190" height="100" rx="10" class="p"/><text x="105" y="48" class="h">Unfreeze</text><text x="105" y="72" class="t">Notwendigkeit erklären,</text><text x="105" y="90" class="t">Betroffene einbeziehen</text>
+  <rect x="225" y="20" width="190" height="100" rx="10" class="p"/><text x="320" y="48" class="h">Change</text><text x="320" y="72" class="t">neue Abläufe einführen,</text><text x="320" y="90" class="t">schulen, unterstützen</text>
+  <rect x="440" y="20" width="190" height="100" rx="10" class="p"/><text x="535" y="48" class="h">Refreeze</text><text x="535" y="72" class="t">Neues verankern,</text><text x="535" y="90" class="t">Rückfall verhindern</text>
+  <path d="M200 70h25M415 70h25" class="l"/>
+</svg>
+</Figure>
+
+Kurt Lewin beschrieb Veränderung in drei Phasen: **Auftauen** (Unfreeze) – die Notwendigkeit wird erkannt, der bisherige Zustand infrage gestellt; **Verändern** (Change/Move) – neue Verhaltensweisen werden eingeführt und erprobt; **Einfrieren** (Refreeze) – das Neue wird zur Routine, etwa durch angepasste Prozesse, Anleitungen und das Abschalten des Altsystems.
+
+### Kotters acht Schritte
+
+John P. Kotter beschreibt ein ausführlicheres Vorgehen: (1) Dringlichkeit erzeugen, (2) Führungskoalition bilden, (3) Vision entwickeln, (4) Vision kommunizieren, (5) Hindernisse beseitigen und Mitarbeitende befähigen, (6) kurzfristige Erfolge sichtbar machen, (7) Erfolge ausbauen, (8) Veränderung in der Kultur verankern.
+
+### Kaizen und kontinuierliche Verbesserung
+
+**Kaizen** (japanisch für „Veränderung zum Besseren“) setzt nicht auf große Umbrüche, sondern auf **viele kleine, ständige Verbesserungen** durch alle Mitarbeitenden. In Deutschland spricht man vom **kontinuierlichen Verbesserungsprozess (KVP)**; methodisch passt dazu der [PDCA-Zyklus](/lernen/qualitaetsmanagement-und-softwaretests).
+
+## Ausführliche Erklärung
+
+### Warum Menschen Widerstand leisten
+
+Widerstand ist normal und oft ein Hinweis auf berechtigte Sorgen. Typische Ursachen:
+
+| Ursache | Beispiel | Gegenmaßnahme |
+|---|---|---|
+| **Angst vor Kompetenzverlust** | „Im alten System war ich die Expertin.“ | Schulung, Erfahrene als Multiplikatoren einsetzen |
+| **Wissenslücken, Unsicherheit** | „Ich weiß nicht, wie das geht.“ | frühzeitige Information, Anleitungen, Ansprechpartner |
+| **Mehraufwand** | „Jetzt muss ich alles doppelt erfassen.“ | Übergangszeit planen, Prozesse vereinfachen |
+| **Angst vor Kontrolle oder Jobverlust** | „Wird jetzt gemessen, wie schnell ich arbeite?“ | offene Kommunikation, Betriebsrat einbeziehen |
+| **Schlechte Erfahrungen** | „Das letzte Projekt war ein Chaos.“ | Erfolge zeigen, Pilotgruppe, ernst nehmen |
+| **Fehlende Beteiligung** | „Uns hat keiner gefragt.“ | Betroffene früh einbinden, Feedback umsetzen |
+
+<Callout type="merke">
+Widerstand zeigt sich nicht nur offen (Kritik, Ablehnung), sondern auch **verdeckt**: Dienst nach Vorschrift, Umgehen des Systems, „Vergessen“. Er wird nicht gebrochen, sondern **ernst genommen** – Ursache klären, informieren, beteiligen.
+</Callout>
+
+### Promotoren und Opponenten
+
+- **Promotoren** treiben die Veränderung voran: *Machtpromotoren* (Führungskräfte mit Entscheidungsbefugnis und Budget), *Fachpromotoren* (Experten mit Wissen), *Prozesspromotoren* (vermitteln zwischen Beteiligten).
+- **Opponenten** lehnen die Veränderung ab. Nicht jeder Opponent ist ein „Gegner“ – Kritiker zeigen oft Schwachstellen auf, die man beheben sollte.
+
+Bewährt ist, Promotoren sichtbar zu machen und **Key User** aus den Fachabteilungen früh einzubinden: Sie testen, geben Feedback und unterstützen später ihre Kolleginnen und Kollegen.
+
+### Change im IT-Service-Management
+
+Im ITSM ist ein **Change** eine geplante Änderung an der IT-Infrastruktur. ITIL unterscheidet:
+
+| Art | Merkmal | Beispiel |
+|---|---|---|
+| **Standard-Change** | vorab genehmigt, geringes Risiko, Routine | neuen Benutzer anlegen |
+| **Normaler Change** | wird bewertet und genehmigt (ggf. durch ein Change Advisory Board) | Mailserver migrieren |
+| **Notfall-Change** | muss sofort umgesetzt werden | kritische Sicherheitslücke schließen |
+
+Jeder Change wird beantragt, auf Risiko und Auswirkung bewertet, genehmigt, geplant (mit **Rückfallplan**), umgesetzt, getestet und dokumentiert. Mehr zur Abgrenzung von Incident und Problem im Kapitel [Incident-Management](/lernen/incident-management-und-sla).
+
+## Praxisbeispiel
+
+Die Verwaltung startet neu: Die Amtsleitung erklärt in einer Versammlung, warum die E-Akte nötig ist (Fristen, Platz, Homeoffice). Aus jedem Sachgebiet testet ein Key User vier Wochen lang und schlägt Verbesserungen vor; zwei davon werden umgesetzt. Schulungen finden in kleinen Gruppen statt, ein Ansprechpartner sitzt in den ersten zwei Wochen vor Ort. Nach drei Monaten werden die Papierregistraturen geschlossen – der Rückweg ist versperrt (Refreeze).
+
+## Prüfungsrelevanz
+
+Change Management war laut [Themen-Radar](/ap1/themen-radar) in den Prüfungen 2025 und 2026 vertreten. Gefragt werden Ursachen von Widerständen, Maßnahmen dagegen und Phasenmodelle – meist bezogen auf ein IT-Einführungsprojekt im Szenario.
+
+## Typische Prüfungsfragen
+
+- Nennen Sie drei Ursachen für Widerstände gegen das neue System.
+- Beschreiben Sie je eine Maßnahme gegen diese Widerstände.
+- Erläutern Sie das Drei-Phasen-Modell nach Lewin am Beispiel.
+- Unterscheiden Sie Machtpromotor und Fachpromotor.
+- Erläutern Sie den Unterschied zwischen einem Standard-Change und einem Notfall-Change.
+
+## Häufige Fehler
+
+- **Organisatorisches Change Management mit ITIL-Change verwechseln.**
+- **Widerstand als „unwillig“ abtun**, statt Ursachen zu nennen.
+- **Nur technische Maßnahmen** vorschlagen, wenn nach dem Umgang mit Menschen gefragt ist.
+- **Refreeze vergessen** – ohne Verankerung kehren alte Gewohnheiten zurück.
+
+## Zusammenfassung
+
+- Change Management begleitet Menschen durch Veränderungen; im ITSM steuert es Änderungen an Systemen.
+- Lewin: Unfreeze – Change – Refreeze. Kotter: acht Schritte von Dringlichkeit bis Verankerung.
+- Widerstände haben Ursachen (Kompetenzverlust, Wissenslücken, Mehraufwand, Angst, Erfahrungen) – informieren, beteiligen, schulen.
+- Promotoren und Key User nutzen; Kaizen/KVP für kleine, stetige Verbesserungen.

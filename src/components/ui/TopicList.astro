@@ -1,0 +1,152 @@
+---
+/** Liste von Themen mit Status (Kapitel vorhanden / in Vorbereitung), Relevanz und Aufgabenanzahl. */
+import type { Topic } from '../../lib/schemas';
+import { areaById, catalog, tasks, tasksForTopic } from '../../lib/data';
+import { quizTaskIds } from '../../lib/learning';
+import Icon from './Icon.astro';
+
+interface Props {
+  topics: Topic[];
+  lessonByTopic: Record<string, { id: string; title: string; topics?: string[] }>;
+  showArea?: boolean;
+}
+const { topics, lessonByTopic, showArea = false } = Astro.props;
+const relLabel = { kern: 'Kernthema AP1', ergaenzend: 'Ergänzend', wiso: 'WiSo · AP2' } as const;
+const relClass = { kern: 'badge-accent', ergaenzend: '', wiso: 'badge-amber' } as const;
+---
+
+<ul class="topic-list">
+  {
+    topics.map((t) => {
+      const lesson = lessonByTopic[t.id];
+      const n = tasksForTopic(t.id).length;
+      return (
+        <li
+          id={t.id}
+          class="topic"
+          data-area={t.area}
+          data-relevance={t.relevance}
+          data-katalog={t.katalog ?? ''}
+          data-has-lesson={lesson ? '1' : '0'}
+          data-search={`${t.title} ${t.summary}`.toLowerCase()}
+        >
+          <div class="topic-main">
+            <h3 class="topic-title">{lesson ? <a href={`/lernen/${lesson.id}`}>{t.title}</a> : t.title}</h3>
+            <p class="topic-summary">{t.summary}</p>
+            <div class="chip-row">
+              <span class={`badge ${relClass[t.relevance]}`}>{relLabel[t.relevance]}</span>
+              {showArea && <span class="badge">{areaById(t.area)?.navTitle}</span>}
+              {t.katalog && <span class="badge" title="Bereich im Prüfungskatalog">{catalog.katalog[t.katalog]}</span>}
+            </div>
+          </div>
+          <div class="topic-side">
+            {lesson ? (
+              <a class="status ok" href={`/lernen/${lesson.id}`} data-lesson={lesson.id} data-quiz={quizTaskIds(lesson.topics ?? [], tasks).join(',')}>
+                <Icon name="book-open" size={15} /> <span class="st-label">Kapitel lesen</span>
+              </a>
+            ) : (
+              <span class="status pending" title="Ausführliches Kapitel ist in Vorbereitung">
+                <Icon name="clock" size={15} /> Kapitel in Vorbereitung
+              </span>
+            )}
+            {n > 0 && (
+              <a class="status tasks" href={`/aufgaben?thema=${t.id}`}>
+                <Icon name="list-checks" size={15} /> {n} {n === 1 ? 'Aufgabe' : 'Aufgaben'}
+              </a>
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<script>
+  import { localProgressStore } from '../../lib/progress';
+  import { lessonStatus } from '../../lib/learning';
+  const d = localProgressStore.load();
+  const label = { offen: 'Kapitel lesen', gelesen: 'In Bearbeitung', wiederholen: 'Wiederholen', abgeschlossen: 'Abgeschlossen' };
+  document.querySelectorAll<HTMLAnchorElement>('a[data-lesson]').forEach((a) => {
+    const st = lessonStatus(a.dataset.lesson!, (a.dataset.quiz ?? '').split(',').filter(Boolean), d);
+    a.dataset.status = st;
+    a.querySelector('.st-label')!.textContent = label[st];
+  });
+</script>
+
+<style>
+  .status[data-status='abgeschlossen'] {
+    color: var(--green);
+  }
+  .status[data-status='wiederholen'] {
+    color: var(--amber);
+  }
+  .topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+  }
+  .topic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .topic + .topic {
+    border-top: 1px solid var(--border);
+  }
+  .topic:target {
+    background: var(--accent-soft);
+  }
+  .topic-title {
+    font-size: 1rem;
+    margin: 0 0 0.2rem;
+  }
+  .topic-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .topic-title a:hover {
+    color: var(--accent);
+  }
+  .topic-summary {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0 0 0.5rem;
+  }
+  .topic-side {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    justify-items: end;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .status.pending {
+    color: var(--text-faint);
+  }
+  .status.tasks {
+    color: var(--text-muted);
+  }
+  @media (max-width: 640px) {
+    .topic {
+      grid-template-columns: 1fr;
+    }
+    .topic-side {
+      justify-items: start;
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: var(--space-4);
+    }
+  }
+</style>

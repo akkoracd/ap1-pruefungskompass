@@ -1,0 +1,290 @@
+[
+  {
+    "id": "netzplan-vorwaerts",
+    "title": "Netzplan: früheste Zeitpunkte und Projektdauer",
+    "topics": ["netzplan", "projektmanagement"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "| Vorgang | Beschreibung | Dauer (Tage) | Vorgänger |\n|---|---|---|---|\n| A | Bestandsaufnahme | 2 | – |\n| B | Hardware bestellen und liefern | 5 | A |\n| C | Konzept erstellen | 3 | A |\n| D | Netzwerk vorbereiten | 1 | C |\n| E | Installation | 4 | B, D |\n| F | Schulung | 1 | E |",
+    "prompt": "Führen Sie die Vorwärtsrechnung durch (Projektstart = 0).",
+    "type": "fields",
+    "fields": [
+      { "id": "fezb", "label": "FEZ von B", "kind": "number", "answer": 7, "points": 1 },
+      { "id": "fezd", "label": "FEZ von D", "kind": "number", "answer": 6, "points": 1 },
+      { "id": "faze", "label": "FAZ von E", "kind": "number", "answer": 7, "points": 1 },
+      { "id": "dauer", "label": "Projektdauer", "kind": "number", "answer": 12, "unit": "Tage", "points": 1 }
+    ],
+    "explanation": "A: 0–2. B: 2–7. C: 2–5. D: 5–6. E wartet auf **alle** Vorgänger → FAZ = max(7; 6) = **7**, FEZ 11. F: 11–12 → Projektdauer **12 Tage**."
+  },
+  {
+    "id": "netzplan-puffer",
+    "title": "Netzplan: Puffer und kritischer Pfad",
+    "topics": ["netzplan"],
+    "points": 5, "difficulty": 3, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Gleiches Projekt wie in der Vorwärtsrechnung: A (2, –), B (5, A), C (3, A), D (1, C), E (4, B und D), F (1, E). Projektdauer 12 Tage.",
+    "prompt": "Führen Sie die Rückwärtsrechnung durch und bestimmen Sie Puffer und kritischen Pfad.",
+    "type": "fields",
+    "fields": [
+      { "id": "gpc", "label": "Gesamtpuffer von C", "kind": "number", "answer": 1, "points": 1 },
+      { "id": "fpc", "label": "Freier Puffer von C", "kind": "number", "answer": 0, "points": 1 },
+      { "id": "fpd", "label": "Freier Puffer von D", "kind": "number", "answer": 1, "points": 1 },
+      { "id": "kp", "label": "Kritischer Pfad (Vorgänge ohne Leerzeichen, z. B. ACDF)", "kind": "text", "answer": ["ABEF", "A-B-E-F", "A B E F", "A,B,E,F", "A, B, E, F"], "points": 2 }
+    ],
+    "explanation": "Rückwärts: F 11–12, E 7–11, B SEZ 7 → SAZ 2, D SEZ 7 → SAZ 6, C SEZ = SAZ(D) = 6 → SAZ 3, A SEZ = min(2; 3) = 2.\n\n- GP C = SAZ − FAZ = 3 − 2 = **1**; GP D = 6 − 5 = 1.\n- FP C = FAZ(D) − FEZ(C) = 5 − 5 = **0** – verzögert sich C, verschiebt sich D.\n- FP D = FAZ(E) − FEZ(D) = 7 − 6 = **1**.\n- Kritisch sind alle Vorgänge mit GP = 0: **A → B → E → F** (2 + 5 + 4 + 1 = 12)."
+  },
+  {
+    "id": "kritischer-pfad-folgen",
+    "title": "Verzögerung auf dem kritischen Pfad",
+    "topics": ["netzplan", "magisches-dreieck"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Vorgang auf dem kritischen Pfad verzögert sich um zwei Tage. Was ist die Folge, wenn nichts unternommen wird?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Keine – die Verzögerung wird durch den Gesamtpuffer aufgefangen." },
+      { "id": "b", "text": "Das Projektende verschiebt sich um zwei Tage." },
+      { "id": "c", "text": "Nur der direkt folgende Vorgang verschiebt sich, das Projektende bleibt gleich." },
+      { "id": "d", "text": "Der kritische Pfad verschwindet." }
+    ],
+    "correct": "b",
+    "explanation": "Vorgänge auf dem kritischen Pfad haben **keinen Puffer** (GP = 0). Jede Verzögerung verschiebt das Projektende – es sei denn, man verkürzt spätere kritische Vorgänge (mehr Personal, Parallelisierung) oder ändert den Umfang (magisches Dreieck)."
+  },
+  {
+    "id": "gantt-merkmale",
+    "title": "Gantt-Diagramm und Netzplan",
+    "topics": ["gantt", "netzplan", "projektphasen"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Ein Gantt-Diagramm stellt Vorgänge als Balken auf einer Zeitachse dar." },
+      { "id": "b", "text": "Der Netzplan zeigt die Abhängigkeiten der Vorgänge und ermöglicht die Berechnung von Puffern." },
+      { "id": "c", "text": "Im Gantt-Diagramm kann man den Projektfortschritt gut sichtbar machen, z. B. durch teilweise gefüllte Balken." },
+      { "id": "d", "text": "Ein Gantt-Diagramm kann keine Meilensteine darstellen." },
+      { "id": "e", "text": "Der kritische Pfad ist der kürzeste Weg durch den Netzplan." }
+    ],
+    "correct": ["a", "b", "c"],
+    "explanation": "Meilensteine erscheinen im Gantt-Diagramm meist als Raute (Dauer 0). Der kritische Pfad ist der **längste** Weg – er bestimmt die Projektdauer."
+  },
+  {
+    "id": "stromkosten-arbeitsplaetze",
+    "title": "Stromkosten eines Schulungsraums",
+    "topics": ["energie"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "12 PCs nehmen im Betrieb je 65 W auf. Sie laufen an 220 Tagen je 8 Stunden. In der übrigen Zeit des Jahres (8.760 h insgesamt) bleiben sie im Standby mit je 1,5 W. Strompreis: 0,32 €/kWh.",
+    "prompt": "Berechnen Sie Energie und Kosten.",
+    "type": "fields",
+    "fields": [
+      { "id": "kwh", "label": "Energie im Betrieb pro Jahr", "kind": "number", "answer": 1372.8, "unit": "kWh", "tolerance": 0.1, "points": 1 },
+      { "id": "eur", "label": "Kosten im Betrieb pro Jahr", "kind": "number", "answer": 439.3, "unit": "€", "tolerance": 0.01, "points": 1 },
+      { "id": "sbkwh", "label": "Energie im Standby pro Jahr", "kind": "number", "answer": 126, "unit": "kWh", "tolerance": 0.1, "points": 1 },
+      { "id": "sbeur", "label": "Kosten im Standby pro Jahr", "kind": "number", "answer": 40.32, "unit": "€", "tolerance": 0.01, "points": 1 }
+    ],
+    "explanation": "Betrieb: 12 · 65 W = 780 W; 220 · 8 h = 1.760 h; 780 W · 1.760 h = 1.372.800 Wh = **1.372,8 kWh** · 0,32 € = **439,30 €**.\n\nStandby: 8.760 − 1.760 = 7.000 h; 12 · 1,5 W = 18 W · 7.000 h = **126 kWh** · 0,32 € = **40,32 €** – Geräte ganz auszuschalten (Steckdosenleiste) spart diesen Betrag."
+  },
+  {
+    "id": "wirkungsgrad-netzteil",
+    "title": "Wirkungsgrad eines Netzteils",
+    "topics": ["energie", "netzteil"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein Server benötigt 400 W. Das Netzteil hat bei dieser Last einen Wirkungsgrad von 90 %. Welche Leistung nimmt es aus dem Stromnetz auf?",
+    "type": "fields",
+    "fields": [ { "id": "p", "label": "Aufgenommene Leistung", "kind": "number", "answer": 444.44, "unit": "W", "tolerance": 0.05 } ],
+    "explanation": "η = P_ab ÷ P_auf → P_auf = 400 W ÷ 0,90 = **444,44 W**. Die Differenz von rund 44 W wird im Netzteil zu Wärme."
+  },
+  {
+    "id": "monitor-amortisation",
+    "title": "Lohnt sich der sparsamere Monitor?",
+    "topics": ["energie", "amortisation"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein alter Monitor nimmt 45 W auf, ein neuer 20 W. Er läuft 2.000 Stunden im Jahr, der Strompreis beträgt 0,30 €/kWh. Der neue Monitor kostet 150 €. Berechnen Sie die jährliche Einsparung und die Amortisationszeit.",
+    "type": "fields",
+    "fields": [
+      { "id": "s", "label": "Einsparung pro Jahr", "kind": "number", "answer": 15, "unit": "€", "points": 1.5 },
+      { "id": "t", "label": "Amortisationszeit", "kind": "number", "answer": 10, "unit": "Jahre", "points": 1.5 }
+    ],
+    "explanation": "Differenz 25 W · 2.000 h = 50 kWh · 0,30 € = **15 €/Jahr**. 150 € ÷ 15 € = **10 Jahre** – länger als die übliche Nutzungsdauer. Allein wegen des Stroms lohnt sich der Tausch hier nicht."
+  },
+  {
+    "id": "symmetrisch-asymmetrisch",
+    "title": "Symmetrisch, asymmetrisch, hybrid",
+    "topics": ["verschluesselung"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Ein gemeinsamer geheimer Schlüssel zum Ver- und Entschlüsseln; schnell, aber Schlüsselaustausch problematisch", "right": "symmetrisch (z. B. AES)" },
+      { "left": "Öffentlicher Schlüssel zum Verschlüsseln, privater zum Entschlüsseln; langsam", "right": "asymmetrisch (z. B. RSA)" },
+      { "left": "Sitzungsschlüssel wird asymmetrisch ausgetauscht, Daten werden symmetrisch verschlüsselt", "right": "hybrid (z. B. TLS)" }
+    ],
+    "explanation": "Hybride Verfahren verbinden die Vorteile: sicherer Schlüsselaustausch der asymmetrischen und Geschwindigkeit der symmetrischen Verschlüsselung."
+  },
+  {
+    "id": "hash-eigenschaften",
+    "title": "Eigenschaften von Hashfunktionen",
+    "topics": ["hashing"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen zu kryptografischen Hashfunktionen (z. B. SHA-256) treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Der Hashwert hat unabhängig von der Eingabelänge immer dieselbe Länge." },
+      { "id": "b", "text": "Aus dem Hashwert lässt sich mit dem richtigen Schlüssel die Eingabe zurückrechnen." },
+      { "id": "c", "text": "Schon eine winzige Änderung der Eingabe ergibt einen völlig anderen Hashwert." },
+      { "id": "d", "text": "Hashfunktionen eignen sich, um die Integrität einer heruntergeladenen Datei zu prüfen." },
+      { "id": "e", "text": "Passwörter werden am sichersten im Klartext gespeichert und nur übertragen gehasht." }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Hashing ist eine **Einwegfunktion** ohne Schlüssel – keine Verschlüsselung. Passwörter werden gehasht **mit Salt** und einem langsamen Verfahren (z. B. Argon2, bcrypt) gespeichert, niemals im Klartext."
+  },
+  {
+    "id": "signatur-schluessel",
+    "title": "Welcher Schlüssel wofür?",
+    "topics": ["signatur-zertifikate", "verschluesselung"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Anna sendet Ben eine **digital signierte** E-Mail. Womit erstellt Anna die Signatur, und womit prüft Ben sie?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Anna mit Bens öffentlichem Schlüssel, Ben mit seinem privaten Schlüssel" },
+      { "id": "b", "text": "Anna mit ihrem privaten Schlüssel, Ben mit Annas öffentlichem Schlüssel" },
+      { "id": "c", "text": "Beide mit einem gemeinsamen geheimen Schlüssel" },
+      { "id": "d", "text": "Anna mit ihrem öffentlichen Schlüssel, Ben mit Annas privaten Schlüssel" }
+    ],
+    "correct": "b",
+    "explanation": "**Signieren** mit dem eigenen **privaten** Schlüssel (nur Anna kann das), **prüfen** mit dem **öffentlichen** Schlüssel der Absenderin. Beim **Verschlüsseln** ist es umgekehrt: mit dem öffentlichen Schlüssel des Empfängers."
+  },
+  {
+    "id": "raid-kapazitaet",
+    "title": "Nutzbare Kapazität verschiedener RAID-Level",
+    "topics": ["raid"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Berechnen Sie die nutzbare Kapazität.",
+    "type": "fields",
+    "fields": [
+      { "id": "r5", "label": "RAID 5 aus 4 Platten à 4 TB", "kind": "number", "answer": 12, "unit": "TB", "points": 1 },
+      { "id": "r6", "label": "RAID 6 aus 6 Platten à 8 TB", "kind": "number", "answer": 32, "unit": "TB", "points": 1 },
+      { "id": "r10", "label": "RAID 10 aus 4 Platten à 2 TB", "kind": "number", "answer": 4, "unit": "TB", "points": 1 }
+    ],
+    "explanation": "RAID 5: (n − 1) · Größe = 3 · 4 = **12 TB**. RAID 6: (n − 2) · Größe = 4 · 8 = **32 TB**. RAID 10: n/2 · Größe = 2 · 2 = **4 TB**."
+  },
+  {
+    "id": "raid-kein-backup",
+    "title": "RAID ersetzt kein Backup",
+    "topics": ["raid", "backup"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Kunde meint: „Unser Server hat RAID 1, wir brauchen keine Datensicherung.“ Welche Antwort ist fachlich richtig?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Stimmt, die Daten liegen ja doppelt vor." },
+      { "id": "b", "text": "Falsch: RAID schützt vor dem Ausfall einer Platte, nicht vor Löschen, Ransomware, Überspannung oder Diebstahl – Änderungen werden sofort auf beide Platten geschrieben." },
+      { "id": "c", "text": "Stimmt nur, wenn ein Hot Spare vorhanden ist." },
+      { "id": "d", "text": "Falsch, weil RAID 1 keine Redundanz bietet." }
+    ],
+    "correct": "b",
+    "explanation": "RAID erhöht die **Verfügbarkeit**. Ein Backup ermöglicht die **Wiederherstellung** früherer Stände – beides ergänzt sich."
+  },
+  {
+    "id": "osi-geraete-schichten",
+    "title": "Netzwerkgeräte und OSI-Schichten",
+    "topics": ["osi-modell", "netzwerkgeraete"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Auf welcher OSI-Schicht arbeiten die Geräte bzw. Protokolle hauptsächlich?",
+    "type": "match",
+    "pairs": [
+      { "left": "Switch (Weiterleitung anhand der MAC-Adresse)", "right": "Schicht 2 – Sicherung" },
+      { "left": "Router (Weiterleitung anhand der IP-Adresse)", "right": "Schicht 3 – Vermittlung" },
+      { "left": "TCP und UDP", "right": "Schicht 4 – Transport" }
+    ],
+    "explanation": "Klassische Switches arbeiten auf Schicht 2, Router auf Schicht 3, TCP/UDP auf Schicht 4. Layer-3-Switches beherrschen zusätzlich Routing."
+  },
+  {
+    "id": "wlan-sicherheit-auswahl",
+    "title": "WLAN im Unternehmen absichern",
+    "topics": ["wlan"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Maßnahmen sind für das Firmen-WLAN eines Unternehmens mit 80 Mitarbeitenden sinnvoll?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "WPA3-Enterprise bzw. WPA2-Enterprise mit Anmeldung über RADIUS" },
+      { "id": "b", "text": "Getrenntes Gäste-WLAN in einem eigenen VLAN ohne Zugriff auf das Firmennetz" },
+      { "id": "c", "text": "WEP, weil es mit allen alten Geräten kompatibel ist" },
+      { "id": "d", "text": "WPS-PIN aktivieren, damit sich Geräte leichter verbinden" },
+      { "id": "e", "text": "Regelmäßige Firmware-Updates der Access Points" }
+    ],
+    "correct": ["a", "b", "e"],
+    "explanation": "Enterprise-Verfahren vergeben jedem Benutzer eigene Zugangsdaten statt eines gemeinsamen Schlüssels. WEP ist seit Jahren gebrochen, die WPS-PIN-Methode lässt sich per Brute Force angreifen."
+  },
+  {
+    "id": "kabelkategorie-auswahl",
+    "title": "Kabel für 10 Gbit/s",
+    "topics": ["kupferkabel", "ethernet"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "In einem Büro sollen Arbeitsplätze mit 10GBASE-T über bis zu 90 m Kupferkabel angebunden werden. Welche Kabelkategorie ist mindestens erforderlich?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Cat 5e" },
+      { "id": "b", "text": "Cat 6 (bei 90 m)" },
+      { "id": "c", "text": "Cat 6A" },
+      { "id": "d", "text": "Cat 3" }
+    ],
+    "correct": "c",
+    "explanation": "10GBASE-T erreicht die vollen **100 m** ab **Cat 6A** (500 MHz). Cat 6 schafft 10 Gbit/s nur auf kurzen Strecken (etwa 37–55 m), Cat 5e ist für 1 Gbit/s ausgelegt."
+  },
+  {
+    "id": "incident-problem-abgrenzen",
+    "title": "Incident, Problem oder Change?",
+    "topics": ["incident-management", "problem-management", "change-management"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Der Drucker im 2. OG druckt seit heute Morgen nicht.", "right": "Incident" },
+      { "left": "Die Ursache für die wöchentlich wiederkehrenden Ausfälle des Druckservers wird gesucht.", "right": "Problem" },
+      { "left": "Der Druckserver wird nach Genehmigung auf eine neue Version aktualisiert.", "right": "Change" }
+    ],
+    "explanation": "Incident = Störung, die schnell behoben werden soll. Problem = (unbekannte) Ursache eines oder mehrerer Incidents. Change = geplante Änderung."
+  },
+  {
+    "id": "ps-pipeline-lesen",
+    "title": "PowerShell-Pipeline lesen",
+    "topics": ["powershell"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Was gibt der Befehl `Get-Service | Where-Object Status -eq 'Running' | Select-Object -First 3 Name` aus?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die Namen der ersten drei laufenden Dienste" },
+      { "id": "b", "text": "Alle Dienste, deren Name „Running“ enthält" },
+      { "id": "c", "text": "Die ersten drei Dienste, unabhängig vom Status" },
+      { "id": "d", "text": "Eine Fehlermeldung, weil Where-Object keine Objekte verarbeiten kann" }
+    ],
+    "correct": "a",
+    "explanation": "Die Pipeline reicht **Objekte** weiter: Get-Service liefert alle Dienste, Where-Object filtert auf Status Running, Select-Object nimmt die ersten drei und zeigt nur die Eigenschaft Name."
+  },
+  {
+    "id": "englisch-garantie",
+    "title": "warranty und Gewährleistung",
+    "topics": ["englisch", "vertragsstoerungen"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Datenblatt verspricht „3-year limited manufacturer warranty“. Ein Kunde in Deutschland hat das Gerät beim Händler gekauft. Welche Aussage stimmt?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die gesetzliche Gewährleistung entfällt, weil der Hersteller eine Garantie gibt." },
+      { "id": "b", "text": "Die Herstellergarantie ist eine freiwillige Zusatzleistung; die gesetzliche Gewährleistung gegenüber dem Händler besteht unabhängig davon." },
+      { "id": "c", "text": "„limited“ bedeutet, dass die Garantie nur für Privatkunden gilt." },
+      { "id": "d", "text": "warranty bedeutet auf Deutsch Wartungsvertrag." }
+    ],
+    "correct": "b",
+    "explanation": "Gewährleistung (Mängelhaftung) ist gesetzlich und richtet sich gegen den **Verkäufer**. Eine Garantie ist **freiwillig**, ihr Umfang steht in den Garantiebedingungen – „limited“ heißt, dass sie eingeschränkt ist (z. B. bestimmte Teile oder Schäden ausgenommen)."
+  },
+  {
+    "id": "aufbauorganisation-formen",
+    "title": "Organisationsformen",
+    "topics": ["aufbauorganisation"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen den Organisationsformen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Jede Stelle hat genau einen Vorgesetzten.", "right": "Einliniensystem" },
+      { "left": "Die Datenschutzbeauftragte berät die Geschäftsführung ohne Weisungsbefugnis.", "right": "Stabliniensystem" },
+      { "left": "Mitarbeitende sind gleichzeitig der Projektleitung und ihrer Fachabteilung unterstellt.", "right": "Matrixorganisation" }
+    ],
+    "explanation": "Die Aufbauorganisation legt Stellen und Weisungswege fest (Organigramm), die Ablauforganisation die Reihenfolge der Arbeitsschritte."
+  }
+]

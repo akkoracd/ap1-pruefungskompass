@@ -1,0 +1,269 @@
+{
+ "$note": "Prüfungsarchiv. status: nicht-enthalten = Prüfung hat stattgefunden, Original ist nicht frei verfügbar; ausgewertet = Metadaten in src/data/archive/exams vorhanden; keine-ap1 = keine AP1 in diesem Zeitraum.",
+ "years": [
+  {
+   "year": 2000,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2001,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2002,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2003,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2004,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2005,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2006,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2007,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2008,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2009,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2010,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2011,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2012,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2013,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2014,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2015,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2016,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2017,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2018,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2019,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2020,
+   "era": "alte-ao",
+   "sessions": [],
+   "note": "Vor der Neuordnung der IT-Berufe: Es gab eine Zwischenprüfung nach der Ausbildungsordnung von 1997. Sie zählte nicht zur Abschlussnote und ist keine AP1."
+  },
+  {
+   "year": 2021,
+   "era": "uebergang",
+   "sessions": [
+    {
+     "id": "2021-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2021",
+     "kind": "alte-ao",
+     "status": "keine-ap1",
+     "note": "Noch Zwischenprüfung nach alter Ausbildungsordnung."
+    },
+    {
+     "id": "2021-herbst",
+     "session": "herbst",
+     "label": "Herbst 2021",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Erste bundeseinheitliche AP1 nach der Neuordnung (ZPA-Aufgabensatz, 29. September 2021)."
+    }
+   ],
+   "note": "Übergangsjahr: Im Herbst fand die erste AP1 nach der neuen Ausbildungsordnung (in Kraft seit 1. August 2020) statt."
+  },
+  {
+   "year": 2022,
+   "era": "ap1",
+   "sessions": [
+    {
+     "id": "2022-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2022",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    },
+    {
+     "id": "2022-herbst",
+     "session": "herbst",
+     "label": "Herbst 2022",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    }
+   ],
+   "note": null
+  },
+  {
+   "year": 2023,
+   "era": "ap1",
+   "sessions": [
+    {
+     "id": "2023-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2023",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    },
+    {
+     "id": "2023-herbst",
+     "session": "herbst",
+     "label": "Herbst 2023",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    }
+   ],
+   "note": null
+  },
+  {
+   "year": 2024,
+   "era": "ap1",
+   "sessions": [
+    {
+     "id": "2024-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2024",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    },
+    {
+     "id": "2024-herbst",
+     "session": "herbst",
+     "label": "Herbst 2024",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    }
+   ],
+   "note": null
+  },
+  {
+   "year": 2025,
+   "era": "ap1",
+   "sessions": [
+    {
+     "id": "2025-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2025",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    },
+    {
+     "id": "2025-herbst",
+     "session": "herbst",
+     "label": "Herbst 2025",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    }
+   ],
+   "note": null
+  },
+  {
+   "year": 2026,
+   "era": "ap1",
+   "sessions": [
+    {
+     "id": "2026-fruehjahr",
+     "session": "fruehjahr",
+     "label": "Frühjahr 2026",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    },
+    {
+     "id": "2026-herbst",
+     "session": "herbst",
+     "label": "Herbst 2026",
+     "kind": "ap1",
+     "status": "nicht-enthalten",
+     "note": "Originalaufgaben sind urheberrechtlich geschützt und hier nicht enthalten."
+    }
+   ],
+   "note": null
+  }
+ ]
+}

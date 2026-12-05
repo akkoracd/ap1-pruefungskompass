@@ -1,0 +1,14 @@
+{
+  "id": "uebungspruefung-1",
+  "track": "ap1",
+  "title": "Übungsprüfung 1 – Steuerkanzlei",
+  "description": "Ein neuer Arbeitsplatz für die Buchhaltung einer Steuerkanzlei: Bedarf ermitteln, Angebote vergleichen, Energie und RAID berechnen, Netz planen, Schutzbedarf begründen und die Leistung abnehmen.",
+  "durationMinutes": 90,
+  "situation": "Sie sind Auszubildende bzw. Auszubildender bei der **NetCraft Systemhaus GmbH** (fiktiv). Ihr Kunde ist die **Steuerkanzlei Berger & Partner** (fiktiv) mit 14 Mitarbeitenden. Ab dem nächsten Monat verstärkt Frau Yilmaz die Buchhaltung; sie arbeitet überwiegend im Büro und gelegentlich im Homeoffice.\n\nIhr Auftrag: Den Arbeitsplatz für Frau Yilmaz planen, beschaffen und einrichten. Gleichzeitig wird der Kanzleiserver erneuert und das Netzwerk neu strukturiert.\n\nAlle Firmen, Personen und Zahlen sind frei erfunden.",
+  "sections": [
+    { "title": "Bedarf ermitteln und Angebote vergleichen", "tasks": ["s1-bedarf-offene-fragen", "s1-angebotsvergleich", "s1-nutzwertanalyse", "s1-umsatzsteuer"] },
+    { "title": "Hardware auswählen und bewerten", "tasks": ["s1-stromkosten", "s1-netzteil-wirkungsgrad", "s1-raid-kapazitaet", "s1-schnittstellen"] },
+    { "title": "Arbeitsplatz ins Netzwerk einbinden", "tasks": ["s1-subnetting-kanzlei", "s1-apipa-erklaeren", "s1-ports-dienste", "s1-diagnose-dns"] },
+    { "title": "Sicherheit gewährleisten und Leistung übergeben", "tasks": ["s1-schutzbedarf-mandantendaten", "s1-backup-wiederherstellung", "s1-backup-datenverlust", "s1-tom-kategorien", "s1-abnahmeprotokoll"] }
+  ]
+}

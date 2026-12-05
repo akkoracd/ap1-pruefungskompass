@@ -1,0 +1,140 @@
+---
+title: RAID, NAS und SAN
+description: RAID 0, 1, 5, 6 und 10 mit Nutzkapazität, Ausfallsicherheit und Leistung – plus NAS und SAN im Vergleich. Mit interaktiver Ausfallsimulation.
+area: hardware
+topics: [raid, nas-san]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: BSI IT-Grundschutz-Kompendium, Baustein CON.3 Datensicherungskonzept (bsi.bund.de)
+  - title: Patterson, Gibson, Katz (1988) – A Case for Redundant Arrays of Inexpensive Disks (RAID), Proceedings ACM SIGMOD
+---
+
+import Callout from '../../components/content/Callout.astro';
+import RaidVisualizer from '../../components/interactive/RaidVisualizer.astro';
+
+## Überblick
+
+Festplatten und SSDs fallen irgendwann aus. Für einen Server, auf dem ein ganzes Büro arbeitet, wäre das ohne Vorsorge ein Stillstand. **RAID** (Redundant Array of Independent Disks) fasst mehrere Datenträger so zusammen, dass das System den Ausfall einzelner Platten übersteht, schneller wird – oder beides. RAID ist damit eine Maßnahme für das Schutzziel **Verfügbarkeit**.
+
+Ebenso wichtig ist die Frage, *wo* Speicher im Netz bereitgestellt wird: als dateibasiertes **NAS** oder als blockbasiertes **SAN**.
+
+## Grundlagen
+
+### Drei Techniken, auf denen alle RAID-Level beruhen
+
+- **Striping:** Daten werden in Blöcke zerlegt und reihum auf mehrere Platten verteilt. Lese- und Schreibzugriffe laufen parallel – das beschleunigt.
+- **Mirroring (Spiegelung):** Jeder Block wird identisch auf zwei (oder mehr) Platten geschrieben. Fällt eine aus, ist die Kopie noch da.
+- **Parität:** Aus den Datenblöcken einer Zeile wird ein Prüfwert berechnet (XOR). Fehlt ein Block, lässt er sich aus den übrigen Blöcken und der Parität rekonstruieren.
+
+<Callout type="merke" title="XOR-Parität in einem Satz">
+Wenn A ⊕ B = P gilt, dann gilt auch A = P ⊕ B. Kennt man zwei der drei Werte, kann man den dritten berechnen – genau so wird eine ausgefallene Platte bei RAID 5 wiederhergestellt.
+</Callout>
+
+### Die wichtigsten RAID-Level
+
+| Level | Technik | Mindest-platten | Nutzkapazität (n Platten à C) | Ausfalltoleranz |
+|---|---|---|---|---|
+| RAID 0 | Striping | 2 | n · C | keine |
+| RAID 1 | Mirroring | 2 | C | n − 1 Platten |
+| RAID 5 | Striping + verteilte Parität | 3 | (n − 1) · C | 1 Platte |
+| RAID 6 | Striping + doppelte Parität | 4 | (n − 2) · C | 2 Platten |
+| RAID 10 | Spiegelpaare, darüber Striping | 4 | n · C / 2 | 1 Platte je Spiegelpaar (mindestens 1 garantiert) |
+
+Haben die Platten unterschiedliche Größen, zählt für alle Level die Kapazität der **kleinsten** Platte.
+
+## Ausführliche Erklärung
+
+### RAID 0 – schnell, aber ohne Netz
+
+Die Daten werden über alle Platten gestriped. Die volle Kapazität ist nutzbar und Lese- wie Schreibleistung steigen. Fällt **eine** Platte aus, sind jedoch **alle** Daten verloren, denn jede Datei ist über alle Platten verteilt. Das Ausfallrisiko steigt sogar mit jeder zusätzlichen Platte. Einsatz nur für Daten, die jederzeit neu erzeugt werden können (z. B. temporäre Render-Daten).
+
+### RAID 1 – einfache Spiegelung
+
+Beide Platten enthalten dasselbe. Lesen kann beschleunigt werden, Schreiben nicht. Die Hälfte der Gesamtkapazität geht für Redundanz verloren. Typischer Einsatz: Systemlaufwerk eines Servers, kleine NAS-Geräte mit zwei Schächten.
+
+### RAID 5 – der Klassiker für Fileserver
+
+Daten und Parität werden über mindestens drei Platten verteilt, die Parität liegt in jeder Zeile auf einer anderen Platte (rotierend). Verloren geht nur die Kapazität **einer** Platte. Lesen ist schnell; beim Schreiben muss die Parität neu berechnet werden (*Write Penalty*).
+
+Fällt eine Platte aus, läuft das Array **degradiert** weiter. Nach dem Tausch wird die neue Platte aus den übrigen rekonstruiert (**Rebuild**). Während des Rebuilds gibt es keine Redundanz – fällt jetzt eine zweite Platte aus, sind die Daten verloren. Bei sehr großen Platten dauert der Rebuild viele Stunden, weshalb man dort zunehmend RAID 6 einsetzt.
+
+### RAID 6 – doppelte Absicherung
+
+Wie RAID 5, aber mit zwei unabhängigen Paritätsblöcken je Zeile. Zwei beliebige Platten dürfen gleichzeitig ausfallen. Kosten: die Kapazität zweier Platten und eine höhere Schreiblast.
+
+### RAID 10 – Leistung und Sicherheit
+
+Zuerst werden Plattenpaare gespiegelt (RAID 1), über die Paare wird gestriped (RAID 0). Hohe Lese- und Schreibleistung ohne Paritätsberechnung, schneller Rebuild (es wird nur kopiert). Nachteil: 50 % Kapazitätsverlust. Typisch für Datenbanken und virtualisierte Server.
+
+### Hot Spare und Hardware- vs. Software-RAID
+
+- Eine **Hot-Spare-Platte** steckt bereits im System und springt bei einem Ausfall automatisch ein. Der Rebuild beginnt sofort.
+- **Hardware-RAID:** ein eigener Controller übernimmt die Berechnung, oft mit Cache und Batteriepufferung.
+- **Software-RAID:** das Betriebssystem verwaltet das RAID (z. B. Windows Speicherplätze, Linux `mdadm`). Günstiger, belastet aber die CPU.
+
+<Callout type="achtung" title="RAID ist kein Backup">
+RAID schützt nur gegen den **Ausfall von Datenträgern**. Gelöschte Dateien, Ransomware, Softwarefehler, Brand oder Diebstahl betreffen alle Platten gleichzeitig. Ein versehentlich gelöschtes Dokument ist auf allen Spiegeln sofort gelöscht. Deshalb braucht jedes RAID zusätzlich eine Datensicherung.
+</Callout>
+
+### NAS und SAN
+
+| | NAS (Network Attached Storage) | SAN (Storage Area Network) |
+|---|---|---|
+| Was wird bereitgestellt? | **Dateien** und Ordner | **Blöcke** (der Server sieht ein „lokales Laufwerk“) |
+| Protokolle | SMB, NFS, AFP | Fibre Channel, iSCSI |
+| Netz | normales LAN | meist eigenes Speichernetz |
+| Dateisystem | liegt auf dem NAS | legt der zugreifende Server an |
+| Typischer Einsatz | Dateiablage im Büro, Backup-Ziel | Speicher für Datenbanken und Virtualisierungscluster |
+| Kosten und Aufwand | gering | hoch |
+
+Ein NAS enthält intern meist selbst ein RAID.
+
+## Visualisierung
+
+Wähle ein RAID-Level und die Plattenanzahl. Blau sind Datenblöcke, bernsteinfarben die Paritätsblöcke. Klicke auf Platten, um Ausfälle zu simulieren, und beobachte, wann Datenverlust eintritt.
+
+<RaidVisualizer level="5" disks={4} />
+
+## Praxisbeispiel
+
+Eine Arztpraxis plant einen neuen Server mit vier 4-TB-Festplatten. Benötigt werden mindestens 8 TB Speicher, ein Plattenausfall darf nicht zum Stillstand führen.
+
+| Variante | Nutzkapazität | Ausfalltoleranz | Bewertung |
+|---|---|---|---|
+| RAID 0 | 16 TB | keine | ungeeignet (keine Redundanz) |
+| RAID 5 | 12 TB | 1 Platte | erfüllt die Anforderungen, Reserve für Wachstum |
+| RAID 6 | 8 TB | 2 Platten | erfüllt die Anforderungen knapp, höchste Sicherheit |
+| RAID 10 | 8 TB | 1 (bis 2) Platten | erfüllt die Anforderungen knapp, beste Schreibleistung |
+
+Empfehlung mit Begründung: RAID 5 bietet die meiste Kapazität bei ausreichender Ausfallsicherheit. Soll ein Ausfall auch während eines Rebuilds abgesichert sein, ist RAID 6 die bessere Wahl. In beiden Fällen ist zusätzlich eine Datensicherung nach der 3-2-1-Regel nötig.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt RAID sowohl bei den Hardwarekomponenten als auch bei der Verfügbarkeit im Rahmen der IT-Sicherheit (RAID, SAN). Fast immer wird gerechnet (Nutzkapazität), verglichen (Level gegenüberstellen) und begründet (passendes Level für ein Szenario). Die Aussage „RAID ersetzt kein Backup“ ist ein Dauerbrenner.
+
+## Typische Prüfungsfragen
+
+- Berechnen Sie die Nutzkapazität eines RAID 5 aus fünf 2-TB-Festplatten.
+- Erläutern Sie, warum RAID 1 keine Datensicherung ersetzt.
+- Wie viele Platten dürfen bei RAID 6 ausfallen?
+- Vergleichen Sie RAID 5 und RAID 10 hinsichtlich Kapazität, Leistung und Ausfallsicherheit.
+- Unterscheiden Sie NAS und SAN.
+
+## Häufige Fehler
+
+- **RAID 0 als Ausfallschutz** bezeichnen – es ist das Gegenteil.
+- **Nutzkapazität RAID 5 = n · C** – richtig ist (n − 1) · C.
+- **RAID 1 mit mehr Platten = mehr Kapazität** – bei einer Spiegelung bleibt es bei der Kapazität einer Platte.
+- **RAID 10 „verträgt immer zwei Ausfälle“** – nur, wenn sie in verschiedenen Spiegelpaaren liegen.
+- **Unterschiedliche Plattengrößen addieren** – maßgeblich ist die kleinste Platte.
+
+## Zusammenfassung
+
+- RAID nutzt Striping (Leistung), Mirroring (Kopie) und Parität (Rekonstruktion).
+- Nutzkapazität: RAID 0 n·C, RAID 1 C, RAID 5 (n−1)·C, RAID 6 (n−2)·C, RAID 10 n·C/2.
+- Ausfalltoleranz: 0 / n−1 / 1 / 2 / mindestens 1.
+- RAID erhöht die Verfügbarkeit, ersetzt aber kein Backup.
+- NAS liefert Dateien über das LAN (SMB/NFS), SAN liefert Blockspeicher über ein eigenes Netz (FC/iSCSI).

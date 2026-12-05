@@ -1,0 +1,142 @@
+---
+title: Handelskalkulation, Stundensatz und Rechnungsprüfung
+description: Vom Listeneinkaufspreis zum Listenverkaufspreis, Rabatt und Skonto richtig rechnen, einen Stundensatz kalkulieren und eine Rechnung nachprüfen.
+area: wirtschaft
+topics: [kalkulation, stundensatz, kostenrechnung, brutto-netto]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 22
+sources:
+  - title: Umsatzsteuergesetz (UStG), § 12 Steuersätze
+    url: https://www.gesetze-im-internet.de/ustg_1980/__12.html
+  - title: Umsatzsteuergesetz (UStG), § 14 Ausstellung von Rechnungen
+    url: https://www.gesetze-im-internet.de/ustg_1980/__14.html
+  - title: Wöhe, G.; Döring, U. – Einführung in die Allgemeine Betriebswirtschaftslehre. Vahlen
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Ein Systemhaus kauft Notebooks ein, richtet sie ein und verkauft sie an Kunden weiter. Zwei Fragen muss es dafür sicher beantworten können: **Zu welchem Preis** muss ein Gerät angeboten werden, damit alle Kosten gedeckt sind und ein Gewinn bleibt? Und **was kostet eine Stunde Arbeit** eines Technikers, wenn man Urlaub, Krankheit, Büro und Fahrzeug mitrechnet? Die Antworten liefern **Handelskalkulation** und **Stundensatzkalkulation**. Dazu gehört das Prüfen eingehender Rechnungen – alles typische AP1-Rechenaufgaben.
+
+## Grundlagen
+
+### Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| **Rabatt** | Preisnachlass, sofort abgezogen (Mengen-, Treue-, Wiederverkäuferrabatt) |
+| **Skonto** | Nachlass für Zahlung innerhalb einer kurzen Frist (z. B. 2 % innerhalb 10 Tagen) |
+| **Bezugskosten** | Fracht, Verpackung, Versicherung, Zoll |
+| **Handlungskosten** (Gemeinkosten) | Miete, Gehälter der Verwaltung, Energie, IT – auf die Produkte umgelegt |
+| **Selbstkosten** | Bezugspreis + Handlungskosten: Preis ohne Gewinn |
+| **Netto / Brutto** | ohne / mit Umsatzsteuer (Regelsteuersatz 19 %) |
+
+### Rechnen „vom Hundert“ und „im Hundert“
+
+- **Vom Hundert (v. H.):** Die Basis (100 %) ist bekannt. 10 % Rabatt auf 800 € = 80 €.
+- **Im Hundert (i. H.):** Das Ergebnis nach Abzug ist bekannt, die Basis gesucht. Ein Kunde zahlt nach 2 % Skonto 990 € – der Preis vor Skonto ist 990 € ÷ 0,98 = 1.010,20 €, **nicht** 990 € · 1,02.
+
+<Callout type="merke">
+In der **Verkaufskalkulation** werden Kundenskonto und Kundenrabatt **im Hundert** gerechnet (durch 0,98 bzw. 0,95 teilen), weil der Kunde sie später vom höheren Preis abzieht. Wer stattdessen 2 % aufschlägt, kalkuliert zu niedrig.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Handelskalkulation (Vorwärtskalkulation)
+
+Beispiel: Ein Notebook kostet laut Liste des Lieferanten 800 € netto. Lieferrabatt 10 %, Lieferskonto 2 %, Bezugskosten 14,40 €. Das Systemhaus rechnet mit 25 % Handlungskosten und 10 % Gewinn und gewährt Kunden 2 % Skonto und 5 % Rabatt.
+
+| Schritt | Rechnung | Betrag |
+|---|---|---|
+| Listeneinkaufspreis | | 800,00 € |
+| − Lieferrabatt 10 % | 800 · 0,10 | − 80,00 € |
+| = Zieleinkaufspreis | | 720,00 € |
+| − Lieferskonto 2 % | 720 · 0,02 | − 14,40 € |
+| = Bareinkaufspreis | | 705,60 € |
+| + Bezugskosten | | + 14,40 € |
+| = **Bezugspreis** (Einstandspreis) | | **720,00 €** |
+| + Handlungskosten 25 % | 720 · 0,25 | + 180,00 € |
+| = **Selbstkosten** | | **900,00 €** |
+| + Gewinn 10 % | 900 · 0,10 | + 90,00 € |
+| = Barverkaufspreis | | 990,00 € |
+| + Kundenskonto 2 % (i. H.) | 990 ÷ 0,98 − 990 | + 20,20 € |
+| = Zielverkaufspreis | | 1.010,20 € |
+| + Kundenrabatt 5 % (i. H.) | 1.010,20 ÷ 0,95 − 1.010,20 | + 53,17 € |
+| = **Listenverkaufspreis netto** | | **1.063,37 €** |
+| + Umsatzsteuer 19 % | | + 202,04 € |
+| = Listenverkaufspreis brutto | | 1.265,41 € |
+
+Der **Kalkulationsfaktor** fasst alles zusammen: Listenverkaufspreis netto ÷ Bezugspreis = 1.063,37 ÷ 720 ≈ **1,48**. Bei weiteren Geräten mit gleichen Zuschlägen genügt dann Bezugspreis × 1,48.
+
+### Stundensatz kalkulieren
+
+Ein Techniker verdient 48.000 € brutto im Jahr. Hinzu kommen 21 % Arbeitgeberanteile und sonstige Personalnebenkosten. Fahrzeug, Werkzeug, Software und anteilige Verwaltung kosten 20.000 € im Jahr. Bei 220 Arbeitstagen à 8 Stunden sind erfahrungsgemäß 75 % der Zeit beim Kunden abrechenbar.
+
+| Schritt | Rechnung | Ergebnis |
+|---|---|---|
+| Personalkosten | 48.000 € · 1,21 | 58.080 € |
+| + Gemeinkosten | | 20.000 € |
+| = Gesamtkosten pro Jahr | | 78.080 € |
+| Anwesenheitsstunden | 220 · 8 h | 1.760 h |
+| Produktive (abrechenbare) Stunden | 1.760 h · 0,75 | 1.320 h |
+| **Selbstkosten je Stunde** | 78.080 € ÷ 1.320 h | **59,15 €** |
+| + Gewinnzuschlag 15 % | 59,15 € · 1,15 | **68,02 € netto** |
+
+Der entscheidende Schritt ist die Division durch die **produktiven** Stunden. Wer durch alle 1.760 Stunden teilt, kommt auf 44,36 € Selbstkosten – und macht mit jedem Auftrag Verlust, weil Fahrzeiten, Weiterbildung und Verwaltung nicht bezahlt werden.
+
+### Rabatt, Skonto und Rechnung prüfen
+
+Eine Rechnung über 3 Monitore à 189,00 € netto, 10 % Rabatt, Versand 12,00 € netto:
+
+| Position | Betrag |
+|---|---|
+| 3 · 189,00 € | 567,00 € |
+| − 10 % Rabatt | − 56,70 € |
+| + Versand | + 12,00 € |
+| = Nettobetrag | 522,30 € |
+| + 19 % USt | + 99,24 € |
+| = **Rechnungsbetrag** | **621,54 €** |
+
+Prüfpunkte bei einer Eingangsrechnung: Menge und Einzelpreis laut Bestellung bzw. Lieferschein, vereinbarte Rabatte, Rechenweg, Steuersatz und Pflichtangaben nach § 14 UStG (u. a. Name und Anschrift beider Parteien, Steuernummer oder USt-IdNr., Rechnungsnummer, Datum, Menge und Art der Leistung, Leistungszeitpunkt, Entgelt, Steuersatz und -betrag).
+
+<Callout type="achtung">
+Skonto wird vom **Rechnungsbetrag nach Rabatt** berechnet. Ob Skonto vom Brutto- oder Nettobetrag gerechnet wird, ist für den Zahlbetrag gleich: 2 % von 621,54 € = 12,43 €; 2 % von 522,30 € = 10,45 € plus 2 % weniger Steuer (1,98 €) = ebenfalls 12,43 €.
+</Callout>
+
+### Lohnt sich Skonto?
+
+Zahlungsziel 30 Tage, 2 % Skonto bei Zahlung in 10 Tagen. Wer Skonto nutzt, zahlt 20 Tage früher und spart 2 %. Hochgerechnet auf ein Jahr (360 Tage im kaufmännischen Rechnen): 2 ÷ 98 · 360 ÷ 20 ≈ **36,7 % effektiver Jahreszins**. Selbst ein Kontokorrentkredit mit 10 % Zinsen ist günstiger – Skonto lohnt sich fast immer.
+
+## Praxisbeispiel
+
+Ein Kunde fragt, warum der Stundensatz 68 € beträgt, wenn der Techniker „nur“ rund 23 € brutto pro Stunde verdient (48.000 € ÷ 2.080 Jahresstunden laut Vertrag). Die Kalkulation zeigt: Arbeitgeberanteile, Fahrzeug, Werkzeug, Verwaltung und vor allem die nicht abrechenbaren Stunden (Urlaub, Weiterbildung, Fahrten, Angebotserstellung) müssen über die verkauften Stunden mitbezahlt werden.
+
+## Prüfungsrelevanz
+
+„Kosten berechnen“ ist laut [Themen-Radar](/ap1/themen-radar) eines der häufigsten Einzelthemen der AP1. Handelskalkulation, Stundensatz, Preisnachlass und Rechnungsprüfung kamen jeweils mit mehreren Punkten vor. Die Aufgaben sind meist in Tabellenform mit Lücken gestellt – Rechenweg angeben, Zwischenergebnisse auf zwei Nachkommastellen runden.
+
+## Typische Prüfungsfragen
+
+- Berechnen Sie den Bezugspreis, die Selbstkosten und den Listenverkaufspreis.
+- Ermitteln Sie den Stundensatz des Technikers.
+- Prüfen Sie die Rechnung und nennen Sie den Fehler.
+- Berechnen Sie den Zahlbetrag bei Zahlung innerhalb der Skontofrist.
+- Erklären Sie den Unterschied zwischen Rabatt und Skonto.
+
+## Häufige Fehler
+
+- **Kundenskonto und -rabatt vom Hundert** statt im Hundert aufschlagen.
+- **Skonto vor dem Rabatt** abziehen – die Reihenfolge ist Rabatt, dann Skonto.
+- **Bezugskosten vergessen** oder vor dem Skonto addieren.
+- **Durch alle Arbeitsstunden** statt durch die produktiven Stunden teilen.
+- **Umsatzsteuer mit Kosten verwechseln** – für Unternehmen mit Vorsteuerabzug zählt der Nettopreis.
+
+## Zusammenfassung
+
+- Einkauf: Listeneinkaufspreis − Rabatt − Skonto + Bezugskosten = Bezugspreis.
+- Verkauf: Bezugspreis + Handlungskosten = Selbstkosten; + Gewinn = Barverkaufspreis; Skonto und Rabatt im Hundert aufschlagen.
+- Stundensatz = (Personal- + Gemeinkosten) ÷ produktive Stunden, dann Gewinnzuschlag.
+- Rechnung prüfen: Menge, Preis, Rabatt, Rechenweg, Steuersatz, Pflichtangaben.

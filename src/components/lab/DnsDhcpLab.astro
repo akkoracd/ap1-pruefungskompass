@@ -1,0 +1,232 @@
+---
+/** Station DHCP und DNS: Abläufe Schritt für Schritt mit Adressen und Inhalten. */
+interface Step {
+  von: string;
+  an: string;
+  titel: string;
+  felder: [string, string][];
+  text: string;
+}
+const nodes: Record<string, { label: string; x: number; y: number }> = {
+  client: { label: 'Client', x: 80, y: 110 },
+  server: { label: 'DHCP-/DNS-Server 192.168.50.2', x: 330, y: 110 },
+  root: { label: 'Root-Server', x: 600, y: 30 },
+  tld: { label: '.org-TLD-Server', x: 600, y: 110 },
+  auth: { label: 'Nameserver example.org', x: 600, y: 190 },
+};
+const dhcp: Step[] = [
+  {
+    von: 'client',
+    an: 'server',
+    titel: '1 · DHCPDISCOVER',
+    felder: [['Quell-IP / Port', '0.0.0.0 : 68 (UDP)'], ['Ziel-IP / Port', '255.255.255.255 : 67 (Broadcast)'], ['Quell-MAC', '3C-52-82-1A-7F-04'], ['Ziel-MAC', 'FF-FF-FF-FF-FF-FF'], ['Inhalt', '„Ich brauche eine IP-Konfiguration.“']],
+    text: 'Der Client hat noch keine Adresse. Er sendet deshalb mit der Quelladresse 0.0.0.0 einen **Broadcast** an alle Geräte im Segment. Router leiten Broadcasts nicht weiter – steht der DHCP-Server in einem anderen Netz, braucht es ein **DHCP-Relay** (IP-Helper).',
+  },
+  {
+    von: 'server',
+    an: 'client',
+    titel: '2 · DHCPOFFER',
+    felder: [['Quell-IP / Port', '192.168.50.2 : 67'], ['Ziel', 'Client (je nach Client per Unicast an die angebotene Adresse oder per Broadcast)'], ['Angebot', 'IP 192.168.50.123, Maske 255.255.255.0'], ['Optionen', 'Router 192.168.50.1, DNS 192.168.50.2, Lease 8 Tage']],
+    text: 'Der Server reserviert eine freie Adresse aus seinem Pool und **bietet** sie an – zusammen mit Optionen wie Standardgateway und DNS-Server. Antworten mehrere Server, wählt der Client ein Angebot aus.',
+  },
+  {
+    von: 'client',
+    an: 'server',
+    titel: '3 · DHCPREQUEST',
+    felder: [['Quell-IP', '0.0.0.0'], ['Ziel-IP', '255.255.255.255 (Broadcast)'], ['Inhalt', '„Ich nehme 192.168.50.123 von Server 192.168.50.2.“']],
+    text: 'Der Client **fordert** das gewählte Angebot an – wieder per Broadcast, damit auch andere DHCP-Server erfahren, dass ihr Angebot nicht genommen wurde und sie ihre Reservierung freigeben können.',
+  },
+  {
+    von: 'server',
+    an: 'client',
+    titel: '4 · DHCPACK',
+    felder: [['Quell-IP', '192.168.50.2'], ['Ziel', 'Client'], ['Inhalt', 'Bestätigung, Lease-Dauer 8 Tage'], ['Danach', 'Client nutzt 192.168.50.123; Verlängerung nach der Hälfte der Lease-Zeit per Unicast']],
+    text: 'Der Server **bestätigt**. Erst jetzt verwendet der Client die Adresse. Merkhilfe für die Reihenfolge: **D-O-R-A** (Discover, Offer, Request, Acknowledge). Antwortet kein Server, vergibt sich ein Windows-Client eine APIPA-Adresse 169.254.x.x.',
+  },
+];
+const dns: Step[] = [
+  {
+    von: 'client',
+    an: 'client',
+    titel: '1 · Lokal nachsehen',
+    felder: [['Gesucht', 'www.example.org (A-Record)'], ['Prüft', 'DNS-Cache des Clients, Datei hosts']],
+    text: 'Bevor der Client fragt, schaut er in seinen **Cache** (`ipconfig /displaydns`) und in die **hosts-Datei**. Steht dort ein Eintrag, ist die Auflösung sofort fertig.',
+  },
+  {
+    von: 'client',
+    an: 'server',
+    titel: '2 · Rekursive Anfrage an den Resolver',
+    felder: [['Ziel', '192.168.50.2 : 53 (UDP)'], ['Art', 'rekursiv: „Liefere mir die fertige Antwort.“']],
+    text: 'Der Client fragt den in seiner Konfiguration eingetragenen DNS-Server. Er erwartet eine **vollständige Antwort** – der Resolver übernimmt die ganze Arbeit.',
+  },
+  {
+    von: 'server',
+    an: 'root',
+    titel: '3 · Iterative Anfrage an einen Root-Server',
+    felder: [['Frage', 'www.example.org?'], ['Antwort', 'Verweis: „Frag die Server für .org.“']],
+    text: 'Kennt der Resolver den Namen nicht aus seinem Cache, fragt er **iterativ** von oben nach unten. Die Root-Server kennen nur die Zuständigen für die Top-Level-Domains.',
+  },
+  {
+    von: 'server',
+    an: 'tld',
+    titel: '4 · Anfrage an den TLD-Server',
+    felder: [['Frage', 'www.example.org?'], ['Antwort', 'Verweis: „Zuständig sind die Nameserver von example.org.“']],
+    text: 'Der .org-Server kennt nicht die Adresse selbst, aber die **autoritativen Nameserver** der Domain.',
+  },
+  {
+    von: 'server',
+    an: 'auth',
+    titel: '5 · Anfrage an den autoritativen Nameserver',
+    felder: [['Frage', 'A-Record www.example.org?'], ['Antwort', '93.184.215.14 (Beispielwert), TTL 3600 s']],
+    text: 'Der autoritative Server ist für die Zone **zuständig** und liefert die verbindliche Antwort mit einer **TTL** (Gültigkeitsdauer im Cache).',
+  },
+  {
+    von: 'server',
+    an: 'client',
+    titel: '6 · Antwort an den Client',
+    felder: [['Antwort', 'www.example.org = 93.184.215.14'], ['Cache', 'Resolver und Client speichern die Antwort bis zum Ablauf der TTL']],
+    text: 'Der Resolver gibt die Antwort zurück und **speichert** sie. Die nächste Anfrage nach demselben Namen beantwortet er sofort aus dem Cache. Deshalb dauern Änderungen an DNS-Einträgen manchmal, bis sie überall ankommen.',
+  },
+];
+---
+
+<div class="lab-box dd" data-nodes={JSON.stringify(nodes)} data-dhcp={JSON.stringify(dhcp)} data-dns={JSON.stringify(dns)}>
+  <div class="seg" role="tablist" aria-label="Ablauf wählen">
+    <button type="button" role="tab" aria-selected="true" data-mode="dhcp">DHCP (DORA)</button>
+    <button type="button" role="tab" aria-selected="false" data-mode="dns">DNS-Auflösung</button>
+  </div>
+
+  <svg viewBox="0 0 700 230" class="dd-svg" role="img" aria-label="Beteiligte Systeme und aktuelle Nachricht">
+    <defs><marker id="dd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs>
+    {
+      Object.entries(nodes).map(([id, n]) => (
+        <g class="node" data-node={id}>
+          <rect x={n.x - 72} y={n.y - 18} width="144" height="36" rx="8" />
+          <text x={n.x} y={n.y + 4}>{id === 'server' ? 'DHCP-/DNS-Server' : n.label}</text>
+        </g>
+      ))
+    }
+    <path class="msg" d="" marker-end="url(#dd-arrow)" />
+  </svg>
+
+  <div class="step" aria-live="polite">
+    <h3 class="st-title"></h3>
+    <div class="table-wrap"><table class="st-fields"><tbody></tbody></table></div>
+    <p class="st-text"></p>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" type="button" data-go="-1">Zurück</button>
+    <span class="pos small muted"></span>
+    <button class="btn btn-primary" type="button" data-go="1">Weiter</button>
+  </div>
+</div>
+
+<script>
+  const mdInline = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
+  type Step = { von: string; an: string; titel: string; felder: [string, string][]; text: string };
+  const root = document.querySelector<HTMLElement>('.dd');
+  if (root) {
+    const nodes = JSON.parse(root.dataset.nodes!) as Record<string, { x: number; y: number }>;
+    const flows: Record<string, Step[]> = { dhcp: JSON.parse(root.dataset.dhcp!), dns: JSON.parse(root.dataset.dns!) };
+    let mode = 'dhcp';
+    let i = 0;
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    function render() {
+      const steps = flows[mode];
+      const s = steps[i];
+      root!.querySelectorAll<SVGGElement>('.node').forEach((g) => {
+        const id = g.dataset.node!;
+        const relevant = mode === 'dhcp' ? id === 'client' || id === 'server' : true;
+        g.classList.toggle('dim', !relevant);
+        g.classList.toggle('active', id === s.von || id === s.an);
+      });
+      const a = nodes[s.von];
+      const b = nodes[s.an];
+      const path = q<SVGPathElement>('.msg');
+      if (s.von === s.an) path.setAttribute('d', `M${a.x - 30} ${a.y + 22} C ${a.x - 40} ${a.y + 70}, ${a.x + 40} ${a.y + 70}, ${a.x + 30} ${a.y + 22}`);
+      else {
+        const dx = b.x - a.x;
+        const sx = a.x + Math.sign(dx) * 74;
+        const ex = b.x - Math.sign(dx) * 74;
+        const off = mode === 'dhcp' ? (s.von === 'client' ? -8 : 8) : 0;
+        path.setAttribute('d', `M${sx} ${a.y + off} L${ex} ${b.y + off}`);
+      }
+      q('.st-title').textContent = s.titel;
+      q('.st-fields tbody').innerHTML = s.felder.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('');
+      q('.st-text').innerHTML = mdInline(s.text);
+      q('.pos').textContent = `Schritt ${i + 1} von ${steps.length}`;
+      q<HTMLButtonElement>('[data-go="-1"]').disabled = i === 0;
+      q<HTMLButtonElement>('[data-go="1"]').disabled = i === steps.length - 1;
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode!;
+        i = 0;
+        root.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        render();
+      }),
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => {
+        i = Math.max(0, Math.min(flows[mode].length - 1, i + Number(b.dataset.go)));
+        render();
+      }),
+    );
+    render();
+  }
+</script>
+
+<style>
+  .dd-svg {
+    width: 100%;
+    max-width: 700px;
+    display: block;
+    margin: var(--space-4) auto var(--space-2);
+  }
+  .node rect {
+    fill: var(--surface-2);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    transition: stroke 0.2s, opacity 0.2s;
+  }
+  .node text {
+    fill: var(--text);
+    font: 12px var(--font-sans);
+    text-anchor: middle;
+  }
+  .node:global(.active) rect {
+    stroke: var(--accent);
+    fill: var(--accent-soft);
+  }
+  .node:global(.dim) {
+    opacity: 0.25;
+  }
+  .msg {
+    stroke: var(--amber);
+    stroke-width: 2.2;
+    fill: none;
+  }
+  .step h3 {
+    font-size: 1rem;
+    margin: 0 0 var(--space-2);
+  }
+  .st-fields :global(th) {
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .st-text {
+    margin: var(--space-3) 0;
+  }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node rect {
+      transition: none;
+    }
+  }
+</style>

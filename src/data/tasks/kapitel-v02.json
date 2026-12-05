@@ -1,0 +1,1215 @@
+[
+  {
+    "id": "fw-first-match",
+    "title": "Wirkung der Regelreihenfolge",
+    "topics": [
+      "firewall-regeln"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "scenario": "| Nr. | Quelle | Ziel | Proto | Port | Aktion |\n|---|---|---|---|---|---|\n| 1 | 10.0.5.0/24 | any | TCP | 443 | erlauben |\n| 2 | 10.0.5.20 | any | any | any | verwerfen |\n| 3 | any | any | any | any | verwerfen |",
+    "prompt": "Der Rechner 10.0.5.20 soll vollständig gesperrt sein. Kann er trotzdem HTTPS-Seiten aufrufen?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nein, Regel 2 sperrt ihn, weil sie spezifischer ist."
+      },
+      {
+        "id": "b",
+        "text": "Ja, weil Regel 1 zuerst passt und die Prüfung dort endet. Regel 2 muss vor Regel 1 stehen."
+      },
+      {
+        "id": "c",
+        "text": "Nein, weil Regel 3 alles verbietet."
+      },
+      {
+        "id": "d",
+        "text": "Ja, aber nur, wenn die Firewall stateful arbeitet."
+      }
+    ],
+    "correct": "b",
+    "explanation": "Firewalls arbeiten nach dem **First-Match-Prinzip**: Die erste passende Regel entscheidet. 10.0.5.20 liegt in 10.0.5.0/24, also greift Regel 1 (erlauben) – Regel 2 wird nie erreicht. Spezifische Regeln gehören nach oben."
+  },
+  {
+    "id": "fw-regeln-ergaenzen",
+    "title": "Regelwerk für Web und DNS",
+    "topics": [
+      "firewall-regeln",
+      "ports-protokolle"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ergänzen",
+    "prompt": "Clients im Netz 192.168.1.0/24 sollen **nur** Webseiten (HTTP und HTTPS) aufrufen und den DNS-Server 192.168.1.2 nutzen dürfen. Ergänzen Sie Protokoll bzw. Port der Regeln und die Aktion der letzten Regel.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "web",
+        "label": "Regel 1: 192.168.1.0/24 → any, TCP, Ports",
+        "kind": "text",
+        "answer": [
+          "80,443",
+          "80, 443",
+          "80 und 443",
+          "443,80",
+          "443, 80"
+        ]
+      },
+      {
+        "id": "dnsproto",
+        "label": "Regel 2: 192.168.1.0/24 → 192.168.1.2, Protokoll (DNS-Anfragen)",
+        "kind": "text",
+        "answer": [
+          "UDP",
+          "UDP/TCP",
+          "TCP/UDP",
+          "UDP und TCP"
+        ]
+      },
+      {
+        "id": "dnsport",
+        "label": "Regel 2: Port",
+        "kind": "text",
+        "answer": "53"
+      },
+      {
+        "id": "last",
+        "label": "Regel 3: any → any, Aktion",
+        "kind": "text",
+        "answer": [
+          "verwerfen",
+          "drop",
+          "ablehnen",
+          "reject",
+          "deny",
+          "verbieten",
+          "blockieren"
+        ]
+      }
+    ],
+    "explanation": "HTTP nutzt TCP 80, HTTPS TCP 443. DNS-Anfragen laufen normalerweise über **UDP 53** (bei großen Antworten TCP 53 – beides ist korrekt). Die letzte Regel setzt das **Default-Deny-Prinzip** um: Alles, was nicht erlaubt wurde, wird verworfen."
+  },
+  {
+    "id": "fw-arten",
+    "title": "Firewall-Arten und VPN zuordnen",
+    "topics": [
+      "firewall",
+      "vpn"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Prüft jedes Paket einzeln nach IP-Adressen, Protokoll und Port",
+        "right": "Paketfilter"
+      },
+      {
+        "left": "Merkt sich erlaubte Verbindungen und lässt Antwortpakete automatisch zu",
+        "right": "Stateful Inspection"
+      },
+      {
+        "left": "Netzsegment für aus dem Internet erreichbare Server",
+        "right": "DMZ"
+      },
+      {
+        "left": "Dauerhafte verschlüsselte Verbindung zwischen Filiale und Zentrale",
+        "right": "Site-to-Site-VPN"
+      },
+      {
+        "left": "Notebook im Homeoffice verbindet sich verschlüsselt mit dem Firmennetz",
+        "right": "Client-to-Site-VPN"
+      }
+    ],
+    "explanation": "Paketfilter arbeiten zustandslos, Stateful Inspection berücksichtigt den Verbindungszustand. Die DMZ trennt öffentlich erreichbare Server vom internen Netz. Site-to-Site verbindet Netze, Client-to-Site einzelne Geräte."
+  },
+  {
+    "id": "fw-dmz-begruenden",
+    "title": "DMZ begründen",
+    "topics": [
+      "firewall"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Ein Unternehmen möchte seinen Webserver künftig selbst betreiben. Erläutern Sie, warum dieser in einer DMZ und nicht im internen Netz stehen sollte.",
+    "type": "text",
+    "modelAnswer": "Der Webserver muss aus dem Internet erreichbar sein und ist damit besonders angreifbar. Steht er in einer **DMZ**, ist er durch eine Firewall vom internen Netz getrennt. Wird er kompromittiert, kann der Angreifer nicht direkt auf Clients, Fileserver oder Datenbanken im internen Netz zugreifen; die Firewall erlaubt aus der DMZ nur die unbedingt nötigen Verbindungen. Aus dem Internet ist das interne Netz gar nicht erreichbar.",
+    "criteria": [
+      {
+        "text": "Webserver ist aus dem Internet erreichbar und damit exponiert/angreifbar",
+        "points": 1,
+        "keywords": [
+          "internet",
+          "erreichbar",
+          "exponiert",
+          "angreifbar",
+          "angriffsziel"
+        ]
+      },
+      {
+        "text": "DMZ ist durch Firewall vom internen Netz getrennt",
+        "points": 1.5,
+        "keywords": [
+          "firewall",
+          "getrennt",
+          "trennung",
+          "segment"
+        ]
+      },
+      {
+        "text": "Folge: Kompromittierung des Servers führt nicht direkt zum Zugriff auf das interne Netz",
+        "points": 1.5,
+        "keywords": [
+          "internes netz",
+          "interne netz",
+          "kompromittiert",
+          "uebernommen",
+          "zugriff",
+          "ausbreit"
+        ]
+      }
+    ],
+    "explanation": "Entscheidend ist der Gedanke der Schadensbegrenzung durch Netztrennung.",
+    "expected": [
+      "Webserver ist aus dem Internet erreichbar und damit ein bevorzugtes Angriffsziel",
+      "DMZ als eigenes, per Firewall getrenntes Netzsegment",
+      "Schadensbegrenzung: Angreifer gelangt nicht direkt ins interne Netz"
+    ],
+    "typicalErrors": [
+      "Nur „wegen der Sicherheit“ schreiben, ohne den Mechanismus (Trennung durch Firewall) zu nennen",
+      "DMZ mit „ungeschütztem Bereich“ verwechseln – auch die DMZ ist durch eine Firewall geschützt",
+      "Die Folge eines erfolgreichen Angriffs nicht erläutern"
+    ]
+  },
+  {
+    "id": "kabel-kategorie",
+    "title": "Passende Verkabelung wählen",
+    "topics": [
+      "kupferkabel",
+      "ethernet"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Ein Serverraum soll per Twisted Pair mit 10 Gbit/s an einen 85 m entfernten Etagenverteiler angebunden werden. Welche Kabelkategorie ist **mindestens** erforderlich?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cat 5e"
+      },
+      {
+        "id": "b",
+        "text": "Cat 6"
+      },
+      {
+        "id": "c",
+        "text": "Cat 6A"
+      },
+      {
+        "id": "d",
+        "text": "Es ist nur Glasfaser möglich, weil Kupfer auf 55 m begrenzt ist."
+      }
+    ],
+    "correct": "c",
+    "explanation": "10GBASE-T erreicht 100 m nur mit **Cat 6A** (500 MHz). Cat 6 schafft 10 Gbit/s nur auf kurzen Strecken (ca. 55 m), Cat 5e ist für Gigabit ausgelegt. Glasfaser wäre ebenfalls möglich, ist aber nicht zwingend."
+  },
+  {
+    "id": "lwl-vs-kupfer",
+    "title": "Glasfaser und Kupfer",
+    "topics": [
+      "glasfaser",
+      "kupferkabel"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Glasfaser ist unempfindlich gegenüber elektromagnetischen Störungen."
+      },
+      {
+        "id": "b",
+        "text": "Singlemode-Fasern eignen sich für große Entfernungen von vielen Kilometern."
+      },
+      {
+        "id": "c",
+        "text": "Ein Twisted-Pair-Link darf inklusive Patchkabel höchstens 100 m lang sein."
+      },
+      {
+        "id": "d",
+        "text": "Multimode-Fasern haben einen Kerndurchmesser von etwa 9 µm."
+      },
+      {
+        "id": "e",
+        "text": "S/FTP bedeutet: Gesamtschirm aus Geflecht, jedes Adernpaar zusätzlich mit Folie geschirmt."
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c",
+      "e"
+    ],
+    "explanation": "Multimode-Fasern haben 50 µm oder 62,5 µm Kerndurchmesser; etwa 9 µm sind typisch für **Singlemode**. Alle übrigen Aussagen sind korrekt."
+  },
+  {
+    "id": "poe-budget",
+    "title": "PoE-Budget prüfen",
+    "topics": [
+      "ethernet",
+      "netzwerkgeraete"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "An einem Switch mit einem PoE-Budget von 120 W sollen 5 Access Points (je 18 W) und 4 IP-Telefone (je 6,5 W) betrieben werden. Berechnen Sie den Leistungsbedarf und die verbleibende Reserve.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "bedarf",
+        "label": "Gesamtbedarf",
+        "kind": "number",
+        "answer": 116,
+        "tolerance": 0,
+        "unit": "W",
+        "points": 2
+      },
+      {
+        "id": "rest",
+        "label": "Reserve",
+        "kind": "number",
+        "answer": 4,
+        "tolerance": 0,
+        "unit": "W",
+        "points": 1
+      }
+    ],
+    "explanation": "5 · 18 W + 4 · 6,5 W = 90 W + 26 W = **116 W**. Reserve: 120 W − 116 W = **4 W**. Das reicht knapp; für weitere Geräte oder Lastspitzen wäre ein Switch mit größerem Budget sinnvoll."
+  },
+  {
+    "id": "wlan-baender",
+    "title": "WLAN-Frequenzbänder",
+    "topics": [
+      "wlan"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Aussagen dem passenden Frequenzband bzw. Standard zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Größte Reichweite, aber viele Störquellen und wenige überlappungsfreie Kanäle",
+        "right": "2,4 GHz"
+      },
+      {
+        "left": "Erst ab Wi-Fi 6E nutzbar, sehr störungsarm, geringe Reichweite",
+        "right": "6 GHz"
+      },
+      {
+        "left": "IEEE 802.11ax",
+        "right": "Wi-Fi 6"
+      },
+      {
+        "left": "IEEE 802.11ac",
+        "right": "Wi-Fi 5"
+      }
+    ],
+    "explanation": "2,4 GHz durchdringt Wände am besten, ist aber stark belegt. 6 GHz steht mit Wi-Fi 6E und Wi-Fi 7 zur Verfügung. 802.11ax = Wi-Fi 6, 802.11ac = Wi-Fi 5."
+  },
+  {
+    "id": "wlan-enterprise",
+    "title": "WLAN-Anmeldung im Unternehmen",
+    "topics": [
+      "wlan",
+      "authentifizierung"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Erläutern Sie, warum ein Unternehmen mit 60 Mitarbeitenden WPA3-**Enterprise** statt WPA3-Personal einsetzen sollte.",
+    "type": "text",
+    "modelAnswer": "Bei **Personal** teilen sich alle Geräte ein gemeinsames Passwort. Verlässt jemand das Unternehmen oder gelangt das Passwort nach außen, muss es auf allen Geräten geändert werden; Anmeldungen lassen sich nicht einzelnen Personen zuordnen. Bei **Enterprise** (IEEE 802.1X) meldet sich jede Person bzw. jedes Gerät individuell an, geprüft durch einen RADIUS-Server (z. B. mit dem AD-Konto oder einem Zertifikat). Einzelne Zugänge lassen sich sperren und protokollieren.",
+    "criteria": [
+      {
+        "text": "Personal: gemeinsames Passwort für alle, Problem bei Austritt/Weitergabe",
+        "points": 1.5,
+        "keywords": [
+          "gemeinsam",
+          "ein passwort",
+          "pre-shared",
+          "psk",
+          "alle geraete"
+        ]
+      },
+      {
+        "text": "Enterprise: individuelle Anmeldung über 802.1X/RADIUS",
+        "points": 1.5,
+        "keywords": [
+          "802.1x",
+          "radius",
+          "individuell",
+          "benutzername",
+          "eigene zugangsdaten",
+          "zertifikat"
+        ]
+      },
+      {
+        "text": "Vorteil: einzelne Zugänge sperrbar und nachvollziehbar",
+        "points": 1,
+        "keywords": [
+          "sperr",
+          "nachvollzieh",
+          "zuordn",
+          "protokoll",
+          "deaktiv"
+        ]
+      }
+    ],
+    "explanation": "Volle Punktzahl nur mit Vergleich beider Modi.",
+    "expected": [
+      "Personal: ein gemeinsamer Schlüssel für alle Geräte",
+      "Enterprise: individuelle Anmeldung über IEEE 802.1X und RADIUS",
+      "Vorteil: Zugänge einzeln sperren und Anmeldungen zuordnen"
+    ],
+    "typicalErrors": [
+      "Behaupten, Enterprise verschlüssele „stärker“ – der Unterschied liegt in der Authentifizierung",
+      "802.1X/RADIUS nicht erwähnen",
+      "Nur die Nachteile von Personal nennen, ohne Enterprise zu erklären"
+    ]
+  },
+  {
+    "id": "wlan-sicherheit-bewerten",
+    "title": "WLAN-Sicherheitsmaßnahmen bewerten",
+    "topics": [
+      "wlan"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Maßnahmen erhöhen die Sicherheit eines Gäste-WLANs **wirksam**?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Eigenes VLAN ohne Zugriff auf das interne Netz"
+      },
+      {
+        "id": "b",
+        "text": "Client Isolation, damit sich Gäste nicht gegenseitig erreichen"
+      },
+      {
+        "id": "c",
+        "text": "SSID verstecken"
+      },
+      {
+        "id": "d",
+        "text": "Verschlüsselung mit WPA2 oder WPA3 und regelmäßig geändertem Passwort"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "Eine versteckte SSID wird von einfachen Werkzeugen trotzdem angezeigt und bietet keinen wirksamen Schutz. Netztrennung, Client Isolation und Verschlüsselung sind wirksam."
+  },
+  {
+    "id": "virt-hypervisor",
+    "title": "Virtualisierung und Snapshots",
+    "topics": [
+      "virtualisierung"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Ein Administrator sagt: „Wir brauchen kein Backup mehr, ich mache jeden Abend einen Snapshot der VMs.“ Welche Aussage ist richtig?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Das reicht, weil Snapshots vollständige Kopien auf einem anderen Medium sind."
+      },
+      {
+        "id": "b",
+        "text": "Das reicht nicht: Snapshots liegen auf demselben Speicher wie die VM und speichern nur Änderungen; fällt der Speicher aus, sind auch die Snapshots verloren."
+      },
+      {
+        "id": "c",
+        "text": "Das reicht, wenn ein Typ-2-Hypervisor verwendet wird."
+      },
+      {
+        "id": "d",
+        "text": "Snapshots sind sicherer als Backups, weil sie schneller sind."
+      }
+    ],
+    "correct": "b",
+    "explanation": "Ein Snapshot ist ein Zustandsabbild, das auf dem Original aufbaut und auf demselben Datenspeicher liegt. Er eignet sich für kurzfristige Rücksprünge (z. B. vor Updates), ersetzt aber kein Backup nach der 3-2-1-Regel."
+  },
+  {
+    "id": "cloud-vorteile-nachteile",
+    "title": "Cloud-Lösung beurteilen",
+    "topics": [
+      "cloud",
+      "dsgvo"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "nennen",
+    "prompt": "Eine Arztpraxis überlegt, ihre Praxissoftware als SaaS zu nutzen. Nennen Sie zwei Vorteile und zwei Nachteile bzw. Risiken.",
+    "type": "text",
+    "modelAnswer": "Vorteile (Beispiele): keine eigene Serverhardware und Wartung, Updates durch den Anbieter, planbare monatliche Kosten, Zugriff von mehreren Standorten, hohe Verfügbarkeit laut SLA.\n\nNachteile/Risiken (Beispiele): Abhängigkeit von Internetverbindung und Anbieter, laufende Kosten, Gesundheitsdaten (besondere Kategorie nach Art. 9 DSGVO) liegen beim Dienstleister – AV-Vertrag, Speicherort und Sicherheit müssen geprüft werden, weniger Kontrolle, Anbieterwechsel schwierig.",
+    "criteria": [
+      {
+        "text": "Erster passender Vorteil",
+        "points": 1,
+        "keywords": [
+          "hardware",
+          "wartung",
+          "update",
+          "kosten",
+          "skalier",
+          "standort",
+          "ueberall"
+        ]
+      },
+      {
+        "text": "Zweiter passender Vorteil",
+        "points": 1,
+        "keywords": [
+          "verfuegbar",
+          "sla",
+          "backup",
+          "flexib",
+          "mobil",
+          "kosten"
+        ]
+      },
+      {
+        "text": "Erster passender Nachteil/Risiko",
+        "points": 1,
+        "keywords": [
+          "internet",
+          "abhaengig",
+          "anbieter",
+          "lock-in",
+          "ausfall"
+        ]
+      },
+      {
+        "text": "Zweiter passender Nachteil/Risiko (idealerweise Datenschutz/Gesundheitsdaten)",
+        "points": 1,
+        "keywords": [
+          "datenschutz",
+          "gesundheit",
+          "dsgvo",
+          "art. 9",
+          "laufende kosten",
+          "vertrag"
+        ]
+      }
+    ],
+    "explanation": "Bei Gesundheitsdaten ist der Datenschutzaspekt besonders wichtig.",
+    "expected": [
+      "Zwei Vorteile (z. B. keine eigene Hardware, Updates durch Anbieter, planbare Kosten, Zugriff von überall)",
+      "Zwei Nachteile/Risiken (z. B. Internetabhängigkeit, Anbieterabhängigkeit, laufende Kosten, Datenschutz bei Gesundheitsdaten)"
+    ],
+    "typicalErrors": [
+      "Vorteile und Nachteile vertauschen oder nur eine Seite nennen",
+      "Datenschutz nur allgemein nennen, ohne den Bezug zu Gesundheitsdaten (besondere Kategorie nach Art. 9 DSGVO)",
+      "Mehr als verlangt aufzählen, statt die geforderten Punkte sauber zu nennen"
+    ]
+  },
+  {
+    "id": "container-vm",
+    "title": "VM oder Container?",
+    "topics": [
+      "virtualisierung"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Merkmale zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Bringt ein vollständiges eigenes Betriebssystem mit",
+        "right": "virtuelle Maschine"
+      },
+      {
+        "left": "Teilt sich den Kernel des Hostsystems",
+        "right": "Container"
+      },
+      {
+        "left": "Startet typischerweise in Sekunden und ist nur wenige Megabyte groß",
+        "right": "Container"
+      }
+    ],
+    "explanation": "VMs virtualisieren Hardware und enthalten ein eigenes Betriebssystem. Container virtualisieren auf Betriebssystemebene und teilen sich den Kernel – sie sind leichtgewichtig und schnell."
+  },
+  {
+    "id": "dsgvo-personenbezug",
+    "title": "Personenbezogene Daten erkennen",
+    "topics": [
+      "dsgvo"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Angaben sind personenbezogene Daten im Sinne der DSGVO?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "E-Mail-Adresse max.mueller@firma.de"
+      },
+      {
+        "id": "b",
+        "text": "Jahresumsatz der Firma Müller GmbH"
+      },
+      {
+        "id": "c",
+        "text": "Personalnummer 40812 eines Mitarbeiters"
+      },
+      {
+        "id": "d",
+        "text": "Fingerabdruck zur Anmeldung am Notebook"
+      },
+      {
+        "id": "e",
+        "text": "Durchschnittliche Raumtemperatur im Serverraum"
+      }
+    ],
+    "correct": [
+      "a",
+      "c",
+      "d"
+    ],
+    "explanation": "Personenbezogen sind Informationen über identifizierte oder identifizierbare **natürliche** Personen: Mail-Adresse mit Namen, Personalnummer, biometrische Daten (sogar besondere Kategorie nach Art. 9). Der Umsatz einer GmbH betrifft eine juristische Person; die Raumtemperatur hat keinen Personenbezug."
+  },
+  {
+    "id": "dsgvo-rechte",
+    "title": "Betroffenenrechte zuordnen",
+    "topics": [
+      "dsgvo"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Kundenanliegen dem passenden Recht zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "„Welche Daten haben Sie über mich gespeichert?“",
+        "right": "Auskunft"
+      },
+      {
+        "left": "„Meine Adresse ist falsch hinterlegt.“",
+        "right": "Berichtigung"
+      },
+      {
+        "left": "„Bitte entfernen Sie alle meine Daten.“",
+        "right": "Löschung"
+      },
+      {
+        "left": "„Ich möchte meine Daten in einem gängigen Format für einen anderen Anbieter.“",
+        "right": "Datenübertragbarkeit"
+      }
+    ],
+    "explanation": "Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Datenübertragbarkeit (Art. 20). Gesetzliche Aufbewahrungspflichten können einer Löschung entgegenstehen – dann werden die Daten gesperrt."
+  },
+  {
+    "id": "dsgvo-datenpanne",
+    "title": "Datenpanne melden",
+    "topics": [
+      "dsgvo",
+      "sicherheitskonzept"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Ein unverschlüsseltes Notebook mit Kundendaten wird gestohlen. Der Verlust wird am Montag um 9 Uhr bemerkt. Bis wann sollte die Meldung an die Aufsichtsbehörde spätestens erfolgen (Tag und Uhrzeit)? Und welche Maßnahme hätte die Meldepflicht voraussichtlich vermieden?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "tag",
+        "label": "Spätester Tag",
+        "kind": "text",
+        "answer": [
+          "Donnerstag",
+          "Do",
+          "Donnerstag 9 Uhr",
+          "Do 9 Uhr"
+        ],
+        "points": 1
+      },
+      {
+        "id": "uhr",
+        "label": "Uhrzeit",
+        "kind": "text",
+        "answer": [
+          "9 Uhr",
+          "9:00",
+          "09:00",
+          "9",
+          "9.00",
+          "09:00 Uhr",
+          "9:00 Uhr"
+        ],
+        "points": 1
+      },
+      {
+        "id": "massnahme",
+        "label": "Maßnahme",
+        "kind": "text",
+        "answer": [
+          "Verschlüsselung",
+          "Festplattenverschlüsselung",
+          "BitLocker",
+          "Datenträgerverschlüsselung",
+          "verschlüsseln",
+          "Laufwerksverschlüsselung"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "Art. 33 DSGVO: unverzüglich und möglichst binnen **72 Stunden** nach Bekanntwerden → Montag 9 Uhr + 72 h = **Donnerstag 9 Uhr**. Mit einer **Festplattenverschlüsselung** (z. B. BitLocker) wären die Daten für den Dieb nicht lesbar; ein Risiko für die Betroffenen und damit die Meldepflicht entfiele voraussichtlich."
+  },
+  {
+    "id": "dsgvo-av-vertrag",
+    "title": "Auftragsverarbeitung",
+    "topics": [
+      "dsgvo"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "In welchem Fall ist typischerweise ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO erforderlich?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ein Systemhaus wartet per Fernzugriff den Server einer Kanzlei, auf dem Mandantendaten liegen."
+      },
+      {
+        "id": "b",
+        "text": "Ein Lieferant liefert originalverpackte Monitore."
+      },
+      {
+        "id": "c",
+        "text": "Ein Steuerberater erstellt eigenverantwortlich die Steuererklärung eines Mandanten."
+      },
+      {
+        "id": "d",
+        "text": "Ein Mitarbeiter druckt eine Kundenliste aus."
+      }
+    ],
+    "correct": "a",
+    "explanation": "Bei der Fernwartung kann das Systemhaus auf personenbezogene Daten zugreifen und handelt dabei im Auftrag und nach Weisung der Kanzlei – ein klassischer Fall der Auftragsverarbeitung. Der Steuerberater handelt dagegen in eigener Verantwortung (Berufsgeheimnisträger), ein Monitorlieferant verarbeitet keine Daten."
+  },
+  {
+    "id": "lizenz-modelle-zuordnen",
+    "title": "Passendes Lizenzmodell",
+    "topics": [
+      "lizenzmodelle"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Szenario das wirtschaftlich passendste Lizenzmodell zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "8 Konstrukteure nutzen eine teure CAD-Software, nie mehr als 3 gleichzeitig",
+        "right": "Concurrent-User-Lizenz"
+      },
+      {
+        "left": "Eine Vertriebsmitarbeiterin nutzt dieselbe Software auf Notebook, Tablet und Smartphone",
+        "right": "Named-User-Lizenz"
+      },
+      {
+        "left": "Drei Schichten arbeiten nacheinander an denselben 10 Kassenrechnern",
+        "right": "Gerätelizenz"
+      },
+      {
+        "left": "Das Betriebssystem wurde vorinstalliert mit einem neuen Notebook ausgeliefert",
+        "right": "OEM-Lizenz"
+      }
+    ],
+    "explanation": "Concurrent: Anzahl gleichzeitiger Nutzer zählt. Named User: an eine Person, beliebige Geräte. Gerätelizenz: an ein Gerät, beliebig viele Personen. OEM: mit der Hardware ausgeliefert."
+  },
+  {
+    "id": "lizenz-gpl-mit",
+    "title": "Open-Source-Lizenzen",
+    "topics": [
+      "lizenzmodelle"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Ein Softwarehaus möchte eine Open-Source-Bibliothek in sein **proprietäres** Produkt einbauen und dieses an Kunden verkaufen, ohne den eigenen Quellcode offenzulegen. Welche Lizenz der Bibliothek erlaubt das ohne Weiteres?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "GNU GPL v3"
+      },
+      {
+        "id": "b",
+        "text": "MIT-Lizenz"
+      },
+      {
+        "id": "c",
+        "text": "Keine – Open Source darf nie kommerziell genutzt werden."
+      },
+      {
+        "id": "d",
+        "text": "Jede Open-Source-Lizenz, solange die Bibliothek unverändert bleibt."
+      }
+    ],
+    "correct": "b",
+    "explanation": "Die **MIT-Lizenz** ist freizügig: Nutzung in proprietärer Software ist erlaubt, wenn Lizenztext und Copyright-Hinweis beigefügt werden. Die **GPL** ist eine Copyleft-Lizenz: Wird ein darauf aufbauendes Programm weitergegeben, muss es unter der GPL mit Quellcode bereitgestellt werden."
+  },
+  {
+    "id": "lizenz-cal",
+    "title": "Server- und Zugriffslizenzen",
+    "topics": [
+      "lizenzmodelle"
+    ],
+    "points": 2,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Ein Krankenhaus-Stationsbereich hat 40 Pflegekräfte, die sich im Schichtdienst 8 Rechner teilen. Alle greifen auf einen Windows-Server zu. Wie viele User-CALs bzw. Device-CALs wären nötig?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "user",
+        "label": "User-CALs",
+        "kind": "number",
+        "answer": 40,
+        "tolerance": 0
+      },
+      {
+        "id": "device",
+        "label": "Device-CALs",
+        "kind": "number",
+        "answer": 8,
+        "tolerance": 0
+      }
+    ],
+    "explanation": "User-CALs werden je Person benötigt (40), Device-CALs je zugreifendem Gerät (8). Hier sind Device-CALs deutlich günstiger."
+  },
+  {
+    "id": "malware-arten",
+    "title": "Schadsoftware unterscheiden",
+    "topics": [
+      "malware",
+      "ransomware"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen der Malware-Art zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Verbreitet sich selbstständig über Sicherheitslücken im Netzwerk",
+        "right": "Wurm"
+      },
+      {
+        "left": "Gibt sich als nützliches Programm aus und öffnet im Hintergrund eine Hintertür",
+        "right": "Trojaner"
+      },
+      {
+        "left": "Verschlüsselt Daten und fordert Lösegeld",
+        "right": "Ransomware"
+      },
+      {
+        "left": "Zeichnet Tastatureingaben auf, um Passwörter auszuspähen",
+        "right": "Keylogger"
+      }
+    ],
+    "explanation": "Ein Virus braucht eine Wirtsdatei, ein Wurm verbreitet sich selbstständig. Trojaner tarnen sich, Ransomware erpresst, Keylogger sind eine Form von Spyware."
+  },
+  {
+    "id": "social-engineering-techniken",
+    "title": "Social-Engineering-Techniken",
+    "topics": [
+      "social-engineering"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Situation der Technik zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Ein Anrufer gibt sich als IT-Support aus und bittet um das Passwort",
+        "right": "Pretexting"
+      },
+      {
+        "left": "Auf dem Parkplatz liegt ein USB-Stick mit der Aufschrift „Gehälter 2026“",
+        "right": "Baiting"
+      },
+      {
+        "left": "Eine fremde Person folgt einem Mitarbeiter durch die gesicherte Tür",
+        "right": "Tailgating"
+      },
+      {
+        "left": "Eine E-Mail fordert im Namen der Chefin eine eilige vertrauliche Überweisung",
+        "right": "CEO-Fraud"
+      }
+    ],
+    "explanation": "Alle Techniken nutzen menschliche Eigenschaften wie Hilfsbereitschaft, Neugier, Höflichkeit oder Respekt vor Autorität."
+  },
+  {
+    "id": "ransomware-reaktion",
+    "title": "Erste Reaktion bei Ransomware",
+    "topics": [
+      "ransomware"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beschreiben",
+    "prompt": "Eine Anwenderin meldet, dass ihre Dateien plötzlich die Endung `.locked` haben und ein Erpresserschreiben auf dem Bildschirm erscheint. Beschreiben Sie vier sinnvolle erste Schritte.",
+    "type": "text",
+    "modelAnswer": "1. Rechner sofort **vom Netzwerk trennen** (Kabel ziehen, WLAN aus), um die Ausbreitung zu stoppen.\n2. **IT-Verantwortliche bzw. Notfallteam informieren** und den Notfallplan aktivieren.\n3. **Ausmaß prüfen**: weitere betroffene Systeme, Netzlaufwerke, Zustand der Backups.\n4. **Melden/dokumentieren**: Vorfall dokumentieren, ggf. Datenpanne an die Aufsichtsbehörde (72 h) und Strafanzeige.\n5. Nach Schließen des Einfallswegs aus **sauberen Backups wiederherstellen**, Passwörter ändern. **Kein Lösegeld zahlen.**",
+    "criteria": [
+      {
+        "text": "Vom Netz trennen",
+        "points": 1,
+        "keywords": [
+          "netz trennen",
+          "vom netz",
+          "netzwerk trennen",
+          "kabel",
+          "wlan aus",
+          "isolier"
+        ]
+      },
+      {
+        "text": "Verantwortliche / Notfallteam informieren",
+        "points": 1,
+        "keywords": [
+          "informieren",
+          "melden",
+          "notfallteam",
+          "it-abteilung",
+          "vorgesetzt",
+          "administrator"
+        ]
+      },
+      {
+        "text": "Ausmaß und Backups prüfen",
+        "points": 1,
+        "keywords": [
+          "backup",
+          "ausmass",
+          "weitere systeme",
+          "pruefen",
+          "netzlaufwerk"
+        ]
+      },
+      {
+        "text": "Ein weiterer sinnvoller Schritt (Meldung, Dokumentation, Wiederherstellung aus Backup, nicht zahlen)",
+        "points": 1,
+        "keywords": [
+          "dokument",
+          "anzeige",
+          "polizei",
+          "wiederherstell",
+          "nicht zahlen",
+          "bsi",
+          "datenschutzbehoerde"
+        ]
+      }
+    ],
+    "explanation": "Nicht empfehlenswert: Rechner weiterbenutzen, Dateien selbst „reparieren“, Lösegeld zahlen.",
+    "expected": [
+      "System sofort vom Netz trennen",
+      "Verantwortliche bzw. Notfallteam informieren",
+      "Ausmaß und Zustand der Backups prüfen",
+      "Weiterer Schritt: dokumentieren, melden, aus sauberem Backup wiederherstellen, nicht zahlen"
+    ],
+    "typicalErrors": [
+      "Den Rechner ausschalten und neu starten, bevor gesichert/analysiert wurde",
+      "Lösegeld zahlen – keine Garantie, finanziert weitere Angriffe",
+      "Selbst „herumprobieren“, statt den Notfallplan zu befolgen"
+    ]
+  },
+  {
+    "id": "mfa-faktoren",
+    "title": "Ist das MFA?",
+    "topics": [
+      "mfa",
+      "authentifizierung"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Kombinationen sind eine echte Mehr-Faktor-Authentifizierung?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Passwort + Code aus einer Authenticator-App"
+      },
+      {
+        "id": "b",
+        "text": "Passwort + PIN"
+      },
+      {
+        "id": "c",
+        "text": "Smartcard + PIN"
+      },
+      {
+        "id": "d",
+        "text": "Passwort + Antwort auf eine Sicherheitsfrage"
+      }
+    ],
+    "correct": [
+      "a",
+      "c"
+    ],
+    "explanation": "MFA verlangt Faktoren aus **verschiedenen** Kategorien: Wissen + Besitz (Passwort + App, PIN + Smartcard). Passwort + PIN und Passwort + Sicherheitsfrage sind zweimal Wissen."
+  },
+  {
+    "id": "passwortrichtlinie-bewerten",
+    "title": "Passwortrichtlinie bewerten",
+    "topics": [
+      "passwortrichtlinien"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Eine alte Richtlinie verlangt: „8 Zeichen mit Sonderzeichen, Wechsel alle 30 Tage, Passwörter dürfen notiert werden, wenn sie unter der Tastatur liegen.“ Beurteilen Sie die Richtlinie und schlagen Sie Verbesserungen vor.",
+    "type": "text",
+    "modelAnswer": "Schwächen: 8 Zeichen sind kurz; der erzwungene Wechsel alle 30 Tage führt zu vorhersehbaren Mustern (Sommer2026! → Herbst2026!) und wird nach aktuellen Empfehlungen (BSI, NIST) nicht mehr ohne Anlass verlangt; notierte Passwörter unter der Tastatur sind leicht zu finden.\n\nVerbesserungen: längere Passwörter bzw. Passphrasen (z. B. ab 12 Zeichen oder mehrere Wörter), Abgleich mit Listen kompromittierter Passwörter, Wechsel nur bei Verdacht, Passwortmanager statt Zettel, MFA für wichtige Zugänge, eigenes Passwort je Dienst.",
+    "criteria": [
+      {
+        "text": "Kritik: zu kurz und/oder Komplexität statt Länge",
+        "points": 1,
+        "keywords": [
+          "kurz",
+          "8 zeichen",
+          "laenge",
+          "lang"
+        ]
+      },
+      {
+        "text": "Kritik: regelmäßiger Zwangswechsel führt zu Mustern / nicht mehr empfohlen",
+        "points": 1,
+        "keywords": [
+          "wechsel",
+          "30 tage",
+          "muster",
+          "vorhersehbar"
+        ]
+      },
+      {
+        "text": "Kritik: notierte Passwörter am Arbeitsplatz",
+        "points": 0.5,
+        "keywords": [
+          "notier",
+          "zettel",
+          "tastatur",
+          "aufgeschrieben"
+        ]
+      },
+      {
+        "text": "Mindestens zwei sinnvolle Verbesserungen (Länge/Passphrasen, Passwortmanager, MFA, Sperrliste, Wechsel nur bei Verdacht)",
+        "points": 1.5,
+        "keywords": [
+          "passphrase",
+          "passwortmanager",
+          "passwort-manager",
+          "mfa",
+          "zwei-faktor",
+          "2fa",
+          "sperrliste",
+          "12 zeichen",
+          "verdacht"
+        ]
+      }
+    ],
+    "explanation": "Moderne Richtlinien setzen auf Länge, Einzigartigkeit, Passwortmanager und MFA.",
+    "expected": [
+      "Kritik an zu kurzer Länge bzw. Komplexität statt Länge",
+      "Kritik am regelmäßigen Zwangswechsel",
+      "Kritik an notierten Passwörtern",
+      "Mindestens zwei Verbesserungen (Länge/Passphrase, Passwortmanager, MFA, Sperrliste, Wechsel nur bei Verdacht)"
+    ],
+    "typicalErrors": [
+      "Noch mehr Sonderzeichen fordern – Länge schützt wirksamer",
+      "Den regelmäßigen Wechsel als „gut“ bewerten; BSI und NIST empfehlen ihn nur noch bei Anlass",
+      "Verbesserungen nur aufzählen, ohne die Schwächen zu beurteilen"
+    ]
+  },
+  {
+    "id": "least-privilege",
+    "title": "Rechtekonzept",
+    "topics": [
+      "rechteverwaltung",
+      "authentifizierung"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Begriffe zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Prüfung, ob jemand wirklich der ist, der er vorgibt zu sein",
+        "right": "Authentifizierung"
+      },
+      {
+        "left": "Festlegung, was eine angemeldete Person tun darf",
+        "right": "Autorisierung"
+      },
+      {
+        "left": "Jede Person erhält nur die Rechte, die sie für ihre Aufgabe braucht",
+        "right": "Least Privilege"
+      }
+    ],
+    "explanation": "Erst Authentifizierung (Identität beweisen), dann Autorisierung (Rechte prüfen). Least Privilege begrenzt den Schaden bei Fehlern oder kompromittierten Konten."
+  },
+  {
+    "id": "hw-speicher-vergleich",
+    "title": "Massenspeicher vergleichen",
+    "topics": [
+      "hdd-ssd"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die typischen Lesegeschwindigkeiten zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "HDD mit 7.200 U/min",
+        "right": "ca. 200 MB/s"
+      },
+      {
+        "left": "SATA-SSD",
+        "right": "ca. 550 MB/s"
+      },
+      {
+        "left": "NVMe-SSD (PCIe 4.0 x4)",
+        "right": "ca. 7.000 MB/s"
+      }
+    ],
+    "explanation": "SATA III ist auf 6 Gbit/s begrenzt, nach Abzug des Overheads bleiben rund 550 MB/s. NVMe nutzt PCIe direkt und erreicht ein Vielfaches. HDDs sind durch die Mechanik begrenzt."
+  },
+  {
+    "id": "hw-aufruestung",
+    "title": "Langsamer Büro-PC",
+    "topics": [
+      "hdd-ssd",
+      "ram-rom",
+      "cpu"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "scenario": "Ein Büro-PC (HDD, 8 GB RAM, Vierkern-CPU) ist sehr langsam. Der Task-Manager zeigt: CPU-Auslastung 15 %, Arbeitsspeicher 92 % belegt, Datenträger dauerhaft 100 %.",
+    "prompt": "Welche Aufrüstungen sind sinnvoll?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "HDD durch SSD ersetzen"
+      },
+      {
+        "id": "b",
+        "text": "Arbeitsspeicher erweitern"
+      },
+      {
+        "id": "c",
+        "text": "Schnelleren Prozessor einbauen"
+      },
+      {
+        "id": "d",
+        "text": "Dedizierte Grafikkarte einbauen"
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": "Engpässe sind der Datenträger (100 %) und der Arbeitsspeicher (92 %). Die CPU ist mit 15 % kaum ausgelastet; eine Grafikkarte bringt für Büroarbeit nichts. Vor dem Kauf prüfen: passende RAM-Generation und freie Steckplätze, Anschluss für die SSD."
+  },
+  {
+    "id": "hw-uefi-tpm",
+    "title": "UEFI, Secure Boot und TPM",
+    "topics": [
+      "bios-uefi"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Secure Boot startet nur Bootloader mit gültiger Signatur."
+      },
+      {
+        "id": "b",
+        "text": "UEFI unterstützt das Partitionsschema GPT und damit Datenträger über 2 TiB."
+      },
+      {
+        "id": "c",
+        "text": "Das TPM kann Schlüssel für die Festplattenverschlüsselung sicher speichern."
+      },
+      {
+        "id": "d",
+        "text": "Windows 11 läuft offiziell auch ohne TPM 2.0 auf jedem BIOS-System."
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Windows 11 setzt u. a. UEFI mit Secure-Boot-Fähigkeit und TPM 2.0 voraus. Die übrigen Aussagen sind korrekt."
+  }
+]

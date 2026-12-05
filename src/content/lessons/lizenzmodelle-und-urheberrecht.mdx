@@ -1,0 +1,121 @@
+---
+title: Softwarelizenzen, Open Source und Urheberrecht
+description: Lizenzmodelle von OEM über Volumen- und Abo-Lizenzen bis Server/CAL, Open-Source-Lizenzen (GPL, MIT, Apache) und die urheberrechtlichen Grundlagen für Software.
+area: software
+topics: [lizenzmodelle, software-auswahl]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: Urheberrechtsgesetz (UrhG), §§ 69a–69g – Besondere Bestimmungen für Computerprogramme
+    url: https://www.gesetze-im-internet.de/urhg/__69a.html
+  - title: GNU General Public License v3
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+  - title: Open Source Initiative – The MIT License
+    url: https://opensource.org/license/mit
+  - title: EuGH, Urteil vom 3. Juli 2012, C-128/11 (UsedSoft)
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Software wird nicht gekauft wie ein Stuhl – erworben wird ein **Nutzungsrecht**. Welche Rechte das sind, regelt die **Lizenz**. Wer Arbeitsplätze einrichtet, ist dafür verantwortlich, dass jede installierte Software korrekt lizenziert ist. Unterlizenzierung kann teure Nachzahlungen und rechtliche Folgen haben, Überlizenzierung kostet unnötig Geld. In der AP1 werden Lizenzmodelle verglichen und für Szenarien ausgewählt.
+
+## Grundlagen
+
+### Urheberrecht an Software
+
+Computerprogramme sind in Deutschland nach dem **Urheberrechtsgesetz** (§§ 69a ff. UrhG) geschützt. Ohne Erlaubnis des Rechteinhabers dürfen sie nicht vervielfältigt, verändert oder verbreitet werden. Erlaubt ist dem berechtigten Nutzer u. a. die bestimmungsgemäße Nutzung einschließlich Fehlerberichtigung und das Anlegen einer **Sicherungskopie**, soweit sie für die künftige Benutzung erforderlich ist (§ 69d UrhG).
+
+### Wichtige Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| **EULA** | Endbenutzer-Lizenzvertrag – legt fest, was der Nutzer darf |
+| **proprietäre Software** | Quellcode nicht frei, Nutzung nur nach Lizenzbedingungen des Herstellers |
+| **Freeware** | kostenlos nutzbar, Quellcode meist nicht offen, Bedingungen beachten (oft nur privat) |
+| **Shareware** | zum Testen kostenlos, danach Lizenz erforderlich |
+| **Open Source** | Quellcode offen, Nutzung, Veränderung und Weitergabe nach Lizenzbedingungen erlaubt |
+| **Public Domain** | gemeinfrei – in Deutschland erst nach Ablauf des Urheberrechts (70 Jahre nach dem Tod des Urhebers) möglich |
+
+## Ausführliche Erklärung
+
+### Kommerzielle Lizenzmodelle
+
+| Modell | Merkmal | Geeignet für |
+|---|---|---|
+| **Einzelplatzlizenz** | ein Gerät oder ein Benutzer | Einzelarbeitsplätze |
+| **OEM-Lizenz** | mit einem neuen Gerät ausgeliefert, an dieses gebunden | vorinstallierte Betriebssysteme |
+| **Volumenlizenz** | viele Lizenzen über einen Rahmenvertrag, zentrale Verwaltung, oft günstiger | Unternehmen ab mehreren Arbeitsplätzen |
+| **Named-User-Lizenz** | an eine bestimmte Person gebunden, auf mehreren Geräten nutzbar | Mitarbeitende mit PC, Notebook und Smartphone |
+| **Concurrent-User-Lizenz** (Floating) | Anzahl gleichzeitiger Nutzer begrenzt | teure Spezialsoftware im Schichtbetrieb |
+| **Gerätelizenz** | an ein Gerät gebunden, beliebig viele Nutzer daran | Schicht- oder Kioskarbeitsplätze |
+| **Server + CAL** | Serverlizenz plus Zugriffslizenz (Client Access License) je Benutzer oder Gerät | Windows Server, Exchange Server |
+| **Core-basierte Lizenz** | nach Anzahl der CPU-Kerne des Servers | Server-Betriebssysteme, Datenbanken |
+| **Abonnement / Miete** | laufende Gebühr, Nutzung solange gezahlt wird, Updates inklusive | Microsoft 365, Adobe Creative Cloud, SaaS |
+| **Kauflizenz (perpetual)** | einmalige Zahlung, zeitlich unbegrenzte Nutzung der Version | klassische Softwarekäufe |
+
+<Callout type="praxis" title="User- oder Device-CAL?">
+In einem Krankenhaus teilen sich viele Pflegekräfte im Schichtdienst wenige Stationsrechner → **Device-CALs** sind günstiger. In einem Vertriebsteam nutzt jede Person Notebook, Tablet und Smartphone → **User-CALs** sind günstiger.
+</Callout>
+
+### Open-Source-Lizenzen
+
+Open Source bedeutet nicht „ohne Bedingungen“. Die zwei Hauptfamilien:
+
+| | Copyleft (z. B. GPL) | Freizügig / permissiv (z. B. MIT, Apache 2.0, BSD) |
+|---|---|---|
+| Nutzung, auch kommerziell | erlaubt | erlaubt |
+| Veränderung | erlaubt | erlaubt |
+| Weitergabe veränderter Versionen | nur wieder unter derselben Lizenz mit Quellcode | auch in proprietärer Software erlaubt |
+| Pflichten | Lizenztext beifügen, Quellcode bereitstellen | Lizenztext und Copyright-Hinweis beifügen (Apache: zusätzlich Hinweise auf Änderungen, Patentklausel) |
+
+Die Copyleft-Pflichten der GPL greifen erst bei der **Weitergabe** der Software. Wer GPL-Software nur intern nutzt, muss keinen Quellcode veröffentlichen.
+
+### Gebrauchte Software
+
+Nach einem Urteil des Europäischen Gerichtshofs (UsedSoft, 2012) dürfen Lizenzen für Software, die der Hersteller gegen Einmalzahlung zeitlich unbegrenzt überlassen hat, unter bestimmten Bedingungen weiterverkauft werden – auch bei Download-Software. Der Verkäufer muss seine Kopie dabei unbrauchbar machen. Abonnement-Lizenzen sind dagegen nicht übertragbar. Beim Kauf gebrauchter Lizenzen sollte eine lückenlose Rechtekette nachgewiesen werden.
+
+### Lizenzmanagement
+
+- **Inventarisierung:** welche Software ist auf welchem Gerät installiert?
+- **Abgleich** mit den vorhandenen Lizenzen (Lizenznachweise, Verträge, Rechnungen aufbewahren).
+- **Software Asset Management (SAM)** mit Werkzeugen, die Installationen automatisch erfassen.
+- Bei Ausscheiden von Mitarbeitenden Named-User-Lizenzen neu zuordnen.
+
+## Praxisbeispiel
+
+Ein Architekturbüro mit 12 Mitarbeitenden braucht Office-Programme, ein CAD-Programm für 5 Konstrukteure (nicht alle gleichzeitig, maximal 3) und einen Fileserver.
+
+- **Office:** Abonnement mit Named-User-Lizenzen (jede Person nutzt PC und Notebook; Updates inklusive).
+- **CAD:** **Concurrent-Lizenzen** für 3 gleichzeitige Nutzer statt 5 Einzelplatzlizenzen – spart zwei teure Lizenzen.
+- **Server:** Server-Betriebssystem nach Kernen lizenziert plus **12 User-CALs**.
+- **PDF-Werkzeug:** freizügig lizenzierte Open-Source-Software, Lizenzhinweise werden dokumentiert.
+
+## Prüfungsrelevanz
+
+Unter „IT-Lösungen entwickeln, erstellen und betreuen“ nennt der Prüfungskatalog Lizenzmodelle (Open Source, proprietär, Server/Client, Concurrent User, Subskription), außerdem Urheberrecht und die Auswahl zwischen Standard- und Individualsoftware. Typisch: Lizenzmodell für ein Szenario begründet auswählen, Lizenzkosten vergleichen, Open-Source-Lizenzen unterscheiden.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Named-User- und Concurrent-User-Lizenz.
+- Welche Pflicht entsteht, wenn ein Unternehmen eine veränderte GPL-Software an Kunden weitergibt?
+- Nennen Sie je einen Vor- und Nachteil von Abonnement- und Kauflizenzen.
+- Was ist eine CAL?
+- Dürfen Sie von einer gekauften Software eine Kopie für einen Kollegen anfertigen?
+
+## Häufige Fehler
+
+- **Open Source = kostenlos und ohne Pflichten** annehmen.
+- **Freeware im Unternehmen** einsetzen, obwohl die Lizenz nur private Nutzung erlaubt.
+- **CALs vergessen:** Die Serverlizenz allein berechtigt nicht zum Zugriff durch Clients.
+- **Sicherungskopie** mit der Erlaubnis zur Weitergabe verwechseln.
+
+## Zusammenfassung
+
+- Mit Software wird ein Nutzungsrecht erworben; Programme sind urheberrechtlich geschützt (§§ 69a ff. UrhG).
+- Modelle: Einzelplatz, OEM, Volumen, Named User, Concurrent User, Gerät, Server + CAL, Kerne, Abonnement, Kauf.
+- Open Source: Copyleft (GPL) verlangt bei Weitergabe dieselbe Lizenz; MIT/Apache sind freizügig.
+- Lizenzen inventarisieren, Nachweise aufbewahren, regelmäßig abgleichen.

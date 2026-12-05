@@ -1,0 +1,427 @@
+[
+  {
+    "id": "uml-include-extend",
+    "title": "«include» oder «extend»?",
+    "topics": ["uml-use-case", "uml"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "scenario": "Im Onlineshop muss sich jeder Kunde beim **Bestellen** anmelden. Nur wenn ein Gutschein vorhanden ist, wird beim Bestellen zusätzlich **Gutschein einlösen** ausgeführt.",
+    "prompt": "Wie werden die Beziehungen im Anwendungsfalldiagramm richtig dargestellt?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Bestellen «include» Anmelden; Gutschein einlösen «extend» Bestellen" },
+      { "id": "b", "text": "Bestellen «extend» Anmelden; Bestellen «include» Gutschein einlösen" },
+      { "id": "c", "text": "Anmelden «include» Bestellen; Bestellen «extend» Gutschein einlösen" },
+      { "id": "d", "text": "Beide Beziehungen werden als einfache Assoziation gezeichnet." }
+    ],
+    "correct": "a",
+    "explanation": "**«include»** = wird immer mit ausgeführt, Pfeil vom Basisfall (Bestellen) zum eingebundenen Fall (Anmelden). **«extend»** = nur unter einer Bedingung, Pfeil vom Erweiterungsfall (Gutschein einlösen) zum Basisfall (Bestellen)."
+  },
+  {
+    "id": "uml-sichtbarkeit",
+    "title": "Sichtbarkeiten im Klassendiagramm",
+    "topics": ["uml-klassendiagramm", "oop"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie den Zeichen im Klassendiagramm die Sichtbarkeit zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "+", "right": "public – von überall zugreifbar" },
+      { "left": "-", "right": "private – nur innerhalb der Klasse" },
+      { "left": "#", "right": "protected – Klasse und Unterklassen" },
+      { "left": "~", "right": "package – innerhalb des Pakets" }
+    ],
+    "explanation": "Attribute werden meist `private` (-) deklariert und über `public` (+) Methoden gelesen oder geändert – das ist **Kapselung**."
+  },
+  {
+    "id": "uml-multiplizitaet",
+    "title": "Multiplizitäten eintragen",
+    "topics": ["uml-klassendiagramm"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "ergänzen",
+    "scenario": "Zwischen den Klassen **Kunde** und **Vertrag** besteht eine Assoziation. Ein Kunde kann keinen, einen oder beliebig viele Verträge haben. Jeder Vertrag gehört zu genau einem Kunden.",
+    "prompt": "Welche Multiplizitäten stehen an den beiden Enden der Assoziation?",
+    "type": "fields",
+    "fields": [
+      { "id": "vertrag", "label": "am Ende bei der Klasse Vertrag", "kind": "text", "answer": ["0..*", "*", "0..n", "0...*", "0..m"] },
+      { "id": "kunde", "label": "am Ende bei der Klasse Kunde", "kind": "text", "answer": ["1", "1..1"] }
+    ],
+    "explanation": "Die Multiplizität steht am **gegenüberliegenden** Ende: Wie viele Verträge hat ein Kunde? → `0..*` am Vertrag. Wie viele Kunden hat ein Vertrag? → `1` am Kunden."
+  },
+  {
+    "id": "uml-beziehungsarten",
+    "title": "Beziehungen zwischen Klassen",
+    "topics": ["uml-klassendiagramm", "oop"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Beispiel die passende Beziehungsart zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Server ist ein Gerät", "right": "Vererbung (hohles Dreieck)" },
+      { "left": "Rechnung besteht aus Rechnungspositionen, die ohne Rechnung nicht existieren", "right": "Komposition (gefüllte Raute)" },
+      { "left": "Abteilung hat Mitarbeitende, die auch nach Auflösung der Abteilung weiter existieren", "right": "Aggregation (hohle Raute)" },
+      { "left": "Kunde erstellt Tickets", "right": "Assoziation (einfache Linie)" }
+    ],
+    "explanation": "Vererbung ist eine *ist-ein*-Beziehung. Komposition und Aggregation sind *Teil-Ganzes*-Beziehungen; bei der Komposition ist der Teil existenzabhängig vom Ganzen."
+  },
+  {
+    "id": "uml-aktivitaet-aussagen",
+    "title": "Aktivitätsdiagramm lesen",
+    "topics": ["uml-aktivitaetsdiagramm"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen zum Aktivitätsdiagramm treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Eine Raute mit mehreren Ausgängen stellt eine Entscheidung dar; die Bedingungen stehen in eckigen Klammern." },
+      { "id": "b", "text": "Nach einer Gabelung (Balken) laufen die folgenden Aktionen parallel." },
+      { "id": "c", "text": "Akteure werden als Strichmännchen in das Aktivitätsdiagramm gezeichnet." },
+      { "id": "d", "text": "Eine Vereinigung (Balken) wartet, bis alle eingehenden Abläufe beendet sind." },
+      { "id": "e", "text": "Der Startknoten ist ein Kreis mit Ring." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Strichmännchen gehören ins Anwendungsfalldiagramm; Verantwortliche zeigt das Aktivitätsdiagramm über **Partitionen** (Swimlanes). Der Startknoten ist ein **gefüllter Kreis**, der Endknoten ein gefüllter Kreis **mit Ring**."
+  },
+  {
+    "id": "uml-usecase-text",
+    "title": "Akteure und Anwendungsfälle bestimmen",
+    "topics": ["uml-use-case", "uml"],
+    "points": 5, "difficulty": 2, "origin": "eigen", "operator": "ermitteln",
+    "scenario": "Für eine Schule wird ein Raumbuchungssystem entwickelt: Lehrkräfte können freie Räume suchen und Räume buchen. Beim Buchen wird immer geprüft, ob der Raum frei ist. Die Schulverwaltung pflegt die Raumdaten. Jede Buchung wird automatisch an den Kalenderserver der Schule übertragen.",
+    "prompt": "Nennen Sie die Akteure und die Anwendungsfälle des Systems und geben Sie an, welche Beziehung zwischen „Raum buchen“ und „Verfügbarkeit prüfen“ besteht.",
+    "type": "text",
+    "modelAnswer": "**Akteure:** Lehrkraft, Schulverwaltung, Kalenderserver (externes System).\n\n**Anwendungsfälle:** Raum suchen, Raum buchen, Verfügbarkeit prüfen, Raumdaten pflegen (und ggf. Buchung übertragen, beteiligt: Kalenderserver).\n\n**Beziehung:** „Raum buchen“ **«include»** „Verfügbarkeit prüfen“, weil die Prüfung bei jeder Buchung ausgeführt wird.",
+    "expected": [
+      "Drei Akteure: Lehrkraft, Schulverwaltung, Kalenderserver als externes System",
+      "Anwendungsfälle als Tätigkeiten: Raum suchen, Raum buchen, Verfügbarkeit prüfen, Raumdaten pflegen",
+      "«include» zwischen Raum buchen und Verfügbarkeit prüfen mit Begründung „immer“"
+    ],
+    "criteria": [
+      { "text": "Lehrkraft und Schulverwaltung als Akteure", "points": 1, "keywords": ["lehrkraft", "lehrer", "verwaltung"] },
+      { "text": "Kalenderserver als (System-)Akteur erkannt", "points": 1, "keywords": ["kalender"] },
+      { "text": "Mindestens drei Anwendungsfälle als Tätigkeit formuliert", "points": 1.5, "keywords": ["buchen", "suchen", "pflegen"] },
+      { "text": "«include» mit Begründung (wird immer ausgeführt)", "points": 1.5, "keywords": ["include", "immer"] }
+    ],
+    "typicalErrors": [
+      "Den Kalenderserver vergessen – auch fremde Systeme sind Akteure",
+      "Anwendungsfälle als Substantive („Raum“, „Buchung“) statt als Tätigkeit",
+      "«extend» statt «include» wählen, obwohl die Prüfung immer stattfindet",
+      "Das System selbst als Akteur nennen"
+    ],
+    "explanation": "Akteure sind Rollen **außerhalb** des Systems – Personen oder andere Systeme. Die Prüfung der Verfügbarkeit ist fester Bestandteil jeder Buchung, also «include»."
+  },
+  {
+    "id": "pflichtenheft-aussagen",
+    "title": "Was gehört ins Pflichtenheft?",
+    "topics": ["lastenheft-pflichtenheft"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen beschreiben das **Pflichtenheft**?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Es wird vom Auftragnehmer erstellt." },
+      { "id": "b", "text": "Es beschreibt, wie und womit die Anforderungen umgesetzt werden." },
+      { "id": "c", "text": "Es enthält die Anforderungen aus Sicht des Auftraggebers und ist Grundlage für die Angebotsanfrage." },
+      { "id": "d", "text": "Nach Zustimmung des Kunden wird es häufig Vertragsbestandteil." },
+      { "id": "e", "text": "Es wird vor dem Lastenheft geschrieben." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Das **Lastenheft** (Auftraggeber) beschreibt **was/wofür** und entsteht zuerst. Das **Pflichtenheft** (Auftragnehmer) beschreibt **wie/womit** auf Basis des Lastenhefts (DIN 69901-5)."
+  },
+  {
+    "id": "lastenheft-zuordnen",
+    "title": "Lastenheft oder Pflichtenheft?",
+    "topics": ["lastenheft-pflichtenheft"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Formulierungen dem passenden Dokument zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "„Alle 30 Mitarbeitenden sollen von zu Hause sicher auf ihre Dateien zugreifen können.“", "right": "Lastenheft" },
+      { "left": "„Es wird ein WireGuard-VPN auf der vorhandenen Firewall eingerichtet, Anmeldung mit TOTP.“", "right": "Pflichtenheft" },
+      { "left": "„Die Daten dürfen das Unternehmen nur verschlüsselt verlassen.“", "right": "Lastenheft" },
+      { "left": "„Die Clients erhalten das Profil per MDM-Verteilung in Kalenderwoche 14.“", "right": "Pflichtenheft" }
+    ],
+    "explanation": "Anforderungen ohne technische Lösung formuliert der Kunde im **Lastenheft**. Konkrete Produkte, Verfahren und Termine der Umsetzung stehen im **Pflichtenheft**."
+  },
+  {
+    "id": "smart-erkennen",
+    "title": "Welches Ziel ist SMART?",
+    "topics": ["smart"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Zielformulierung erfüllt alle SMART-Kriterien?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die Ausfallzeiten der Server sollen deutlich sinken." },
+      { "id": "b", "text": "Bis zum 30.06. werden alle 40 Arbeitsplätze auf Windows 11 umgestellt; nach der Umstellung gibt es höchstens 5 Tickets pro Woche zum neuen System." },
+      { "id": "c", "text": "Wir wollen das beste Ticketsystem auf dem Markt einführen." },
+      { "id": "d", "text": "Die Mitarbeitenden sollen zufriedener mit der IT werden, möglichst bald." }
+    ],
+    "correct": "b",
+    "explanation": "Nur b ist **spezifisch** (40 Arbeitsplätze, Windows 11), **messbar** (höchstens 5 Tickets/Woche), realistisch und **terminiert** (30.06.). Den anderen fehlen Messgröße und/oder Termin."
+  },
+  {
+    "id": "smart-formulieren",
+    "title": "Ziel SMART formulieren",
+    "topics": ["smart", "projektmanagement"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "formulieren",
+    "scenario": "Der Geschäftsführer sagt: „Die Datensicherung muss besser werden.“ Aktuell wird einmal pro Woche auf eine USB-Festplatte gesichert, die im Serverraum liegt.",
+    "prompt": "Formulieren Sie daraus ein Projektziel nach der SMART-Methode und zeigen Sie kurz, welcher Teil welches Kriterium erfüllt.",
+    "type": "text",
+    "modelAnswer": "„Bis zum **31.03.** wird die Datensicherung auf ein **tägliches** Backup aller Server umgestellt, das zusätzlich **verschlüsselt außer Haus** (Cloud-Speicher) abgelegt wird. Eine Rücksicherung wird einmal pro Monat getestet und dauert für den Dateiserver **höchstens 4 Stunden**.“\n\n- spezifisch: tägliches Backup aller Server mit Kopie außer Haus\n- messbar: täglich, Rücksicherung in höchstens 4 Stunden, monatlicher Test\n- attraktiv/akzeptiert: schützt vor Datenverlust, Budget ist freigegeben\n- realistisch: mit vorhandener Backup-Software und Cloud-Speicher umsetzbar\n- terminiert: bis 31.03.",
+    "expected": [
+      "Konkreter Gegenstand (welche Daten, welches Verfahren)",
+      "Messgröße (Häufigkeit, Wiederherstellungszeit o. Ä.)",
+      "Fester Termin",
+      "Zuordnung der Bestandteile zu den Kriterien S, M, A, R, T"
+    ],
+    "criteria": [
+      { "text": "Spezifisch: konkreter Gegenstand der Verbesserung", "points": 1, "keywords": ["taeglich", "server", "ausser haus", "cloud", "offsite"] },
+      { "text": "Messbar: überprüfbare Größe", "points": 1, "keywords": ["stunden", "messbar", "prozent", "test"] },
+      { "text": "Terminiert: festes Datum", "points": 1, "keywords": ["bis zum", "bis ", "terminiert", "31."] },
+      { "text": "Kriterien korrekt zugeordnet (inkl. realistisch, akzeptiert)", "points": 1, "keywords": ["realistisch", "attraktiv", "akzeptiert", "spezifisch"] }
+    ],
+    "typicalErrors": [
+      "Nur „besser“, „sicherer“ oder „schneller“ schreiben – das ist nicht messbar",
+      "Keinen Termin nennen",
+      "Eine Maßnahmenliste statt eines Ziels formulieren",
+      "Die Zuordnung zu den Kriterien weglassen, obwohl sie verlangt ist"
+    ],
+    "explanation": "Jedes SMART-Ziel lässt sich am Ende mit Ja oder Nein überprüfen. Eigene Zahlen sind erlaubt, solange sie zum Szenario passen."
+  },
+  {
+    "id": "risiko-kennzahl",
+    "title": "Risiken bewerten",
+    "topics": ["machbarkeit"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Bewertung je von 1 (gering) bis 3 (hoch):\n\n| Risiko | Wahrscheinlichkeit | Schaden |\n|---|---|---|\n| A: Lieferverzug Switches | 3 | 2 |\n| B: Ausfall des einzigen Projektmitarbeiters | 1 | 3 |\n| C: Datenverlust bei der Migration | 2 | 3 |",
+    "prompt": "Berechnen Sie die Risikokennzahl (Wahrscheinlichkeit × Schaden) und geben Sie das Risiko mit der höchsten Priorität an.",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "Kennzahl A", "kind": "number", "answer": 6, "points": 0.5 },
+      { "id": "b", "label": "Kennzahl B", "kind": "number", "answer": 3, "points": 0.5 },
+      { "id": "c", "label": "Kennzahl C", "kind": "number", "answer": 6, "points": 0.5 },
+      { "id": "prio", "label": "Höchste Priorität (bei Gleichstand: höherer Schaden)", "kind": "text", "answer": ["C", "Risiko C"], "points": 1.5 }
+    ],
+    "explanation": "A: 3 · 2 = 6; B: 1 · 3 = 3; C: 2 · 3 = 6. A und C liegen gleichauf; bei Gleichstand wird das Risiko mit dem **höheren Schaden** zuerst behandelt → **C** (Gegenmaßnahme: Vollsicherung vor der Migration, Rücksicherung testen)."
+  },
+  {
+    "id": "handelskalkulation-luecken",
+    "title": "Handelskalkulation vervollständigen",
+    "topics": ["kalkulation"],
+    "points": 6, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Ein Systemhaus kalkuliert einen Server: Listeneinkaufspreis 1.250,00 €, Lieferrabatt 12 %, Lieferskonto 3 %, Bezugskosten 25,00 €, Handlungskosten 30 %, Gewinn 8 %, Kundenskonto 3 %, Kundenrabatt 10 %.",
+    "prompt": "Berechnen Sie die fehlenden Werte (auf zwei Nachkommastellen).",
+    "type": "fields",
+    "fields": [
+      { "id": "zep", "label": "Zieleinkaufspreis", "kind": "number", "answer": 1100, "unit": "€", "tolerance": 0.01, "points": 1 },
+      { "id": "bp", "label": "Bezugspreis", "kind": "number", "answer": 1092, "unit": "€", "tolerance": 0.01, "points": 1 },
+      { "id": "sk", "label": "Selbstkosten", "kind": "number", "answer": 1419.6, "unit": "€", "tolerance": 0.01, "points": 1 },
+      { "id": "bvp", "label": "Barverkaufspreis", "kind": "number", "answer": 1533.17, "unit": "€", "tolerance": 0.01, "points": 1 },
+      { "id": "lvp", "label": "Listenverkaufspreis netto", "kind": "number", "answer": 1756.21, "unit": "€", "tolerance": 0.02, "points": 2 }
+    ],
+    "explanation": "1.250 − 12 % (150) = **1.100,00** · − 3 % Skonto (33,00) = 1.067,00 · + 25,00 = **1.092,00** · + 30 % (327,60) = **1.419,60** · + 8 % (113,57) = **1.533,17** · ÷ 0,97 = 1.580,59 · ÷ 0,90 = **1.756,21 €**. Kundenskonto und -rabatt werden **im Hundert** aufgeschlagen."
+  },
+  {
+    "id": "stundensatz-berechnen",
+    "title": "Stundensatz eines Technikers",
+    "topics": ["stundensatz"],
+    "points": 5, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Jahresgehalt 42.000 €, Personalnebenkosten 22 %, anteilige Gemeinkosten 18.000 € pro Jahr. 215 Arbeitstage à 8 Stunden, davon sind 70 % beim Kunden abrechenbar. Gewinnzuschlag 12 %.",
+    "prompt": "Berechnen Sie die Werte.",
+    "type": "fields",
+    "fields": [
+      { "id": "kosten", "label": "Gesamtkosten pro Jahr", "kind": "number", "answer": 69240, "unit": "€", "points": 1.5 },
+      { "id": "std", "label": "abrechenbare Stunden pro Jahr", "kind": "number", "answer": 1204, "unit": "h", "points": 1 },
+      { "id": "sk", "label": "Selbstkosten je Stunde", "kind": "number", "answer": 57.51, "unit": "€", "tolerance": 0.01, "points": 1.5 },
+      { "id": "vk", "label": "Stundensatz netto mit Gewinn", "kind": "number", "answer": 64.41, "unit": "€", "tolerance": 0.01, "points": 1 }
+    ],
+    "explanation": "Personalkosten 42.000 · 1,22 = 51.240 € + 18.000 € = **69.240 €**. Stunden 215 · 8 = 1.720 h · 0,70 = **1.204 h**. 69.240 ÷ 1.204 = **57,51 €/h** · 1,12 = **64,41 €/h**."
+  },
+  {
+    "id": "rechnung-pruefen",
+    "title": "Eingangsrechnung prüfen",
+    "topics": ["kalkulation", "brutto-netto"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "prüfen",
+    "scenario": "Bestellt: 5 USB-C-Dockingstationen à 149,00 € netto, vereinbart 8 % Rabatt, Versand 9,90 € netto.\n\n| Position | Betrag |\n|---|---|\n| 5 × 149,00 € | 745,00 € |\n| − 8 % Rabatt | − 59,60 € |\n| + Versand | + 9,90 € |\n| Nettobetrag | 695,30 € |\n| + 19 % USt | + 130,21 € |\n| Rechnungsbetrag | 825,51 € |",
+    "prompt": "Prüfen Sie die Rechnung. Wie hoch sind die korrekte Umsatzsteuer und der korrekte Rechnungsbetrag?",
+    "type": "fields",
+    "fields": [
+      { "id": "ust", "label": "korrekte Umsatzsteuer", "kind": "number", "answer": 132.11, "unit": "€", "tolerance": 0.01, "points": 2 },
+      { "id": "brutto", "label": "korrekter Rechnungsbetrag", "kind": "number", "answer": 827.41, "unit": "€", "tolerance": 0.01, "points": 2 }
+    ],
+    "explanation": "Positionen, Rabatt und Nettobetrag stimmen. 19 % von 695,30 € sind **132,11 €**, nicht 130,21 € (Zahlendreher). Richtiger Rechnungsbetrag: 695,30 + 132,11 = **827,41 €**."
+  },
+  {
+    "id": "skonto-im-hundert",
+    "title": "Preis vor Skonto",
+    "topics": ["kalkulation"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein Systemhaus möchte nach Abzug von 2 % Kundenskonto genau 1.470,00 € erhalten. Welcher Zielverkaufspreis muss auf der Rechnung stehen?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "1.499,40 €" },
+      { "id": "b", "text": "1.500,00 €" },
+      { "id": "c", "text": "1.440,60 €" },
+      { "id": "d", "text": "1.472,94 €" }
+    ],
+    "correct": "b",
+    "explanation": "Der gesuchte Preis ist 100 %, nach Skonto bleiben 98 %: 1.470 ÷ 0,98 = **1.500,00 €** (Rechnung **im Hundert**). Probe: 2 % von 1.500 = 30 → 1.470. Antwort a (1.470 · 1,02) ist der typische Fehler."
+  },
+  {
+    "id": "rabatt-skonto-begriffe",
+    "title": "Begriffe der Kalkulation",
+    "topics": ["kalkulation", "kostenrechnung"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Begriffe zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Nachlass für Zahlung innerhalb einer kurzen Frist", "right": "Skonto" },
+      { "left": "Sofortiger Preisnachlass, z. B. für große Mengen", "right": "Rabatt" },
+      { "left": "Fracht, Verpackung und Versicherung beim Einkauf", "right": "Bezugskosten" },
+      { "left": "Bezugspreis zuzüglich Handlungskosten", "right": "Selbstkosten" }
+    ],
+    "explanation": "Reihenfolge im Einkauf: Listeneinkaufspreis − Rabatt − Skonto + Bezugskosten = Bezugspreis; + Handlungskosten = Selbstkosten."
+  },
+  {
+    "id": "leasing-gleichstand",
+    "title": "Ab wann lohnt sich der Kauf?",
+    "topics": ["leasing-kauf"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Ein Multifunktionsdrucker kostet im Kauf 2.880 € plus Wartungsvertrag 240 € pro Jahr. Alternativ: Leasing für 92 € pro Monat inklusive Wartung.",
+    "prompt": "Berechnen Sie die Kosten beider Varianten für 36 Monate und den Gleichstand in Monaten.",
+    "type": "fields",
+    "fields": [
+      { "id": "kauf", "label": "Kauf, 36 Monate", "kind": "number", "answer": 3600, "unit": "€", "points": 1 },
+      { "id": "leasing", "label": "Leasing, 36 Monate", "kind": "number", "answer": 3312, "unit": "€", "points": 1 },
+      { "id": "be", "label": "Gleichstand nach", "kind": "number", "answer": 40, "unit": "Monaten", "points": 2 }
+    ],
+    "explanation": "Wartung 240 €/Jahr = 20 €/Monat. Kauf: 2.880 + 36 · 20 = **3.600 €**. Leasing: 36 · 92 = **3.312 €**. Gleichstand: 2.880 + 20m = 92m → 2.880 = 72m → **m = 40 Monate**. Bei kürzerer Nutzung ist Leasing günstiger, ab 40 Monaten der Kauf."
+  },
+  {
+    "id": "kritische-menge",
+    "title": "Kritische Menge zweier Druckerangebote",
+    "topics": ["leasing-kauf", "kostenrechnung"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Angebot A: 900 € Fixkosten pro Jahr und 0,015 € je Seite. Angebot B: 300 € Fixkosten pro Jahr und 0,025 € je Seite.",
+    "prompt": "Ab wie vielen Seiten pro Jahr ist Angebot A günstiger?",
+    "type": "fields",
+    "fields": [
+      { "id": "x", "label": "kritische Menge", "kind": "number", "answer": 60000, "unit": "Seiten", "points": 2 },
+      { "id": "kosten", "label": "Kosten beider Angebote bei dieser Menge", "kind": "number", "answer": 1800, "unit": "€", "points": 1 }
+    ],
+    "explanation": "900 + 0,015x = 300 + 0,025x → 600 = 0,010x → **x = 60.000 Seiten**. Kosten: 900 + 0,015 · 60.000 = **1.800 €** (B: 300 + 1.500 = 1.800 €). Darüber ist A günstiger."
+  },
+  {
+    "id": "amortisation-kumuliert",
+    "title": "Amortisation bei ungleichen Rückflüssen",
+    "topics": ["amortisation"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "scenario": "Ein neues Lagerverwaltungssystem kostet 18.000 €. Es bringt Einsparungen von 5.000 € im ersten, 6.000 € im zweiten und je 8.000 € im dritten und vierten Jahr. Geplante Nutzungsdauer: 5 Jahre.",
+    "prompt": "Ermitteln Sie die Amortisationszeit in Jahren (auf drei Nachkommastellen).",
+    "type": "fields",
+    "fields": [
+      { "id": "t", "label": "Amortisationszeit", "kind": "number", "answer": 2.875, "unit": "Jahre", "tolerance": 0.001 }
+    ],
+    "explanation": "Nach zwei Jahren sind 5.000 + 6.000 = 11.000 € zurück, es fehlen 7.000 €. Im dritten Jahr fließen 8.000 € zurück: 7.000 ÷ 8.000 = 0,875 → **2,875 Jahre** (rund 2 Jahre und 10,5 Monate). Das liegt unter der Nutzungsdauer von 5 Jahren – die Investition ist nach dieser Methode vorteilhaft."
+  },
+  {
+    "id": "zinsen-tage",
+    "title": "Zinsen für einen kurzfristigen Kredit",
+    "topics": ["zinsrechnung"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein Unternehmen nimmt für 120 Tage einen Kredit über 15.000 € zu 6 % p. a. auf. Wie hoch sind die Zinsen (kaufmännisch, 360 Tage)?",
+    "type": "fields",
+    "fields": [ { "id": "z", "label": "Zinsen", "kind": "number", "answer": 300, "unit": "€" } ],
+    "explanation": "Z = K · p/100 · d/360 = 15.000 · 0,06 · 120/360 = **300 €**."
+  },
+  {
+    "id": "leasing-vorteile",
+    "title": "Merkmale des Leasings",
+    "topics": ["leasing-kauf", "finanzierung", "tco"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen zum Leasing treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Das Unternehmen bindet kein Kapital in der Anschaffung (Liquidität bleibt erhalten)." },
+      { "id": "b", "text": "Das Eigentum am Gerät geht mit der ersten Rate auf den Leasingnehmer über." },
+      { "id": "c", "text": "Die monatlichen Kosten sind über die Laufzeit gut planbar." },
+      { "id": "d", "text": "Leasing ist über die gesamte Nutzungsdauer immer günstiger als ein Kauf." },
+      { "id": "e", "text": "Nach der Grundmietzeit kann die Hardware einfach gegen neue ausgetauscht werden." }
+    ],
+    "correct": ["a", "c", "e"],
+    "explanation": "Beim Leasing bleibt das Gerät **Eigentum des Leasinggebers**. Ob Leasing günstiger ist, hängt von Laufzeit und Konditionen ab – bei langer Nutzung ist der Kauf oft günstiger (Gleichstand berechnen)."
+  },
+  {
+    "id": "tco-begriff",
+    "title": "Total Cost of Ownership",
+    "topics": ["tco"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein Notebook kostet 1.100 €. Pro Jahr fallen 150 € Software, 200 € Support und 20 € Strom an. Wie hoch ist die TCO über drei Jahre?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "1.100 €" },
+      { "id": "b", "text": "1.470 €" },
+      { "id": "c", "text": "2.210 €" },
+      { "id": "d", "text": "3.300 €" }
+    ],
+    "correct": "c",
+    "explanation": "TCO = Anschaffung + alle laufenden Kosten der Nutzungsdauer: 1.100 + 3 · (150 + 200 + 20) = 1.100 + 1.110 = **2.210 €**."
+  },
+  {
+    "id": "marktformen-zuordnen",
+    "title": "Marktformen bestimmen",
+    "topics": ["marktformen"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Märkte der Marktform zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Viele Systemhäuser bieten vielen kleinen Firmen Vor-Ort-Support an.", "right": "Polypol" },
+      { "left": "Drei große Anbieter teilen sich den Markt für Cloud-Infrastruktur mit sehr vielen Kunden.", "right": "Angebotsoligopol" },
+      { "left": "Ein einziger Netzbetreiber versorgt eine Region; viele Haushalte fragen nach.", "right": "Angebotsmonopol" }
+    ],
+    "explanation": "Die Marktform ergibt sich aus der Zahl der **Anbieter und Nachfrager**. Hier sind die Nachfrager jeweils viele, deshalb entscheidet die Anbieterzahl."
+  },
+  {
+    "id": "rechtsformen-haftung",
+    "title": "Rechtsformen und Haftung",
+    "topics": ["unternehmensformen"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Für die Gründung einer GmbH ist ein Stammkapital von mindestens 25.000 € erforderlich." },
+      { "id": "b", "text": "Bei der OHG haften alle Gesellschafter unbeschränkt, auch mit ihrem Privatvermögen." },
+      { "id": "c", "text": "Der Kommanditist einer KG haftet unbeschränkt." },
+      { "id": "d", "text": "Eine UG (haftungsbeschränkt) kann mit weniger als 25.000 € gegründet werden." },
+      { "id": "e", "text": "Die Gesellschafter einer GmbH haften persönlich für alle Schulden der Gesellschaft." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "In der KG haftet der **Komplementär** unbeschränkt, der **Kommanditist** nur mit seiner Einlage. Bei der GmbH haftet nur das **Gesellschaftsvermögen**."
+  },
+  {
+    "id": "prokura-handlungsvollmacht",
+    "title": "Prokura und Handlungsvollmacht",
+    "topics": ["unternehmensformen", "aufbauorganisation"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Prokura muss ausdrücklich erteilt und ins Handelsregister eingetragen werden." },
+      { "id": "b", "text": "Ein Prokurist darf ohne besondere Befugnis Grundstücke des Unternehmens verkaufen." },
+      { "id": "c", "text": "Ein Prokurist unterschreibt mit dem Zusatz „ppa.“." },
+      { "id": "d", "text": "Eine Handlungsvollmacht kann formlos erteilt werden." },
+      { "id": "e", "text": "Ein Prokurist darf weitere Prokura erteilen." }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Prokura (§§ 48–53 HGB) umfasst fast alle Geschäfte – ausgenommen u. a. Verkauf und Belastung von Grundstücken ohne besondere Befugnis, Erteilung von Prokura und Unterschrift unter die Bilanz. Die Handlungsvollmacht (§ 54 HGB, Zusatz „i. V.“) gilt für die gewöhnlichen Geschäfte."
+  },
+  {
+    "id": "marktforschung-zuordnen",
+    "title": "Primär- oder Sekundärforschung?",
+    "topics": ["angebot-nachfrage", "wirtschaftliche-grundlagen"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Maßnahmen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Online-Fragebogen an 200 Bestandskunden", "right": "Primärforschung" },
+      { "left": "Auswertung der Verkaufszahlen des letzten Jahres", "right": "Sekundärforschung" },
+      { "left": "Interviews mit Praxisinhabern zur IT-Ausstattung", "right": "Primärforschung" },
+      { "left": "Branchenstatistik des Statistischen Bundesamts", "right": "Sekundärforschung" }
+    ],
+    "explanation": "**Primärforschung** erhebt Daten neu (Befragung, Beobachtung). **Sekundärforschung** wertet vorhandene Daten aus – auch interne wie Verkaufszahlen."
+  }
+]

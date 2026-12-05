@@ -1,0 +1,144 @@
+---
+title: Elektrische Leistung, Energie und Stromkosten
+description: P = U · I, W = P · t, Wirkungsgrad und Stromkosten für IT-Geräte sicher berechnen – mit Netzteil-Dimensionierung, Standby-Verbrauch und Amortisation.
+area: hardware
+topics: [energie, netzteil]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: Internationales Einheitensystem (SI) – abgeleitete Einheiten Watt, Volt, Ampere (Physikalisch-Technische Bundesanstalt)
+  - title: 80 PLUS Zertifizierungsprogramm (CLEAResult)
+    url: https://www.clearesult.com/80plus/
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Bei der Auswahl von Hardware zählt nicht nur der Kaufpreis. Ein Gerät, das jahrelang läuft, verursacht laufende **Stromkosten** – bei Servern, Monitoren und Druckern oft mehr als gedacht. Der Prüfungskatalog verlangt deshalb ausdrücklich, Leistungsaufnahme und Energieverbrauch von IT-Systemen zu bestimmen und zu beurteilen. Die nötige Mathematik ist überschaubar: drei Formeln und sauberes Umrechnen der Einheiten.
+
+## Grundlagen
+
+### Die Größen
+
+| Größe | Formelzeichen | Einheit | Bedeutung |
+|---|---|---|---|
+| Spannung | U | Volt (V) | „Druck“, mit dem der Strom getrieben wird; Steckdose in Deutschland: 230 V |
+| Stromstärke | I | Ampere (A) | Menge an Ladung pro Zeit |
+| Leistung | P | Watt (W) | Energie pro Zeit, die ein Gerät aufnimmt oder abgibt |
+| Energie (Arbeit) | W | Wattstunde (Wh), Kilowattstunde (kWh) | Leistung über eine Zeitspanne – das, was der Stromzähler misst |
+
+### Die drei Formeln
+
+- **Leistung:** P = U · I
+- **Energie:** W = P · t
+- **Kosten:** Kosten = W (in kWh) · Strompreis je kWh
+
+<Callout type="merke">
+Watt ist eine **Leistung** (Momentanwert), Kilowattstunde eine **Energiemenge**. Ein 1000-W-Gerät, das eine Stunde läuft, verbraucht 1 kWh. Umrechnung: 1 kWh = 1000 Wh.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Schritt für Schritt zu den Jahreskosten
+
+Ein Arbeitsplatz-PC nimmt im Betrieb durchschnittlich 60 W auf. Er läuft 8 Stunden an 220 Arbeitstagen, der Strompreis beträgt 0,32 €/kWh.
+
+1. **Betriebsstunden:** 8 h · 220 = 1760 h
+2. **Energie:** 60 W · 1760 h = 105 600 Wh = **105,6 kWh**
+3. **Kosten:** 105,6 kWh · 0,32 €/kWh = **33,79 €** pro Jahr
+
+Für 25 solcher Arbeitsplätze sind das 25 · 105,6 kWh · 0,32 €/kWh = **844,80 €** pro Jahr. (Wer mit dem bereits gerundeten Einzelwert 33,79 € rechnet, erhält 844,75 € – deshalb erst am Ende runden.)
+
+<Callout type="pruefung">
+Schreibe in der Prüfung jeden Zwischenschritt mit Einheit auf. Selbst wenn sich am Ende ein Rechenfehler einschleicht, gibt es für einen nachvollziehbaren Lösungsweg Teilpunkte.
+</Callout>
+
+### Standby und Gesamtverbrauch
+
+Geräte verbrauchen auch außerhalb der Nutzungszeit Strom. Für eine vollständige Rechnung addiert man die Betriebs- und die Standby-Energie:
+
+| Zustand | Leistung | Stunden pro Jahr | Energie |
+|---|---|---|---|
+| Betrieb | 60 W | 1760 h | 105,6 kWh |
+| Standby | 1,5 W | 8760 h − 1760 h = 7000 h | 10,5 kWh |
+| **Summe** | | | **116,1 kWh** |
+
+Ein Jahr hat 365 · 24 = **8760 Stunden**.
+
+### Leistung aus Spannung und Strom
+
+Steht auf dem Typenschild eines Geräts nur die Stromaufnahme, rechnet man die Leistung aus: Ein Monitor nimmt an 230 V einen Strom von 0,13 A auf → P = 230 V · 0,13 A = **29,9 W**.
+
+Umgekehrt lässt sich der Strom berechnen: I = P / U. Ein Server mit 690 W an 230 V zieht I = 690 W / 230 V = **3 A**. Das ist wichtig für die Absicherung: Ein typischer Stromkreis im Büro ist mit 16 A abgesichert, also mit maximal 230 V · 16 A = 3680 W belastbar.
+
+### Wirkungsgrad
+
+Kein Gerät wandelt Energie verlustfrei um. Der **Wirkungsgrad η** (Eta) gibt an, welcher Anteil der aufgenommenen Leistung nutzbar abgegeben wird:
+
+η = P<sub>ab</sub> / P<sub>zu</sub> → P<sub>zu</sub> = P<sub>ab</sub> / η
+
+Ein Netzteil soll die Komponenten mit 300 W versorgen und hat einen Wirkungsgrad von 90 %:
+
+- Aufnahme aus dem Netz: P<sub>zu</sub> = 300 W / 0,9 = **333,3 W**
+- Verlustleistung: 333,3 W − 300 W = **33,3 W** – diese wird zu Wärme, die das Netzteil und die Raumklimatisierung abführen müssen.
+
+<Callout type="achtung">
+Häufigster Fehler: mit dem Wirkungsgrad **multiplizieren** statt zu dividieren. Die Aufnahme ist immer **größer** als die Abgabe – prüfe dein Ergebnis auf Plausibilität.
+</Callout>
+
+### Netzteil dimensionieren
+
+1. Leistungsaufnahme aller Komponenten addieren (CPU, Grafikkarte, Mainboard, Laufwerke, Lüfter).
+2. Eine Reserve einplanen (z. B. 20–30 %), damit das Netzteil nicht dauerhaft an der Grenze läuft und Lastspitzen abfangen kann.
+3. Ein Netzteil mit gutem Wirkungsgrad wählen. Die Zertifizierung **80 PLUS** (Stufen Standard, Bronze, Silver, Gold, Platinum, Titanium) garantiert festgelegte Mindestwirkungsgrade bei definierten Lastpunkten; höhere Stufe bedeutet weniger Verlust.
+
+Beispiel: Komponenten 380 W + 25 % Reserve = 475 W → ein 500-W-Netzteil ist passend.
+
+### Amortisation: Lohnt sich das sparsamere Gerät?
+
+Zwei Monitore im Vergleich (8 h an 220 Tagen, 0,32 €/kWh, Nutzung 5 Jahre):
+
+| | Monitor A | Monitor B |
+|---|---|---|
+| Kaufpreis | 189 € | 229 € |
+| Leistung im Betrieb | 28 W | 16 W |
+| Energie pro Jahr | 28 W · 1760 h = 49,28 kWh | 16 W · 1760 h = 28,16 kWh |
+| Stromkosten pro Jahr | 15,77 € | 9,01 € |
+| Kosten über 5 Jahre | 189 € + 5 · 15,77 € = 267,85 € | 229 € + 5 · 9,01 € = 274,05 € |
+
+Ersparnis von B pro Jahr: 15,77 € − 9,01 € = 6,76 €. Der Mehrpreis von 40 € amortisiert sich nach 40 € / 6,76 € ≈ **5,9 Jahren**. Bei einer Nutzungsdauer von 5 Jahren ist Monitor A also rein rechnerisch günstiger – Monitor B kann trotzdem sinnvoll sein, wenn ökologische Aspekte (Green IT) oder eine längere Nutzung eine Rolle spielen.
+
+## Praxisbeispiel: Serverraum
+
+Ein kleiner Serverraum enthält einen Server (Ø 210 W), ein NAS (Ø 45 W), einen Switch (Ø 25 W) und eine USV, die rund um die Uhr läuft. Gesamtleistung ohne USV: 280 W. Jahresenergie: 280 W · 8760 h = 2 452 800 Wh ≈ **2452,8 kWh**. Bei 0,32 €/kWh sind das **784,90 €** pro Jahr – noch ohne Kühlung. Hier lohnt es sich, bei der Beschaffung auf effiziente Komponenten zu achten.
+
+## Prüfungsrelevanz
+
+Unter „Leistungsfähigkeit und Energieeffizienz von IT-Systemen“ nennt der Prüfungskatalog ausdrücklich Wirkungsgrad, Strom, Spannung, Leistung (P = U · I) und Leistungsaufnahme (W = P · t). Rechenaufgaben zu Stromkosten, Netzteilen oder Gerätevergleichen sind deshalb sehr wahrscheinlich – oft verbunden mit einer Entscheidung, die begründet werden muss.
+
+## Typische Prüfungsfragen
+
+- Berechnen Sie die jährlichen Stromkosten von 15 Arbeitsplätzen bei gegebener Leistung, Laufzeit und Strompreis.
+- Ein Netzteil gibt 450 W ab, sein Wirkungsgrad beträgt 88 %. Berechnen Sie Aufnahme und Verlustleistung.
+- Welchen Strom nimmt ein Gerät mit 115 W an 230 V auf?
+- Nach wie vielen Jahren amortisiert sich ein energieeffizienteres Gerät?
+- Nennen Sie zwei Maßnahmen, um den Energieverbrauch von Arbeitsplätzen zu senken.
+
+## Häufige Fehler
+
+- **W und kWh verwechseln:** Vor der Kostenrechnung durch 1000 teilen.
+- **Wirkungsgrad falsch anwenden:** P<sub>zu</sub> = P<sub>ab</sub> / η.
+- **Standby vergessen** oder mit 24 h · 365 Tagen *zusätzlich* zur Betriebszeit rechnen.
+- **Prozent und Dezimalzahl vermischen:** 90 % = 0,9.
+- **Runden zu früh:** Mit Zwischenergebnissen weiterrechnen, erst am Ende auf Cent runden.
+
+## Zusammenfassung
+
+- P = U · I (Watt), W = P · t (Wh bzw. kWh), Kosten = kWh · Preis.
+- 1 kWh = 1000 Wh, ein Jahr hat 8760 Stunden.
+- Wirkungsgrad: P<sub>zu</sub> = P<sub>ab</sub> / η; Verluste werden zu Wärme.
+- Netzteile mit Reserve dimensionieren, 80 PLUS kennzeichnet Effizienzstufen.
+- Gerätevergleiche über die gesamte Nutzungsdauer rechnen (Anschaffung + Betriebskosten).

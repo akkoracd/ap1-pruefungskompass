@@ -1,0 +1,132 @@
+---
+title: Speichereinheiten, Bildgrößen und Übertragungsdauer
+description: Bit und Byte, SI- und IEC-Präfixe (kB vs. KiB), Speicherbedarf von Bildern und die Berechnung von Übertragungszeiten – sicher und ohne Einheitenfehler.
+area: hardware
+topics: [speichereinheiten, bildschirm]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: IEC 80000-13 – Quantities and units, Information science and technology (Binärpräfixe)
+  - title: Internationales Einheitensystem (SI) – Vorsätze für dezimale Vielfache
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Wie lange dauert ein Backup über das Netz? Passt das Archiv auf den USB-Stick? Warum zeigt Windows bei einer 1-TB-Festplatte nur 931 GB an? Alle diese Fragen laufen auf sicheres Rechnen mit **Speicher- und Übertragungseinheiten** hinaus. In der AP1 sind solche Rechnungen typische Teilaufgaben – und eine typische Fehlerquelle.
+
+## Grundlagen
+
+### Bit und Byte
+
+- **1 Bit** ist die kleinste Informationseinheit (0 oder 1). Kurzzeichen: **b** oder bit.
+- **1 Byte** = **8 Bit**. Kurzzeichen: **B**.
+
+Speichergrößen werden üblicherweise in **Byte** angegeben (GB, TB), Übertragungsraten in **Bit pro Sekunde** (Mbit/s, Gbit/s). Das ist die häufigste Falle: 100 Mbit/s sind nur 12,5 MB/s.
+
+### Dezimal- und Binärpräfixe
+
+| SI (dezimal) | Wert | IEC (binär) | Wert |
+|---|---|---|---|
+| kB (Kilobyte) | 10³ = 1000 Byte | KiB (Kibibyte) | 2¹⁰ = 1024 Byte |
+| MB (Megabyte) | 10⁶ Byte | MiB (Mebibyte) | 2²⁰ = 1 048 576 Byte |
+| GB (Gigabyte) | 10⁹ Byte | GiB (Gibibyte) | 2³⁰ = 1 073 741 824 Byte |
+| TB (Terabyte) | 10¹² Byte | TiB (Tebibyte) | 2⁴⁰ Byte |
+
+<Callout type="merke">
+Hersteller von Festplatten und Datenraten rechnen **dezimal** (1 TB = 10¹² Byte). Windows rechnet intern **binär**, beschriftet die Werte aber mit „GB“. Deshalb erscheint eine 1-TB-Platte als 931 „GB“: 10¹² / 2³⁰ ≈ 931,3 GiB. Es fehlt nichts – es ist dieselbe Menge in einer anderen Einheit.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Umrechnen: Faktor 1000 oder 1024?
+
+- Innerhalb der SI-Präfixe: jeweils **· 1000** bzw. **/ 1000** (GB → MB: · 1000).
+- Innerhalb der IEC-Präfixe: jeweils **· 1024** bzw. **/ 1024** (GiB → MiB: · 1024).
+- Zwischen den Systemen: immer über **Byte** gehen.
+
+Beispiel: 500 GB in GiB = 500 · 10⁹ Byte / 2³⁰ ≈ **465,66 GiB**.
+
+<Callout type="pruefung">
+Achte auf die Schreibweise in der Aufgabe. Steht dort „KiB“, „MiB“ oder „GiB“, wird mit 1024 gerechnet. Steht „kB“, „MB“ oder „GB“, ist nach Norm dezimal gemeint. Gibt die Aufgabe selbst einen Umrechnungsfaktor vor, gilt dieser.
+</Callout>
+
+### Übertragungsdauer berechnen
+
+t = Datenmenge / Datenrate – wobei **beide Werte in derselben Einheit** (Bit bzw. Bit/s) vorliegen müssen.
+
+**Beispiel:** Eine 2-GB-Datei wird über eine Leitung mit 100 Mbit/s übertragen.
+
+1. Datenmenge in Bit: 2 GB = 2 · 10⁹ Byte = 2 · 10⁹ · 8 Bit = **16 · 10⁹ Bit**
+2. Datenrate in Bit/s: 100 Mbit/s = **10⁸ Bit/s**
+3. Zeit: t = 16 · 10⁹ / 10⁸ = **160 s** = 2 min 40 s
+
+Für eine realistische Abschätzung wird manchmal ein **Protokoll-Overhead** berücksichtigt, etwa „nur 80 % der Bandbreite sind nutzbar“: 160 s / 0,8 = 200 s.
+
+**Rückwärts gefragt:** Welche Datenrate braucht man, um 30 GB in 10 Minuten zu sichern?
+30 · 10⁹ · 8 Bit / 600 s = 4 · 10⁸ Bit/s = **400 Mbit/s** – ein Gigabit-Netz reicht also, Fast Ethernet (100 Mbit/s) nicht.
+
+### Speicherbedarf von Bildern
+
+Ein unkomprimiertes Rasterbild besteht aus Pixeln; jedes Pixel braucht so viele Bit, wie die **Farbtiefe** angibt.
+
+Speicher = Breite · Höhe · Farbtiefe / 8 (in Byte)
+
+| Farbtiefe | Farben (2<sup>Farbtiefe</sup>) | Bezeichnung |
+|---|---|---|
+| 1 Bit | 2 | Schwarzweiß |
+| 8 Bit | 256 | Graustufen / Palette |
+| 16 Bit | 65 536 | High Color |
+| 24 Bit | 16 777 216 | True Color (je 8 Bit Rot, Grün, Blau) |
+| 32 Bit | 16 777 216 Farben + 8 Bit Alphakanal (Transparenz) | True Color mit Alpha |
+
+**Beispiel Full HD:** 1920 · 1080 · 24 Bit / 8 = 6 220 800 Byte ≈ **6,22 MB** ≈ 5,93 MiB.
+
+Ein Video mit 25 Bildern pro Sekunde hätte unkomprimiert also rund 155,5 MB je Sekunde – deshalb werden Bilder und Videos komprimiert (JPEG, H.264 usw.).
+
+### Auflösung und Seitenverhältnis
+
+- **Auflösung:** Anzahl der Pixel (z. B. 1920 × 1080 = Full HD, 2560 × 1440 = WQHD, 3840 × 2160 = 4K UHD).
+- **Seitenverhältnis:** 1920 : 1080 = 16 : 9.
+- **Pixeldichte (ppi):** Pixel pro Zoll; bei gleicher Auflösung wirkt ein kleinerer Bildschirm schärfer.
+- **Bildwiederholrate:** in Hz, wie oft das Bild pro Sekunde aufgebaut wird.
+
+## Praxisbeispiel
+
+Ein Unternehmen sichert nachts 750 GB Daten auf ein NAS. Netzwerk: 1 Gbit/s, nutzbar sind 80 %.
+
+- Datenmenge: 750 · 10⁹ · 8 = 6 · 10¹² Bit
+- Nutzbare Rate: 0,8 · 10⁹ Bit/s
+- Dauer: 6 · 10¹² / 0,8 · 10⁹ = 7500 s ≈ **2 h 5 min**
+
+Das Backup-Fenster von 22 bis 5 Uhr (7 Stunden) reicht damit aus. Wächst der Datenbestand stark, wären inkrementelle Sicherungen oder ein 10-Gbit-Netz eine Lösung.
+
+## Prüfungsrelevanz
+
+Kenngrößen, Leistungsdaten und Datenspeicher stehen im Prüfungskatalog unter „Leistungsfähigkeit von IT-Systemen“. Aufgaben zu Übertragungsdauer, Speicherbedarf und SI- vs. IEC-Präfixen sind kurz, eindeutig bewertbar und deshalb häufig Bestandteil größerer Szenarien (Backup-Planung, Kundenberatung zu Speichermedien).
+
+## Typische Prüfungsfragen
+
+- Berechnen Sie die Übertragungsdauer einer 4,5-GB-Datei bei 50 Mbit/s.
+- Erklären Sie, warum eine 2-TB-Festplatte im Betriebssystem mit etwa 1,82 TB angezeigt wird.
+- Wie viel Speicher benötigt ein unkomprimiertes Bild mit 3840 × 2160 Pixeln und 24 Bit Farbtiefe?
+- Wie viele Farben lassen sich mit 16 Bit darstellen?
+- Rechnen Sie 4 GiB in Byte um.
+
+## Häufige Fehler
+
+- **Bit und Byte nicht umrechnen** (Faktor 8 vergessen).
+- **1000 und 1024 vermischen** innerhalb einer Rechnung.
+- **Einheiten nicht angleichen:** Datenmenge in MB, Rate in Gbit/s – erst beides in Bit bzw. Bit/s umrechnen.
+- **Farbtiefe als Byte** statt Bit pro Pixel interpretieren.
+- **Sekunden nicht in Minuten/Stunden umrechnen**, obwohl danach gefragt ist.
+
+## Zusammenfassung
+
+- 1 Byte = 8 Bit; Speicher in Byte, Datenraten in Bit/s.
+- SI: k, M, G, T = 10³, 10⁶, 10⁹, 10¹²; IEC: Ki, Mi, Gi, Ti = 2¹⁰, 2²⁰, 2³⁰, 2⁴⁰.
+- Übertragungsdauer t = Datenmenge (Bit) / Datenrate (Bit/s).
+- Bildgröße = Breite · Höhe · Farbtiefe / 8 Byte; Farben = 2<sup>Farbtiefe</sup>.

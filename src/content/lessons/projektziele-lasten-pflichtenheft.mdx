@@ -1,0 +1,137 @@
+---
+title: Projektziele, Ist-Analyse, Lasten- und Pflichtenheft
+description: SMART-Ziele formulieren, Ist-Analyse und Soll-Konzept, Stakeholder- und Risikoanalyse sowie den Unterschied zwischen Lastenheft und Pflichtenheft.
+area: service
+topics: [smart, lastenheft-pflichtenheft, machbarkeit, prozessanalyse, soll-ist]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 12
+sources:
+  - title: DIN 69901-5:2009 – Projektmanagement; Projektmanagementsysteme – Teil 5 Begriffe
+  - title: VDI 2519 Blatt 1 – Vorgehensweise bei der Erstellung von Lasten-/Pflichtenheften
+  - title: Doran, G. T. (1981) – There's a S.M.A.R.T. way to write management's goals and objectives. Management Review 70(11)
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Eine Steuerberatung mit 25 Arbeitsplätzen möchte „die IT modernisieren“. Mit diesem Satz kann niemand arbeiten: Was genau soll sich ändern? Bis wann? Woran erkennt man den Erfolg? Wer ist betroffen, was kann schiefgehen? Am Anfang jedes IT-Projekts stehen deshalb **Analyse und Zielklärung** – und zwei Dokumente, die in der AP1 regelmäßig abgefragt werden: das **Lastenheft** des Auftraggebers und das **Pflichtenheft** des Auftragnehmers.
+
+## Grundlagen
+
+### Vom Problem zum Projektauftrag
+
+| Schritt | Leitfrage | Ergebnis |
+|---|---|---|
+| **Ist-Analyse** | Wie läuft es heute, wo hakt es? | Beschreibung der aktuellen Prozesse, Systeme und Schwachstellen |
+| **Soll-Konzept** | Wie soll es künftig sein? | Anforderungen und Ziele |
+| **Machbarkeitsanalyse** | Ist das technisch, wirtschaftlich, rechtlich, organisatorisch umsetzbar? | Entscheidung über Start, Anpassung oder Abbruch |
+| **Stakeholderanalyse** | Wer ist betroffen oder hat Einfluss? | Liste mit Interessen und Maßnahmen |
+| **Risikoanalyse** | Was kann schiefgehen? | bewertete Risiken mit Gegenmaßnahmen |
+
+### SMART-Ziele
+
+| Buchstabe | Bedeutung | Prüffrage |
+|---|---|---|
+| **S** | spezifisch | Ist eindeutig beschrieben, was erreicht wird? |
+| **M** | messbar | Gibt es eine Größe, an der man den Erfolg prüft? |
+| **A** | attraktiv / akzeptiert (auch: angemessen, erreichbar) | Tragen die Beteiligten das Ziel mit? |
+| **R** | realistisch | Ist es mit den Mitteln erreichbar? |
+| **T** | terminiert | Gibt es einen festen Zeitpunkt? |
+
+Nicht SMART: *„Die Druckkosten sollen sinken.“*
+SMART: *„Bis 31.03. sind die 12 Arbeitsplatzdrucker durch zwei Multifunktionsgeräte ersetzt; die Druckkosten pro Seite sinken dadurch um mindestens 30 % gegenüber dem Vorjahr.“*
+
+### Lastenheft und Pflichtenheft
+
+| | **Lastenheft** | **Pflichtenheft** |
+|---|---|---|
+| Erstellt von | **Auftraggeber** | **Auftragnehmer** |
+| Beschreibt | **Was** und **wofür** – Anforderungen aus Sicht des Kunden | **Wie** und **womit** – Umsetzung der Anforderungen |
+| Zeitpunkt | vor der Ausschreibung / Angebotsanfrage | nach Auftragserteilung bzw. als Teil des Angebots |
+| Definition (DIN 69901-5) | Gesamtheit der Forderungen des Auftraggebers an Lieferungen und Leistungen | vom Auftragnehmer erarbeitete Realisierungsvorgaben auf Basis des Lastenhefts |
+| Beispiel | „Alle Mitarbeitenden sollen von unterwegs sicher auf Dateien zugreifen.“ | „Bereitstellung eines Client-to-Site-VPN mit WireGuard, Anmeldung mit MFA, 25 Lizenzen.“ |
+
+<Callout type="merke">
+Merksatz: Das **L**astenheft schreibt der **L**aie (der Kunde, der etwas will), das **P**flichtenheft der **P**rofi (der Dienstleister, der es umsetzt). Das Pflichtenheft wird nach Zustimmung des Kunden oft **Vertragsbestandteil** und Grundlage der [Abnahme](/lernen/qualitaetsmanagement-und-softwaretests).
+</Callout>
+
+## Ausführliche Erklärung
+
+### Typischer Aufbau eines Lastenhefts
+
+1. Ausgangssituation und Zielsetzung
+2. Ist-Zustand (Systeme, Prozesse, Mengengerüst: Anzahl Nutzer, Geräte, Standorte)
+3. Soll-Zustand
+4. **Funktionale Anforderungen** – was das System tun soll („Tickets per E-Mail anlegen“)
+5. **Nicht-funktionale Anforderungen** – wie gut („Antwortzeit unter 2 s“, „Verfügbarkeit 99,5 %“, Datenschutz, Ergonomie)
+6. Rahmenbedingungen: Budget, Termine, rechtliche Vorgaben, vorhandene Infrastruktur
+7. Abnahmekriterien
+
+Das Pflichtenheft übernimmt diese Gliederung und ergänzt zu jeder Anforderung die **konkrete technische Lösung**, die Systemarchitektur, Zeitplan, Verantwortlichkeiten und Testfälle.
+
+<Figure caption="Vom Problem zum Pflichtenheft: Die Analyseschritte liefern das Lastenheft, der Auftragnehmer antwortet mit dem Pflichtenheft.">
+<svg viewBox="0 0 720 120" width="720" role="img" aria-label="Ablauf: Ist-Analyse, Soll-Konzept, Lastenheft durch Auftraggeber, Angebot und Pflichtenheft durch Auftragnehmer, Umsetzung und Abnahme">
+  <style>{`.b{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .bb{fill:var(--surface-2);stroke:var(--amber);stroke-width:1.5} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .s{fill:var(--text-muted);font:11px var(--font-sans);text-anchor:middle} .l{stroke:var(--text-muted);stroke-width:1.5}`}</style>
+  <rect x="10" y="35" width="110" height="44" rx="6" class="b"/><text x="65" y="62" class="t">Ist-Analyse</text>
+  <rect x="150" y="35" width="110" height="44" rx="6" class="b"/><text x="205" y="62" class="t">Soll-Konzept</text>
+  <rect x="290" y="35" width="120" height="44" rx="6" class="b"/><text x="350" y="62" class="t">Lastenheft</text>
+  <rect x="440" y="35" width="120" height="44" rx="6" class="bb"/><text x="500" y="62" class="t">Pflichtenheft</text>
+  <rect x="590" y="35" width="120" height="44" rx="6" class="bb"/><text x="650" y="62" class="t">Umsetzung, Abnahme</text>
+  <path d="M120 57h30M260 57h30M410 57h30M560 57h30" class="l"/>
+  <text x="210" y="105" class="s">Auftraggeber (Kunde)</text><text x="575" y="105" class="s">Auftragnehmer (Dienstleister)</text>
+  <path d="M10 92h400M440 92h270" stroke="var(--border)" stroke-width="2"/>
+</svg>
+</Figure>
+
+### Stakeholderanalyse
+
+Stakeholder sind alle Personen und Gruppen, die vom Projekt betroffen sind oder es beeinflussen: Geschäftsführung, Anwender, Betriebsrat, Datenschutzbeauftragte, Lieferanten, Kunden. Für jede Gruppe hält man **Interesse**, **Einfluss** und **Einstellung** fest und leitet Maßnahmen ab – zum Beispiel frühzeitige Information des Betriebsrats, wenn ein neues System Leistungsdaten erfassen kann (Mitbestimmung bei technischen Überwachungseinrichtungen, § 87 Abs. 1 Nr. 6 BetrVG).
+
+### Risikoanalyse
+
+Ein einfacher Ansatz bewertet jedes Risiko mit **Eintrittswahrscheinlichkeit** und **Schadenshöhe** (z. B. jeweils 1 bis 3). Das Produkt ergibt die **Risikokennzahl**; hohe Werte brauchen zuerst Gegenmaßnahmen.
+
+| Risiko | Wahrsch. | Schaden | Kennzahl | Maßnahme |
+|---|---|---|---|---|
+| Lieferverzug der Hardware | 2 | 3 | 6 | frühzeitig bestellen, Puffer einplanen |
+| Datenverlust bei Migration | 1 | 3 | 3 | Vollsicherung vorher, Rücksicherung testen |
+| Ablehnung durch Anwender | 2 | 2 | 4 | Schulung, Pilotgruppe |
+
+### Make or Buy
+
+Bei der Machbarkeit stellt sich oft die Frage, ob eine Leistung **selbst erbracht** oder **fremd vergeben** wird (Outsourcing). Kriterien: Kosten, eigenes Know-how, Kapazität, Abhängigkeit vom Anbieter, Datenschutz und Kernkompetenz.
+
+## Praxisbeispiel
+
+Die Ist-Analyse in der Steuerberatung ergibt: drei Server älter als sieben Jahre, keine Datensicherung außer Haus, Mitarbeitende arbeiten im Homeoffice per privatem Fernwartungstool. Daraus entsteht das Lastenheft mit Anforderungen wie „tägliche Sicherung mit Kopie außer Haus“ und „sicherer Fernzugriff“. Der Dienstleister antwortet mit einem Pflichtenheft: 3-2-1-Backup mit NAS und Cloud-Speicher, VPN mit MFA, Zeitplan über sechs Wochen. Erst nach Unterschrift beginnt die Umsetzung.
+
+## Prüfungsrelevanz
+
+Lastenheft und Pflichtenheft gehören laut [Themen-Radar](/ap1/themen-radar) zu den häufig geprüften Projektthemen, ebenso Prozessanalyse und SMART-Kriterien. Typische Aufgaben verlangen eine Unterscheidung in Tabellenform, die Zuordnung von Aussagen zu einem der beiden Dokumente oder das Umformulieren eines unklaren Ziels.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Lastenheft und Pflichtenheft hinsichtlich Ersteller und Inhalt.
+- Ordnen Sie die Anforderungen dem Lastenheft oder dem Pflichtenheft zu.
+- Formulieren Sie das Projektziel nach der SMART-Methode.
+- Nennen Sie drei Stakeholder des Projekts und deren Interessen.
+- Unterscheiden Sie funktionale und nicht-funktionale Anforderungen.
+
+## Häufige Fehler
+
+- **Ersteller vertauschen** – das Lastenheft kommt vom Kunden.
+- **Technische Lösungen ins Lastenheft schreiben.** Der Kunde beschreibt Anforderungen, nicht Produkte.
+- **Ziele ohne Termin oder ohne Messgröße** – „schneller“, „besser“, „sicherer“ sind nicht messbar.
+- **Nur die Geschäftsführung als Stakeholder** nennen und Anwender oder Betriebsrat vergessen.
+- **Risiken ohne Gegenmaßnahme** aufzählen.
+
+## Zusammenfassung
+
+- Ist-Analyse → Soll-Konzept → Machbarkeit → Lastenheft → Pflichtenheft → Umsetzung → Abnahme.
+- Lastenheft: Auftraggeber, **was/wofür**. Pflichtenheft: Auftragnehmer, **wie/womit**.
+- SMART: spezifisch, messbar, attraktiv/akzeptiert, realistisch, terminiert.
+- Stakeholder nach Interesse und Einfluss bewerten; Risiken nach Wahrscheinlichkeit × Schaden priorisieren.

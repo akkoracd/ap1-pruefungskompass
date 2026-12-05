@@ -1,0 +1,37 @@
+---
+/** Rahmen für Diagramme und Visualisierungen mit Bildunterschrift. */
+interface Props {
+  caption?: string;
+  wide?: boolean;
+}
+const { caption, wide = false } = Astro.props;
+---
+
+<figure class:list={['fig', { wide }]}>
+  <div class="fig-body"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .fig {
+    margin: var(--space-6) 0;
+  }
+  .fig-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    overflow-x: auto;
+  }
+  figcaption {
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    margin-top: var(--space-2);
+    padding-left: 0.25rem;
+  }
+  .fig :global(svg) {
+    display: block;
+    margin-inline: auto;
+    height: auto;
+  }
+</style>

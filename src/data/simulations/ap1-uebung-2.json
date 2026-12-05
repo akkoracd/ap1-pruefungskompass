@@ -1,0 +1,14 @@
+{
+  "id": "uebungspruefung-2",
+  "track": "ap1",
+  "title": "Übungsprüfung 2 – Logistikunternehmen",
+  "description": "Ein Logistikunternehmen zieht an einen neuen Standort: Projekt planen, Verträge und Mängel beurteilen, Datenmigration berechnen, IPv6 und Rechte konfigurieren, Tickets kategorisieren und Sicherheit begründen.",
+  "durationMinutes": 90,
+  "situation": "Die **Hansen Logistik GmbH** (fiktiv) betreibt ein Lager mit Büro und 40 Bildschirmarbeitsplätzen. Im Frühjahr zieht das Unternehmen an einen neuen Standort. Ihr Ausbildungsbetrieb, die **NordNetz IT-Service GmbH** (fiktiv), übernimmt die Planung und Umsetzung der IT.\n\nAm neuen Standort werden Lager und Büro in getrennten VLANs betrieben, der Provider stellt IPv4 und IPv6 bereit, und der bisherige Server wird migriert.\n\nAlle Firmen, Personen und Zahlen sind frei erfunden.",
+  "sections": [
+    { "title": "Umzugsprojekt planen und Verträge prüfen", "tasks": ["s2-netzplan-umzug", "s2-vertragsarten", "s2-maengelarten", "s2-lieferverzug"] },
+    { "title": "Daten migrieren und Systeme auswählen", "tasks": ["s2-uebertragungsdauer-migration", "s2-bildspeicher-kamera", "s2-si-iec-umrechnung", "s2-cloud-virtualisierung", "s2-gpl-lizenz"] },
+    { "title": "Netzwerk und Server konfigurieren", "tasks": ["s2-ipv6-standort", "s2-vlan-routing", "s2-chmod", "s2-befehle", "s2-ntfs-freigabe"] },
+    { "title": "Support organisieren und Sicherheit gewährleisten", "tasks": ["s2-itil-kategorien", "s2-verfuegbarkeit-sla", "s2-schluesselanzahl", "s2-phishing-merkmale", "s2-hybride-verschluesselung"] }
+  ]
+}

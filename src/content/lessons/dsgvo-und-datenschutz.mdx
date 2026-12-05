@@ -1,0 +1,146 @@
+---
+title: Datenschutz nach DSGVO und BDSG
+description: Personenbezogene Daten, Grundsätze der Verarbeitung, Rechtsgrundlagen, Betroffenenrechte, Auftragsverarbeitung, Datenpannen und TOM – praxisnah für IT-Arbeitsplätze.
+area: sicherheit
+topics: [dsgvo, datenschutz-datensicherheit, datenschutz-kunde, sicherheitskonzept]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 12
+sources:
+  - title: Verordnung (EU) 2016/679 – Datenschutz-Grundverordnung (DSGVO)
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  - title: Bundesdatenschutzgesetz (BDSG), § 38 Datenschutzbeauftragte nichtöffentlicher Stellen
+    url: https://www.gesetze-im-internet.de/bdsg_2018/__38.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Wer IT-Arbeitsplätze einrichtet, verarbeitet fast immer **personenbezogene Daten**: Benutzerkonten, E-Mails, Kundendaten, Protokolle. Die **Datenschutz-Grundverordnung (DSGVO)** gilt seit dem 25. Mai 2018 unmittelbar in der gesamten EU; in Deutschland ergänzt sie das **Bundesdatenschutzgesetz (BDSG)**. Datenschutz schützt Menschen – nicht Daten – vor der Beeinträchtigung ihres Persönlichkeitsrechts. Die AP1 verlangt ausdrücklich, einen Arbeitsplatz unter Beachtung des Datenschutzes einzurichten.
+
+<Callout type="info">
+Diese Seite vermittelt Grundlagen für die Prüfung. Im Unternehmen ist für konkrete Fragen der bzw. die Datenschutzbeauftragte zuständig.
+</Callout>
+
+## Grundlagen
+
+### Personenbezogene Daten
+
+Das sind **alle Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen** (Art. 4 Nr. 1 DSGVO): Name, Anschrift, E-Mail-Adresse, Telefonnummer, Personalnummer, IP-Adresse (in vielen Fällen), Standortdaten, Fotos, Kennzeichen. Daten über Unternehmen als solche (z. B. Umsatz einer GmbH) sind keine personenbezogenen Daten.
+
+**Besondere Kategorien** (Art. 9 DSGVO) sind besonders geschützt: Gesundheitsdaten, genetische und biometrische Daten zur Identifizierung, ethnische Herkunft, politische Meinungen, religiöse Überzeugungen, Gewerkschaftszugehörigkeit, Sexualleben und sexuelle Orientierung.
+
+### Pseudonymisierung und Anonymisierung
+
+- **Pseudonymisierung:** Identifizierende Merkmale werden durch ein Kennzeichen ersetzt (z. B. Patientennummer statt Name). Mit Zusatzwissen ist der Personenbezug wiederherstellbar – die Daten bleiben personenbezogen, das Risiko sinkt aber.
+- **Anonymisierung:** Der Personenbezug ist dauerhaft nicht mehr herstellbar. Anonyme Daten fallen nicht mehr unter die DSGVO.
+
+### Die Grundsätze (Art. 5 DSGVO)
+
+| Grundsatz | Bedeutung | IT-Beispiel |
+|---|---|---|
+| Rechtmäßigkeit, Treu und Glauben, Transparenz | Verarbeitung nur mit Rechtsgrundlage und nachvollziehbar | Datenschutzhinweise für das Kundenportal |
+| Zweckbindung | nur für festgelegte, eindeutige Zwecke | Zeiterfassung nicht zur heimlichen Leistungskontrolle nutzen |
+| Datenminimierung | so wenig Daten wie nötig | im Ticket nur die nötigen Kontaktdaten |
+| Richtigkeit | Daten sachlich richtig und aktuell | Adressänderungen pflegen |
+| Speicherbegrenzung | nur so lange wie nötig | Löschkonzept für alte Bewerberdaten |
+| Integrität und Vertraulichkeit | angemessene Sicherheit | Verschlüsselung, Zugriffsrechte, Backup |
+| Rechenschaftspflicht | Einhaltung nachweisen können | Verzeichnis der Verarbeitungstätigkeiten |
+
+## Ausführliche Erklärung
+
+### Rechtsgrundlagen (Art. 6 DSGVO)
+
+Eine Verarbeitung ist nur zulässig, wenn mindestens eine Rechtsgrundlage vorliegt – „Verbot mit Erlaubnisvorbehalt“:
+
+1. **Einwilligung** der betroffenen Person (freiwillig, informiert, jederzeit widerrufbar),
+2. **Vertragserfüllung** bzw. vorvertragliche Maßnahmen (Lieferadresse für eine Bestellung),
+3. **rechtliche Verpflichtung** (Aufbewahrung von Rechnungen),
+4. **lebenswichtige Interessen**,
+5. **öffentliche Aufgabe**,
+6. **berechtigtes Interesse** des Verantwortlichen, sofern die Interessen der Betroffenen nicht überwiegen (z. B. IT-Sicherheitsprotokolle).
+
+### Rechte der Betroffenen
+
+| Recht | Artikel |
+|---|---|
+| Information bei Erhebung | Art. 13, 14 |
+| **Auskunft** über gespeicherte Daten | Art. 15 |
+| **Berichtigung** falscher Daten | Art. 16 |
+| **Löschung** („Recht auf Vergessenwerden“) | Art. 17 |
+| Einschränkung der Verarbeitung | Art. 18 |
+| **Datenübertragbarkeit** in einem gängigen Format | Art. 20 |
+| **Widerspruch** gegen bestimmte Verarbeitungen | Art. 21 |
+
+Anfragen sind grundsätzlich innerhalb eines Monats zu beantworten.
+
+### Auftragsverarbeitung
+
+Verarbeitet ein Dienstleister personenbezogene Daten **im Auftrag und nach Weisung** eines Unternehmens – etwa ein Cloud-Anbieter, ein externer IT-Support mit Fernwartung oder ein Rechenzentrum –, ist ein **Vertrag zur Auftragsverarbeitung (AV-Vertrag)** nach Art. 28 DSGVO erforderlich. Er regelt u. a. Gegenstand und Dauer, Art der Daten, Weisungsrecht, Vertraulichkeit, technische und organisatorische Maßnahmen und den Einsatz von Unterauftragnehmern. Verantwortlich gegenüber den Betroffenen bleibt der Auftraggeber.
+
+### Technische und organisatorische Maßnahmen (TOM)
+
+Art. 32 DSGVO verlangt ein dem Risiko angemessenes Schutzniveau, ausdrücklich unter anderem durch **Pseudonymisierung und Verschlüsselung**, die dauerhafte Sicherstellung von **Vertraulichkeit, Integrität, Verfügbarkeit und Belastbarkeit**, die rasche **Wiederherstellbarkeit** nach einem Zwischenfall sowie regelmäßige **Überprüfung** der Maßnahmen.
+
+In der Praxis (und in vielen Lehrbüchern nach der Gliederung des früheren BDSG) werden die Maßnahmen so geordnet:
+
+| Kontrolle | Ziel | Beispiel |
+|---|---|---|
+| Zutrittskontrolle | kein Unbefugter in Räume mit IT | Chipkarte, Besucherbuch |
+| Zugangskontrolle | kein Unbefugter an IT-Systeme | Passwort, MFA, Bildschirmsperre |
+| Zugriffskontrolle | nur berechtigte Daten | Rollen- und Rechtekonzept |
+| Weitergabekontrolle | sichere Übertragung und Transport | TLS, VPN, verschlüsselte Datenträger |
+| Eingabekontrolle | nachvollziehen, wer was geändert hat | Protokollierung |
+| Auftragskontrolle | Dienstleister arbeiten weisungsgemäß | AV-Vertrag, Kontrollen |
+| Verfügbarkeitskontrolle | Schutz vor Verlust | Backup, USV, RAID |
+| Trennungsgebot | Daten verschiedener Zwecke getrennt | getrennte Datenbanken, Mandantentrennung |
+
+### Datenpannen
+
+Eine Verletzung des Schutzes personenbezogener Daten (z. B. verlorenes unverschlüsseltes Notebook, Fehlversand, Ransomware mit Datenabfluss) muss der Verantwortliche **unverzüglich und möglichst binnen 72 Stunden** nach Bekanntwerden der zuständigen Aufsichtsbehörde melden (Art. 33), es sei denn, sie führt voraussichtlich nicht zu einem Risiko. Bei hohem Risiko sind auch die Betroffenen zu informieren (Art. 34). Eine Verschlüsselung des Datenträgers kann diese Benachrichtigungspflicht entbehrlich machen.
+
+### Datenschutzbeauftragte
+
+Unternehmen müssen in Deutschland u. a. dann eine/n **Datenschutzbeauftragte/n** benennen, wenn **in der Regel mindestens 20 Personen ständig mit der automatisierten Verarbeitung** personenbezogener Daten beschäftigt sind (§ 38 BDSG), oder unabhängig davon bei besonders risikoreicher Verarbeitung. Verstöße gegen die DSGVO können mit Bußgeldern von bis zu **20 Mio. Euro oder 4 % des weltweiten Jahresumsatzes** geahndet werden (je nachdem, welcher Betrag höher ist).
+
+### Datenschutz im Support-Alltag
+
+- **Identität prüfen**, bevor Auskünfte gegeben oder Passwörter zurückgesetzt werden (Rückruf an hinterlegte Nummer).
+- Bei **Fernwartung**: Zustimmung einholen, Sitzung sichtbar halten, nur benötigte Daten ansehen, AV-Vertrag mit externem Dienstleister.
+- Alte Datenträger **sicher löschen** oder physisch vernichten (z. B. nach DIN 66399), nicht einfach entsorgen.
+- **Clean Desk** und Bildschirmsperre, Blickschutzfilter an öffentlichen Arbeitsplätzen.
+
+## Praxisbeispiel
+
+Eine Mitarbeiterin der Buchhaltung verliert in der Bahn das Firmennotebook. Ist der Datenträger mit **BitLocker** verschlüsselt und die Anmeldung durch ein starkes Passwort geschützt, besteht kein Zugriff auf die Kundendaten – der Vorfall wird intern dokumentiert, das Gerät gesperrt, das Konto zurückgesetzt. Wäre das Notebook **unverschlüsselt**, läge eine meldepflichtige Datenpanne vor: Meldung an die Aufsichtsbehörde binnen 72 Stunden, ggf. Benachrichtigung der betroffenen Kunden. Dieses Beispiel zeigt, warum Festplattenverschlüsselung zur Standardkonfiguration jedes mobilen Arbeitsplatzes gehört.
+
+## Prüfungsrelevanz
+
+Unter „IT-Sicherheit und Datenschutz umsetzen“ nennt der Prüfungskatalog Datenschutz und Datensicherheit, die DSGVO und das BDSG sowie technische und organisatorische Maßnahmen. Typisch: personenbezogene Daten erkennen, Grundsätze erläutern, Betroffenenrechte zuordnen, TOM für ein Szenario vorschlagen, Auftragsverarbeitung begründen, Vorgehen bei einer Datenpanne beschreiben.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Datenschutz und Datensicherheit.
+- Nennen Sie drei Grundsätze der Verarbeitung nach Art. 5 DSGVO mit Beispiel.
+- Ein Kunde verlangt Auskunft über seine gespeicherten Daten. Welche Frist gilt?
+- Wann ist ein AV-Vertrag erforderlich?
+- Innerhalb welcher Frist ist eine Datenpanne der Aufsichtsbehörde zu melden?
+
+## Häufige Fehler
+
+- **Datenschutz = Datensicherheit** setzen.
+- **Firmendaten** (z. B. Preislisten) als personenbezogene Daten bezeichnen.
+- **Pseudonymisierte Daten als anonym** einstufen.
+- **Einwilligung als einzige Rechtsgrundlage** nennen.
+- **72 Stunden ab dem Vorfall** statt ab Bekanntwerden rechnen.
+
+## Zusammenfassung
+
+- Personenbezogen = bezieht sich auf eine identifizierbare natürliche Person; besondere Kategorien nach Art. 9.
+- Grundsätze: Rechtmäßigkeit, Zweckbindung, Datenminimierung, Richtigkeit, Speicherbegrenzung, Integrität/Vertraulichkeit, Rechenschaft.
+- Jede Verarbeitung braucht eine Rechtsgrundlage (Art. 6).
+- Betroffenenrechte: Auskunft, Berichtigung, Löschung, Einschränkung, Übertragbarkeit, Widerspruch.
+- Dienstleister mit Zugriff auf personenbezogene Daten: AV-Vertrag (Art. 28).
+- Datenpanne: Meldung möglichst binnen 72 Stunden; Verschlüsselung reduziert das Risiko erheblich.

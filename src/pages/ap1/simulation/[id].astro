@@ -1,0 +1,461 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TaskCard from '../../../components/tasks/TaskCard.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { areas, simulations, tasks, topics } from '../../../lib/data';
+import { md } from '../../../lib/markdown';
+
+export function getStaticPaths() {
+  return simulations.map((s) => ({ params: { id: s.id }, props: { sim: s } }));
+}
+const { sim } = Astro.props;
+const lessons = await getCollection('lessons');
+const lessonByTopic: Record<string, { id: string; title: string }> = {};
+for (const l of lessons) for (const t of l.data.topics) lessonByTopic[t] ??= { id: l.id, title: l.data.title };
+const topicTitles = Object.fromEntries(topics.map((t) => [t.id, t.title]));
+const topicArea = Object.fromEntries(topics.map((t) => [t.id, t.area]));
+const areaTitles = Object.fromEntries(areas.map((a) => [a.id, a.title]));
+const simTasks = sim.sections.flatMap((s) => s.tasks).map((id) => tasks.find((t) => t.id === id)!);
+const meta = JSON.stringify({ id: sim.id, duration: sim.durationMinutes, tasks: simTasks, lessonByTopic, topicTitles, topicArea, areaTitles, sections: sim.sections });
+---
+
+<BaseLayout
+  title={`${sim.title} – AP1 Prüfungssimulation`}
+  description={sim.description.slice(0, 160)}
+  breadcrumbs={[
+    { label: 'AP1', href: '/ap1' },
+    { label: 'Prüfungssimulation', href: '/ap1/simulation' },
+    { label: sim.title, href: `/ap1/simulation/${sim.id}` },
+  ]}
+>
+  <script type="application/json" id="sim-meta" is:inline set:html={meta.replace(/</g, '\\u003c')} />
+  <div class="sim-bar no-print" id="sim-bar" hidden>
+    <div class="container sim-bar-inner">
+      <span class="mono" id="timer" aria-live="off">90:00</span>
+      <span class="faint" id="answered">0 von {simTasks.length} bearbeitet</span>
+      <button class="btn btn-ghost" type="button" id="pause"><Icon name="pause" /> Pause</button>
+      <button class="btn btn-primary" type="button" id="submit"><Icon name="check" /> Abgeben</button>
+    </div>
+  </div>
+
+  <div class="container sim-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Eigene Übungsprüfung · nicht von der IHK</p>
+      <h1>{sim.title}</h1>
+      <p class="lead">{sim.description}</p>
+    </header>
+
+    <section id="start-screen" class="start card">
+      <h2>Bevor du startest</h2>
+      <ul>
+        <li>Bearbeitungszeit: <strong>{sim.durationMinutes} Minuten</strong>, insgesamt <strong>100 Punkte</strong>.</li>
+        <li>Erlaubt: nicht programmierbarer Taschenrechner, Notizpapier. Keine anderen Hilfsmittel – so wie in der echten Prüfung.</li>
+        <li>Berechnungen, Eintragungen und Auswahlaufgaben werden automatisch bewertet. Freitextantworten vergleichst du nach dem Abgeben mit der Musterlösung und bewertest sie selbst.</li>
+        <li>Zahlen mit Komma oder Punkt eingeben, ohne Tausendertrennzeichen. Einheiten stehen neben dem Eingabefeld.</li>
+      </ul>
+      <button class="btn btn-primary" type="button" id="start"><Icon name="play" /> Prüfung starten</button>
+    </section>
+
+    <div id="exam" hidden>
+      <section class="situation card">
+        <h2>Ausgangssituation</h2>
+        <div class="prose-sit" set:html={md(sim.situation)} />
+      </section>
+
+      {
+        sim.sections.map((sec, si) => {
+          const secTasks = sec.tasks.map((id) => tasks.find((t) => t.id === id)!);
+          const pts = secTasks.reduce((s, t) => s + t.points, 0);
+          return (
+            <section class="exam-section" data-section={si}>
+              <div class="sec-head">
+                <h2>
+                  <span class="mono sec-no">{si + 1}.</span> {sec.title}
+                </h2>
+                <span class="badge tabular">{pts} Punkte</span>
+              </div>
+              {sec.intro && <div class="sec-intro" set:html={md(sec.intro)} />}
+              {secTasks.map((t, ti) => (
+                <TaskCard task={t} number={`${si + 1}.${ti + 1}`} mode="exam" showTopics={false} headingLevel="h3" />
+              ))}
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <section id="results" class="results" hidden aria-labelledby="res-title">
+      <h2 id="res-title">Auswertung</h2>
+      <div class="res-grid">
+        <div class="res-box"><span class="k">Punkte</span><span class="v mono" id="r-points"></span></div>
+        <div class="res-box"><span class="k">Prozent</span><span class="v mono" id="r-percent"></span></div>
+        <div class="res-box"><span class="k">Note (IHK-Schlüssel)</span><span class="v" id="r-note"></span></div>
+        <div class="res-box"><span class="k">Bearbeitungszeit</span><span class="v mono" id="r-time"></span></div>
+      </div>
+      <p class="faint small" id="r-self"></p>
+      <h3>Ergebnis je Aufgabe</h3>
+      <div class="table-wrap"><table id="r-sections"></table></div>
+      <h3>Ergebnis nach Themenbereichen</h3>
+      <div class="table-wrap"><table id="r-areas"></table></div>
+      <h3>Was du beherrschst – und wo noch Lernbedarf besteht</h3>
+      <p class="muted small">
+        Stufen nach IHK-Notenschlüssel: <span class="lvl-beherrscht">beherrscht</span> ab 81 % (Note 2 oder besser),
+        <span class="lvl-solide">solide</span> ab 67 % (Note 3), darunter <span class="lvl-lernbedarf">Lernbedarf</span>.
+      </p>
+      <div class="lvl-cols">
+        <div><h4 class="lvl-lernbedarf">Lernbedarf</h4><ul id="r-lernbedarf" class="lvl-list"></ul></div>
+        <div><h4 class="lvl-solide">Solide</h4><ul id="r-solide" class="lvl-list"></ul></div>
+        <div><h4 class="lvl-beherrscht">Beherrscht</h4><ul id="r-beherrscht" class="lvl-list"></ul></div>
+      </div>
+      <h3>Aufgaben mit Punktverlust</h3>
+      <ul id="r-lost" class="lost"></ul>
+      <h3>Empfohlene nächste Schritte</h3>
+      <ul id="r-recommend" class="recommend"></ul>
+      <div class="res-actions">
+        <button class="btn btn-primary" type="button" id="save"><Icon name="check" /> Ergebnis im Lernfortschritt speichern</button>
+        <a class="btn" href="#exam-top" id="to-solutions">Musterlösungen ansehen</a>
+        <button class="btn btn-ghost" type="button" id="restart"><Icon name="rotate-ccw" /> Neu beginnen</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { createController, type TaskController } from '../../../scripts/task-engine';
+  import { ihkNote, scoresByTopic, toHundred, type TaskResult } from '../../../lib/grading';
+  import { masteryLevel } from '../../../lib/learning';
+  import { recordSimulation } from '../../../lib/progress';
+  import type { Task } from '../../../lib/schemas';
+
+  const meta = JSON.parse(document.getElementById('sim-meta')!.textContent!) as {
+    id: string;
+    duration: number;
+    tasks: Task[];
+    lessonByTopic: Record<string, { id: string; title: string }>;
+    topicTitles: Record<string, string>;
+    topicArea: Record<string, string>;
+    areaTitles: Record<string, string>;
+    sections: { title: string; tasks: string[] }[];
+  };
+  const $ = (id: string) => document.getElementById(id)!;
+  const controllers: TaskController[] = [...document.querySelectorAll<HTMLElement>('#exam article.task')].map(createController);
+  let remaining = meta.duration * 60;
+  let started = 0;
+  let paused = false;
+  let submitted = false;
+  let tick: number | undefined;
+  let results: TaskResult[] = [];
+
+  const fmtTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const fmt = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+
+  function updateAnswered() {
+    const n = controllers.filter((c) => {
+      const r = c.collect();
+      if (r.type === 'single') return r.choice !== null;
+      if (r.type === 'multi') return r.choices.length > 0;
+      if (r.type === 'text') return r.text.trim().length > 0;
+      return Object.values(r.values).some((v) => v.trim() !== '');
+    }).length;
+    $('answered').textContent = `${n} von ${controllers.length} bearbeitet`;
+  }
+
+  $('start').addEventListener('click', () => {
+    $('start-screen').hidden = true;
+    $('exam').hidden = false;
+    $('sim-bar').hidden = false;
+    started = Date.now();
+    tick = window.setInterval(() => {
+      if (paused || submitted) return;
+      remaining--;
+      $('timer').textContent = fmtTime(Math.max(0, remaining));
+      $('timer').classList.toggle('low', remaining <= 600);
+      if (remaining <= 0) {
+        $('timer').textContent = 'Zeit abgelaufen';
+        submit();
+      }
+    }, 1000);
+    $('exam').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('exam').addEventListener('input', updateAnswered);
+  $('exam').addEventListener('change', updateAnswered);
+
+  $('pause').addEventListener('click', () => {
+    paused = !paused;
+    $('exam').classList.toggle('paused', paused);
+    $('pause').lastChild!.textContent = paused ? ' Weiter' : ' Pause';
+  });
+
+  function computeAndRender() {
+    results = controllers.map((c) => c.grade({ record: false }));
+    const score = results.reduce((s, r) => s + r.score, 0);
+    const max = results.reduce((s, r) => s + r.max, 0);
+    const p100 = toHundred(score, max);
+    const note = ihkNote(p100);
+    $('r-points').textContent = `${fmt(score)} / ${max}`;
+    $('r-percent').textContent = `${fmt(p100)} %`;
+    $('r-note').textContent = `${note.note} · ${note.label}`;
+    const self = results.filter((r) => r.selfAssessed);
+    $('r-self').textContent = self.length
+      ? `${self.length} Freitextaufgaben sind selbst bewertet. Hake in den Musterlösungen ab, was deine Antwort enthält – die Auswertung aktualisiert sich automatisch.`
+      : '';
+    // je Abschnitt
+    let rows = '<thead><tr><th>Aufgabe</th><th>Punkte</th><th>Anteil</th></tr></thead><tbody>';
+    meta.sections.forEach((sec, i) => {
+      const rs = results.filter((r) => sec.tasks.includes(r.taskId));
+      const s = rs.reduce((a, r) => a + r.score, 0);
+      const m = rs.reduce((a, r) => a + r.max, 0);
+      rows += `<tr><td>${i + 1}. ${sec.title}</td><td class="mono">${fmt(s)} / ${m}</td><td class="mono">${Math.round((s / m) * 100)} %</td></tr>`;
+    });
+    $('r-sections').innerHTML = rows + '</tbody>';
+    // Themen und Bereiche
+    const byTopic = scoresByTopic(meta.tasks, results);
+    const areaAgg = new Map<string, { s: number; m: number }>();
+    for (const t of byTopic) {
+      const a = meta.topicArea[t.topic];
+      const x = areaAgg.get(a) ?? { s: 0, m: 0 };
+      x.s += t.score;
+      x.m += t.max;
+      areaAgg.set(a, x);
+    }
+    const lvlText = { beherrscht: 'beherrscht', solide: 'solide', lernbedarf: 'Lernbedarf', offen: '–' };
+    $('r-areas').innerHTML =
+      '<thead><tr><th>Bereich</th><th>Punkte</th><th>Anteil</th><th>Stufe</th></tr></thead><tbody>' +
+      [...areaAgg.entries()]
+        .sort((a, b) => a[1].s / a[1].m - b[1].s / b[1].m)
+        .map(([a, x]) => {
+          const lvl = masteryLevel(x.m ? x.s / x.m : null);
+          return `<tr><td>${meta.areaTitles[a] ?? a}</td><td class="mono">${fmt(x.s)} / ${fmt(x.m)}</td><td class="mono">${Math.round((x.s / x.m) * 100)} %</td><td class="lvl-${lvl}">${lvlText[lvl]}</td></tr>`;
+        })
+        .join('') +
+      '</tbody>';
+    for (const lvl of ['lernbedarf', 'solide', 'beherrscht'] as const) {
+      const list = byTopic.filter((t) => masteryLevel(t.ratio) === lvl);
+      $(`r-${lvl}`).innerHTML = list.length
+        ? list
+            .map((t) => {
+              const l = meta.lessonByTopic[t.topic];
+              const name = meta.topicTitles[t.topic] ?? t.topic;
+              return `<li><span>${l && lvl !== 'beherrscht' ? `<a href="/lernen/${l.id}">${name}</a>` : name}</span><span class="mono">${Math.round(t.ratio * 100)} %</span></li>`;
+            })
+            .join('')
+        : '<li class="muted">–</li>';
+    }
+    const lost = results.filter((r) => r.score < r.max);
+    $('r-lost').innerHTML = lost.length
+      ? lost
+          .map((r) => {
+            const t = meta.tasks.find((x) => x.id === r.taskId)!;
+            const no = document.querySelector(`#t-${r.taskId} .task-no`)?.textContent ?? '';
+            return `<li><a href="#t-${r.taskId}">${no} ${t.title}</a><span class="mono">${fmt(r.score)} / ${r.max}${r.selfAssessed ? ' (selbst bewertet)' : ''}</span></li>`;
+          })
+          .join('')
+      : '<li>Keine – alle Aufgaben mit voller Punktzahl.</li>';
+    const weak = byTopic.filter((t) => t.ratio < 0.67);
+    const recs = new Map<string, string>();
+    weak.forEach((t) => {
+      const l = meta.lessonByTopic[t.topic];
+      if (l) recs.set(l.id, l.title);
+    });
+    $('r-recommend').innerHTML =
+      (recs.size
+        ? [...recs].map(([id, title]) => `<li>Kapitel wiederholen: <a href="/lernen/${id}">${title}</a></li>`).join('')
+        : weak.length
+          ? '<li>Zu deinen schwächeren Themen gibt es noch kein Kapitel – nutze die <a href="/aufgaben">Aufgabenbibliothek</a>.</li>'
+          : '<li>Keine Themen unter 67 % – sehr gut! Probiere eine weitere Simulation.</li>') +
+      (weak.length ? '<li>Ergebnis speichern und anschließend im <a href="/training?modus=schwaechen">Lernmodus „Schwächen“</a> gezielt üben.</li>' : '');
+    return { score, max, p100, note: note.note, byTopic };
+  }
+
+  function submit() {
+    if (submitted) return;
+    submitted = true;
+    window.clearInterval(tick);
+    controllers.forEach((c) => c.lock());
+    const used = meta.duration * 60 - Math.max(0, remaining);
+    $('r-time').textContent = fmtTime(used);
+    computeAndRender();
+    $('results').hidden = false;
+    $('submit').hidden = true;
+    $('pause').hidden = true;
+    $('results').scrollIntoView({ behavior: 'smooth' });
+    // Selbstbewertung live nachrechnen
+    document.querySelectorAll('#exam input[name=criteria]').forEach((i) => i.addEventListener('change', computeAndRender));
+  }
+  $('submit').addEventListener('click', () => {
+    if (!submitted && !confirm('Prüfung jetzt abgeben? Antworten können danach nicht mehr geändert werden.')) return;
+    submit();
+  });
+  $('save').addEventListener('click', () => {
+    const r = computeAndRender();
+    recordSimulation({
+      simulationId: meta.id,
+      at: new Date().toISOString(),
+      score: Math.round(r.score * 10) / 10,
+      max: r.max,
+      points100: r.p100,
+      note: r.note,
+      byTopic: r.byTopic.map((t) => ({ topic: t.topic, score: t.score, max: t.max })),
+    });
+    $('save').textContent = 'Gespeichert ✓';
+    ($('save') as HTMLButtonElement).disabled = true;
+  });
+  $('to-solutions').addEventListener('click', (e) => {
+    e.preventDefault();
+    $('exam').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('restart').addEventListener('click', () => location.reload());
+  void started;
+</script>
+
+<style>
+  .sim-wrap {
+    max-width: 52rem;
+  }
+  .sim-bar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .sim-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 3.25rem;
+    max-width: 52rem;
+  }
+  #timer {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  #timer:global(.low) {
+    color: var(--amber);
+  }
+  #answered {
+    font-size: 0.85rem;
+    margin-right: auto;
+  }
+  .start ul {
+    padding-left: 1.2rem;
+    color: var(--text-muted);
+  }
+  .situation {
+    margin-bottom: var(--space-6);
+  }
+  .prose-sit :global(table) {
+    border: 1px solid var(--border);
+    margin: var(--space-3) 0;
+  }
+  .exam-section {
+    margin-bottom: var(--space-7);
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .sec-head h2 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .sec-no {
+    color: var(--accent);
+  }
+  .sec-intro {
+    color: var(--text-muted);
+    margin-bottom: var(--space-4);
+  }
+  #exam:global(.paused) {
+    filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .results {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    scroll-margin-top: calc(var(--header-h) + 4rem);
+  }
+  .results h3 {
+    margin-top: var(--space-6);
+  }
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-3);
+  }
+  .res-box {
+    display: grid;
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+  }
+  .k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+  }
+  .v {
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+  .small {
+    font-size: 0.82rem;
+  }
+  .lvl-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+  .lvl-cols h4 {
+    font-size: 0.95rem;
+    margin-bottom: var(--space-2);
+  }
+  .lvl-list,
+  .lost {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .lvl-list :global(li),
+  .lost :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  :global(.lvl-beherrscht) {
+    color: var(--green);
+  }
+  :global(.lvl-solide) {
+    color: var(--amber);
+  }
+  :global(.lvl-lernbedarf) {
+    color: var(--red);
+  }
+  @media (max-width: 760px) {
+    .lvl-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  .recommend {
+    padding-left: 1.2rem;
+  }
+  .res-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-6);
+  }
+</style>

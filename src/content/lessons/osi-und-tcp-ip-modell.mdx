@@ -1,0 +1,150 @@
+---
+title: OSI-Modell und TCP/IP-Modell
+description: Die sieben OSI-Schichten und vier TCP/IP-Schichten verständlich erklärt – mit Kapselung, PDUs, Geräten und Protokollen je Schicht und interaktivem Modell.
+area: netzwerk
+topics: [osi-modell, tcp-ip-modell]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 5
+sources:
+  - title: ISO/IEC 7498-1 – OSI Basic Reference Model (Übersicht bei ISO)
+    url: https://www.iso.org/standard/20269.html
+  - title: RFC 1122 – Requirements for Internet Hosts (Schichten der Internet-Architektur)
+    url: https://www.rfc-editor.org/rfc/rfc1122
+---
+
+import Callout from '../../components/content/Callout.astro';
+import OsiExplorer from '../../components/interactive/OsiExplorer.astro';
+
+## Überblick
+
+Netzwerkkommunikation ist komplex: Ein Browser soll eine Webseite laden, ohne zu wissen, ob die Daten über WLAN, Glasfaser oder Kupferkabel laufen. Schichtenmodelle teilen diese Aufgabe in überschaubare Ebenen. Jede Schicht erledigt eine klar abgegrenzte Aufgabe und nutzt dafür nur die Dienste der Schicht darunter.
+
+Das **OSI-Referenzmodell** (Open Systems Interconnection) mit sieben Schichten ist das Standardmodell, um Netzwerke zu beschreiben, Geräte und Protokolle einzuordnen und Fehler systematisch einzugrenzen. Das **TCP/IP-Modell** mit vier Schichten beschreibt dagegen die Architektur, nach der das Internet tatsächlich funktioniert.
+
+## Grundlagen
+
+### Die sieben Schichten
+
+| Nr. | Schicht (deutsch) | Englisch | Dateneinheit | Beispiele |
+|---|---|---|---|---|
+| 7 | Anwendungsschicht | Application | Daten | HTTP, DNS, SMTP, SSH |
+| 6 | Darstellungsschicht | Presentation | Daten | Kodierung, Kompression, Verschlüsselung |
+| 5 | Sitzungsschicht | Session | Daten | Sitzungsaufbau und -steuerung |
+| 4 | Transportschicht | Transport | Segment / Datagramm | TCP, UDP |
+| 3 | Vermittlungsschicht | Network | Paket | IP, ICMP, Router |
+| 2 | Sicherungsschicht | Data Link | Frame (Rahmen) | Ethernet, WLAN, Switch, MAC |
+| 1 | Bitübertragungsschicht | Physical | Bit | Kabel, Stecker, Funk, Hub |
+
+<Callout type="merke" title="Eselsbrücke">
+Von Schicht 7 nach 1: **A**lle **d**eutschen **S**tudenten **t**rinken **v**erschiedene **S**orten **B**ier – Anwendung, Darstellung, Sitzung, Transport, Vermittlung, Sicherung, Bitübertragung.
+</Callout>
+
+### Obere und untere Schichten
+
+Die Schichten 5 bis 7 sind **anwendungsorientiert**: Sie kümmern sich darum, *was* übertragen wird und in welchem Format. Die Schichten 1 bis 4 sind **transportorientiert**: Sie sorgen dafür, *dass* und *wie* die Daten ans Ziel kommen. Die Transportschicht bildet die Brücke – sie stellt eine Ende-zu-Ende-Verbindung zwischen zwei Programmen her.
+
+### Das TCP/IP-Modell
+
+| TCP/IP-Schicht | Entspricht OSI | Protokolle |
+|---|---|---|
+| Anwendung | 5, 6, 7 | HTTP(S), DNS, DHCP, SMTP, IMAP, FTP, SSH |
+| Transport | 4 | TCP, UDP |
+| Internet | 3 | IPv4, IPv6, ICMP |
+| Netzzugang | 1, 2 | Ethernet, WLAN (IEEE 802.11) |
+
+<Callout type="info">
+In manchen Lehrbüchern wird die Netzzugangsschicht in zwei Schichten aufgeteilt (Sicherung und Bitübertragung); dann hat das TCP/IP-Modell fünf Schichten. Beide Darstellungen sind verbreitet – entscheidend ist die richtige Zuordnung zum OSI-Modell.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Kapselung und Entkapselung
+
+Beim Senden durchlaufen die Daten die Schichten von oben nach unten. Jede Schicht fügt **Steuerinformationen** als *Header* (bei Ethernet zusätzlich als *Trailer*) hinzu – das nennt man **Kapselung** (Encapsulation):
+
+1. Die Anwendung erzeugt Daten, z. B. eine HTTP-Anfrage.
+2. Schicht 4 stellt einen TCP-Header mit Quell- und Zielport voran → **Segment**.
+3. Schicht 3 ergänzt den IP-Header mit Quell- und Ziel-IP → **Paket**.
+4. Schicht 2 umschließt das Paket mit Ethernet-Header (MAC-Adressen) und Trailer (Prüfsumme FCS) → **Frame**.
+5. Schicht 1 überträgt den Frame als **Bitfolge**.
+
+Beim Empfänger geschieht das Umgekehrte: Jede Schicht liest „ihren“ Header, wertet ihn aus, entfernt ihn und reicht den Rest nach oben – die **Entkapselung**. Dabei kommuniziert jede Schicht logisch mit der gleichen Schicht auf der Gegenseite: Der TCP-Header des Senders wird nur von der Transportschicht des Empfängers gelesen.
+
+### Was die einzelnen Schichten leisten
+
+**Schicht 1 – Bitübertragung:** Wandelt Bits in Signale um (Spannung, Licht, Funkwellen) und legt Stecker, Kabel und Übertragungsraten fest. Geräte: Kabel, Repeater, Hub, Medienkonverter.
+
+**Schicht 2 – Sicherung:** Regelt den Zugriff auf das Medium und adressiert Geräte im **lokalen** Netz über **MAC-Adressen**. Über die Prüfsumme (FCS) werden Übertragungsfehler erkannt; fehlerhafte Frames werden verworfen. Geräte: **Switch**, Bridge, Access Point.
+
+**Schicht 3 – Vermittlung:** Vergibt **logische Adressen (IP)** und bestimmt den Weg über mehrere Netze hinweg (**Routing**). Geräte: **Router**, Layer-3-Switch.
+
+**Schicht 4 – Transport:** Adressiert über **Ports** die richtige Anwendung auf dem Zielrechner. TCP sichert die Übertragung zusätzlich ab (Verbindungsaufbau, Bestätigungen, Reihenfolge, erneutes Senden). UDP verzichtet darauf und ist dafür schneller.
+
+**Schicht 5 – Sitzung:** Baut Kommunikationssitzungen zwischen Anwendungen auf, hält sie aufrecht und beendet sie geordnet.
+
+**Schicht 6 – Darstellung:** Sorgt für eine einheitliche Darstellung der Daten: Zeichenkodierung, Datenformate, Kompression, Verschlüsselung.
+
+**Schicht 7 – Anwendung:** Stellt Netzwerkdienste für Programme bereit – nicht das Programm selbst. Der Browser ist kein Teil von Schicht 7, das Protokoll HTTP schon.
+
+### Geräte richtig einordnen
+
+| Gerät | Arbeitet bis Schicht | Entscheidet anhand von |
+|---|---|---|
+| Hub, Repeater | 1 | – (verstärkt bzw. verteilt Signale an alle Ports) |
+| Switch, Bridge, Access Point | 2 | MAC-Adresse |
+| Router | 3 | IP-Adresse |
+| Paketfilter-Firewall | 3–4 | IP-Adressen und Ports |
+| Proxy, Application-Firewall | 7 | Inhalte des Anwendungsprotokolls |
+
+<Callout type="achtung">
+Ein Gerät, das auf Schicht 3 arbeitet, beherrscht auch die Schichten darunter. Ein Router hat natürlich Netzwerkanschlüsse (Schicht 1) und MAC-Adressen (Schicht 2) – eingeordnet wird er nach der **höchsten** Schicht, deren Informationen er für seine Entscheidungen auswertet.
+</Callout>
+
+## Visualisierung
+
+Klicke links auf eine Schicht, um Aufgabe, Dateneinheit, Adressierung und typische Geräte zu sehen. Unten kannst du die Kapselung Schritt für Schritt nachvollziehen.
+
+<OsiExplorer />
+
+## Praxisbeispiel: Fehlersuche entlang der Schichten
+
+Ein Kunde meldet: „Das Internet geht nicht.“ Ein systematischer Supporter arbeitet sich von unten nach oben durch die Schichten (Bottom-up):
+
+1. **Schicht 1:** Ist das Kabel eingesteckt? Leuchtet die Link-LED? Ist WLAN aktiviert?
+2. **Schicht 2:** Ist der Switchport aktiv, stimmt das VLAN? Ist der PC mit dem richtigen WLAN verbunden?
+3. **Schicht 3:** Hat der PC eine gültige IP-Konfiguration (`ipconfig`)? Ist das Gateway per `ping` erreichbar?
+4. **Schicht 4:** Blockiert eine Firewall den Port (z. B. 443)?
+5. **Schicht 7:** Funktioniert die Namensauflösung (`nslookup`)? Ist der Proxy im Browser richtig eingetragen?
+
+Erhält der PC zum Beispiel eine Adresse aus 169.254.0.0/16, ist klar: Schicht 1 und 2 funktionieren, aber der DHCP-Server wurde nicht erreicht. So spart das Schichtenmodell Zeit, weil man nicht planlos alles ausprobiert.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt das OSI-Modell und eine Reihe von Protokollen (DNS, SMB, NFS, SMTP, HTTP/S, IPsec, IP, TCP, UDP, SSH, DHCP, ARP, TLS) ausdrücklich. Typisch sind Zuordnungsaufgaben: Protokolle oder Geräte zu Schichten, PDUs zu Schichten oder ein Vergleich OSI ↔ TCP/IP. Das Modell ist außerdem das Werkzeug, um in Fehleranalyse-Aufgaben strukturiert zu argumentieren.
+
+## Typische Prüfungsfragen
+
+- Ordnen Sie Switch, Router und Hub den Schichten des OSI-Modells zu und begründen Sie.
+- Nennen Sie die Dateneinheiten (PDUs) der Schichten 2, 3 und 4.
+- Erläutern Sie den Begriff Kapselung am Beispiel einer HTTP-Anfrage.
+- Ordnen Sie die Protokolle HTTPS, TCP, IP und Ethernet den Schichten des TCP/IP-Modells zu.
+- Auf welcher OSI-Schicht wird mit MAC-Adressen, auf welcher mit IP-Adressen gearbeitet?
+
+## Häufige Fehler
+
+- **Reihenfolge verdreht:** Schicht 1 ist die physikalische Schicht, Schicht 7 die Anwendung.
+- **Programme mit Protokollen verwechseln:** Outlook ist kein Schicht-7-Protokoll, SMTP und IMAP sind es.
+- **Switch auf Schicht 3:** Ein klassischer Switch arbeitet auf Schicht 2. Nur ein ausdrücklich genannter Layer-3-Switch routet.
+- **Segment, Paket und Frame verwechseln:** Transport → Segment, Vermittlung → Paket, Sicherung → Frame.
+- **TCP/IP-Schichten falsch zählen:** Anwendung (OSI 5–7), Transport (4), Internet (3), Netzzugang (1–2).
+
+## Zusammenfassung
+
+- Das OSI-Modell hat sieben Schichten, das TCP/IP-Modell vier.
+- Jede Schicht fügt beim Senden einen Header hinzu (Kapselung) und entfernt ihn beim Empfangen.
+- PDUs: Bit (1), Frame (2), Paket (3), Segment/Datagramm (4), Daten (5–7).
+- MAC-Adressen gehören zu Schicht 2, IP-Adressen zu Schicht 3, Ports zu Schicht 4.
+- Hub → 1, Switch → 2, Router → 3.
+- Das Schichtenmodell eignet sich hervorragend für eine strukturierte Fehlersuche.

@@ -1,0 +1,127 @@
+---
+/** IPv4-Adressen einordnen: privat, öffentlich, APIPA, Loopback … mit kurzem Quiz. */
+const quiz = ['10.20.30.40', '169.254.1.9', '172.20.5.1', '172.40.5.1', '127.0.0.1', '8.8.4.4', '100.64.12.3', '192.168.178.1', '224.0.0.251', '203.0.113.50'];
+---
+
+<div class="lab-box v4" data-quiz={JSON.stringify(quiz)}>
+  <div class="field">
+    <label for="v4-ip">IPv4-Adresse</label>
+    <input id="v4-ip" class="mono" value="172.20.5.1" autocomplete="off" spellcheck="false" />
+  </div>
+  <p class="verdict" id="v4-out" aria-live="polite"></p>
+  <p class="bin mono small muted" id="v4-bin"></p>
+
+  <h3>Kurztest: Wo liegt die Adresse?</h3>
+  <p class="muted small">Ordne zehn Adressen zu. Die Auswertung erscheint sofort.</p>
+  <div class="quiz" id="v4-quiz"></div>
+  <p class="small" id="v4-score" aria-live="polite"></p>
+</div>
+
+<script>
+  import { classifyIPv4, IPV4_KIND_TEXT, type IPv4Kind } from '../../lib/lab-network';
+  import { isValidIPv4, toBinaryOctets } from '../../lib/network';
+  const root = document.querySelector<HTMLElement>('.v4');
+  if (root) {
+    const input = document.getElementById('v4-ip') as HTMLInputElement;
+    const out = document.getElementById('v4-out')!;
+    const bin = document.getElementById('v4-bin')!;
+    const show = () => {
+      const k = classifyIPv4(input.value);
+      out.className = 'verdict k-' + k;
+      out.textContent = IPV4_KIND_TEXT[k];
+      bin.textContent = isValidIPv4(input.value.trim()) ? 'binär: ' + toBinaryOctets(input.value.trim()) : '';
+    };
+    input.addEventListener('input', show);
+    show();
+
+    const choices: [IPv4Kind, string][] = [
+      ['privat', 'privat (RFC 1918)'],
+      ['oeffentlich', 'öffentlich'],
+      ['apipa', 'APIPA'],
+      ['loopback', 'Loopback'],
+      ['cgnat', 'Carrier-Grade-NAT'],
+      ['multicast', 'Multicast'],
+      ['dokumentation', 'Dokumentation'],
+    ];
+    const quiz = JSON.parse(root.dataset.quiz!) as string[];
+    const qEl = document.getElementById('v4-quiz')!;
+    qEl.innerHTML = quiz
+      .map(
+        (ip, i) => `<div class="q"><label class="mono" for="v4q-${i}">${ip}</label>
+        <select id="v4q-${i}" data-ip="${ip}"><option value="">– wählen –</option>${choices.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+        <span class="fb" aria-live="polite"></span></div>`,
+      )
+      .join('');
+    const score = document.getElementById('v4-score')!;
+    qEl.addEventListener('change', () => {
+      let right = 0;
+      let answered = 0;
+      qEl.querySelectorAll<HTMLSelectElement>('select').forEach((s) => {
+        const fb = s.nextElementSibling as HTMLElement;
+        if (!s.value) {
+          fb.textContent = '';
+          return;
+        }
+        answered++;
+        const ok = s.value === classifyIPv4(s.dataset.ip!);
+        if (ok) right++;
+        fb.className = 'fb ' + (ok ? 'ok' : 'no');
+        fb.textContent = ok ? '✓' : '✗ ' + IPV4_KIND_TEXT[classifyIPv4(s.dataset.ip!)].split(' – ')[0];
+      });
+      score.textContent = answered ? `${right} von ${answered} richtig${answered === quiz.length ? ' – alle bearbeitet.' : '.'}` : '';
+    });
+  }
+</script>
+
+<style>
+  .verdict {
+    margin: var(--space-3) 0 var(--space-1);
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+  }
+  .verdict:global(.k-ungueltig) {
+    background: var(--red-soft);
+    border-left-color: var(--red);
+  }
+  .verdict:global(.k-apipa) {
+    background: var(--amber-soft);
+    border-left-color: var(--amber);
+  }
+  h3 {
+    font-size: 0.95rem;
+    margin: var(--space-5) 0 var(--space-1);
+  }
+  .quiz {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: var(--space-3);
+  }
+  .quiz :global(.q) {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 13rem) 1fr;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .quiz :global(select) {
+    padding: 0.35rem 0.5rem;
+  }
+  .quiz :global(.fb) {
+    font-size: 0.85rem;
+  }
+  .quiz :global(.fb.ok) {
+    color: var(--green);
+  }
+  .quiz :global(.fb.no) {
+    color: var(--red);
+  }
+  @media (max-width: 560px) {
+    .quiz :global(.q) {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

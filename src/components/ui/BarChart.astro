@@ -1,0 +1,82 @@
+---
+/**
+ * Horizontales Balkendiagramm als statisches SVG/HTML (kein JavaScript).
+ * Werte werden immer mit absoluter Zahl angezeigt, damit Anteile nachvollziehbar bleiben.
+ */
+interface Props {
+  rows: { label: string; value: number; note?: string; href?: string }[];
+  unit?: string;
+  max?: number;
+  format?: (v: number) => string;
+  ariaLabel: string;
+}
+const { rows, unit = '', max, ariaLabel } = Astro.props;
+const fmt = Astro.props.format ?? ((v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 }));
+const top = max ?? Math.max(1, ...rows.map((r) => r.value));
+---
+
+<div class="bars" role="img" aria-label={ariaLabel}>
+  {
+    rows.map((r) => (
+      <div class="bar-row">
+        <span class="bar-label">{r.href ? <a href={r.href}>{r.label}</a> : r.label}</span>
+        <span class="bar-track">
+          <span class="bar-fill" style={`width:${(r.value / top) * 100}%`} />
+        </span>
+        <span class="bar-value mono">
+          {fmt(r.value)}
+          {unit}
+          {r.note && <span class="faint"> {r.note}</span>}
+        </span>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .bars {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 15rem) 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.88rem;
+  }
+  .bar-label a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .bar-label a:hover {
+    color: var(--accent);
+  }
+  .bar-track {
+    height: 0.65rem;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: inherit;
+  }
+  .bar-value {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    min-width: 4.5rem;
+    text-align: right;
+  }
+  @media (max-width: 600px) {
+    .bar-row {
+      grid-template-columns: 1fr auto;
+    }
+    .bar-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

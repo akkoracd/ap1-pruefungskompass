@@ -1,0 +1,196 @@
+---
+title: Kontrollstrukturen, Pseudocode und SQL-Grundlagen
+description: Programmiergrundlagen für alle IT-Berufe – Compiler vs. Interpreter, Datentypen, Kontrollstrukturen, Pseudocode, Struktogramm und SELECT-Abfragen auf eine Tabelle.
+area: programmierung
+topics: [programmiersprachen, kontrollstrukturen, pseudocode, sql-select, debugging]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: DIN 66261 – Sinnbilder für Struktogramme nach Nassi-Shneiderman
+  - title: DIN 66001 – Sinnbilder für Datenfluss- und Programmablaufpläne
+  - title: ISO/IEC 9075 – Database Language SQL
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Die AP1 ist für alle IT-Berufe gleich – deshalb müssen auch Fachinformatiker für Systemintegration Grundlagen der Programmierung beherrschen. Gefordert ist kein Softwareprojekt, sondern Verständnis: Algorithmen lesen und darstellen, Kontrollstrukturen erkennen, Fehlerarten unterscheiden und einfache Datenbankabfragen formulieren. Für Administratoren zahlt sich das direkt aus – in Skripten (PowerShell, Bash) und beim Auswerten von Daten.
+
+<Callout type="info" title="Einstiegskapitel">
+Dieses Kapitel gibt den Überblick. Vertieft werden die prüfungsstarken Themen in eigenen Kapiteln: [Struktogramm, PAP und Pseudocode](/lernen/struktogramm-und-pap), [Schreibtischtest](/lernen/schreibtischtest-und-algorithmen), [UML-Diagramme](/lernen/uml-diagramme), [ER-Modell](/lernen/datenbanken-und-erm), [SQL](/lernen/sql-grundlagen) und [PowerShell](/lernen/powershell-und-active-directory).
+</Callout>
+
+## Grundlagen
+
+### Wie aus Quellcode ein Programm wird
+
+| | Compiler | Interpreter |
+|---|---|---|
+| Arbeitsweise | übersetzt den gesamten Quellcode **vor** der Ausführung in Maschinencode | übersetzt und führt den Code **zur Laufzeit** Anweisung für Anweisung aus |
+| Ergebnis | ausführbare Datei | kein eigenständiges Programm, Interpreter wird zur Ausführung benötigt |
+| Geschwindigkeit | Ausführung meist schneller | Ausführung meist langsamer, dafür schneller testbar |
+| Beispiele | C, C++, Go, Rust | Python, PowerShell, Bash, JavaScript (heute oft mit JIT-Compilierung) |
+
+Java und C# nehmen eine Zwischenstellung ein: Sie werden in einen Zwischencode (Bytecode) übersetzt, der von einer virtuellen Maschine ausgeführt wird. Der **Linker** fügt übersetzte Programmteile und Bibliotheken zu einem ausführbaren Programm zusammen.
+
+### Variablen und Datentypen
+
+| Datentyp | Inhalt | Beispiel |
+|---|---|---|
+| Integer (ganze Zahl) | ganze Zahlen | `anzahl = 25` |
+| Float / Double (Gleitkommazahl) | Kommazahlen | `preis = 19.99` |
+| Boolean (Wahrheitswert) | wahr oder falsch | `istAktiv = true` |
+| Char / String (Zeichen, Zeichenkette) | Text | `name = "Server01"` |
+| Array / Liste | mehrere Werte gleichen Typs | `ips = ["10.0.0.1", "10.0.0.2"]` |
+
+### Die drei Kontrollstrukturen
+
+Jeder Algorithmus lässt sich aus drei Grundstrukturen aufbauen:
+
+1. **Sequenz:** Anweisungen werden nacheinander ausgeführt.
+2. **Verzweigung (Selektion):** `WENN … DANN … SONST`; Mehrfachauswahl mit `FALLS` (switch/case).
+3. **Schleife (Iteration):**
+   - **kopfgesteuert** (`SOLANGE … TUE`): Bedingung wird **vor** jedem Durchlauf geprüft, eventuell kein Durchlauf;
+   - **fußgesteuert** (`WIEDERHOLE … BIS`): Bedingung wird **nach** dem Durchlauf geprüft, mindestens ein Durchlauf;
+   - **Zählschleife** (`FÜR i VON 1 BIS n`): feste Anzahl von Durchläufen.
+
+## Ausführliche Erklärung
+
+### Pseudocode
+
+Pseudocode beschreibt einen Algorithmus in strukturierter, sprachunabhängiger Form. Beispiel: Prüfen, welche Geräte einer Inventarliste älter als fünf Jahre sind und ausgetauscht werden sollen.
+
+```text
+austauschAnzahl ← 0
+FÜR JEDES geraet IN inventar
+    alter ← aktuellesJahr − geraet.anschaffungsjahr
+    WENN alter > 5 DANN
+        AUSGABE geraet.name, " austauschen"
+        austauschAnzahl ← austauschAnzahl + 1
+    SONST
+        AUSGABE geraet.name, " ok"
+    ENDE WENN
+ENDE FÜR
+AUSGABE "Auszutauschen: ", austauschAnzahl
+```
+
+<Callout type="pruefung">
+Beim **Schreibtischtest** spielst du einen Algorithmus mit konkreten Werten Schritt für Schritt durch und notierst die Variablenwerte in einer Tabelle. So findest du in Prüfungsaufgaben schnell heraus, was ein Algorithmus ausgibt – oder wo er fehlerhaft ist.
+</Callout>
+
+### Struktogramm und Programmablaufplan
+
+- Ein **Struktogramm** (Nassi-Shneiderman-Diagramm, DIN 66261) stellt Algorithmen als ineinander geschachtelte Blöcke dar. Es erzwingt eine saubere Struktur ohne Sprünge.
+- Ein **Programmablaufplan (PAP)** (DIN 66001) zeigt den Ablauf mit Symbolen: Oval für Start und Ende, Rechteck für Anweisungen, Raute für Verzweigungen, Parallelogramm für Ein- und Ausgabe, Pfeile für den Ablauf.
+
+### Fehlerarten und Debugging
+
+| Fehlerart | Wann bemerkt? | Beispiel |
+|---|---|---|
+| **Syntaxfehler** (formaler Fehler) | beim Übersetzen bzw. Start | fehlende Klammer, falsch geschriebenes Schlüsselwort |
+| **Laufzeitfehler** | während der Ausführung, Programm bricht ab | Division durch 0, Datei nicht gefunden |
+| **logischer Fehler** (inhaltlicher Fehler) | nur am falschen Ergebnis | `>=` statt `>`, falsche Formel |
+
+Ein **Debugger** erlaubt es, das Programm an **Haltepunkten** (Breakpoints) anzuhalten, schrittweise auszuführen und Variablenwerte zu beobachten.
+
+### SQL: Daten aus einer Tabelle abfragen
+
+Datenbanken speichern Daten in **Tabellen** aus Zeilen (Datensätze) und Spalten (Attribute). Beispieltabelle `geraet`:
+
+| inventarnr | typ | hersteller | raum | anschaffungsjahr | preis |
+|---|---|---|---|---|---|
+| 1001 | Notebook | Lenovo | 2.14 | 2020 | 899.00 |
+| 1002 | Monitor | Dell | 2.14 | 2023 | 219.00 |
+| 1003 | Notebook | HP | 1.05 | 2019 | 949.00 |
+| 1004 | Drucker | Brother | 1.05 | 2021 | 329.00 |
+| 1005 | Notebook | Lenovo | 1.07 | 2024 | 1099.00 |
+
+Grundform einer Abfrage:
+
+```sql
+SELECT spalten
+FROM tabelle
+WHERE bedingung
+ORDER BY spalte [ASC|DESC];
+```
+
+**Beispiele:**
+
+```sql
+-- Alle Notebooks mit Raum und Anschaffungsjahr
+SELECT inventarnr, raum, anschaffungsjahr
+FROM geraet
+WHERE typ = 'Notebook';
+
+-- Geräte, die vor 2021 angeschafft wurden, älteste zuerst
+SELECT * FROM geraet
+WHERE anschaffungsjahr < 2021
+ORDER BY anschaffungsjahr ASC;
+
+-- Anzahl Geräte und Summe der Preise je Typ
+SELECT typ, COUNT(*) AS anzahl, SUM(preis) AS gesamt
+FROM geraet
+GROUP BY typ;
+
+-- Lenovo-Notebooks unter 1000 €
+SELECT inventarnr, preis FROM geraet
+WHERE hersteller = 'Lenovo' AND typ = 'Notebook' AND preis < 1000;
+```
+
+Weitere nützliche Elemente: `LIKE 'Len%'` (Mustersuche, `%` = beliebig viele Zeichen), `BETWEEN 2020 AND 2022`, `IN ('Dell', 'HP')`, Aggregatfunktionen `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
+
+<Callout type="achtung">
+Textwerte stehen in einfachen Anführungszeichen (`'Notebook'`), Zahlen nicht. Bedingungen auf Gruppen (z. B. „nur Typen mit mehr als zwei Geräten“) gehören in `HAVING`, nicht in `WHERE`.
+</Callout>
+
+## Praxisbeispiel
+
+Ein Administrator möchte wissen, wie viele Notebooks vor 2021 angeschafft wurden, um den Austausch zu budgetieren:
+
+```sql
+SELECT COUNT(*) AS anzahl
+FROM geraet
+WHERE typ = 'Notebook' AND anschaffungsjahr < 2021;
+```
+
+Ergebnis mit den Beispieldaten: **2** (Inventarnummern 1001 aus 2020 und 1003 aus 2019).
+
+Ein typischer Flüchtigkeitsfehler wäre, nur das „offensichtlich alte“ Gerät 1003 zu zählen und 1001 zu übersehen. Deshalb prüft man im Schreibtischtest die Bedingung für **jede Zeile einzeln**:
+
+| inventarnr | typ = 'Notebook' | anschaffungsjahr < 2021 | gezählt |
+|---|---|---|---|
+| 1001 | ja | ja (2020) | ja |
+| 1002 | nein | – | nein |
+| 1003 | ja | ja (2019) | ja |
+| 1004 | nein | – | nein |
+| 1005 | ja | nein (2024) | nein |
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt Compiler, Linker, Interpreter, Variablen, Datentypen, Kontrollstrukturen, Debugging und formale bzw. inhaltliche Fehler, Struktogramm, PAP und Pseudocode, einfache ER-Modelle sowie **SELECT bezogen auf eine Tabelle**. Erwartet werden das Lesen und Vervollständigen kurzer Algorithmen und einfache Abfragen.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Compiler und Interpreter.
+- Ermitteln Sie per Schreibtischtest die Ausgabe des gegebenen Pseudocodes.
+- Nennen Sie den Unterschied zwischen kopf- und fußgesteuerter Schleife.
+- Formulieren Sie eine SQL-Abfrage, die alle Drucker im Raum 1.05 ausgibt.
+- Ordnen Sie Fehlerbeispiele den Fehlerarten zu.
+
+## Häufige Fehler
+
+- **Kopf- und fußgesteuerte Schleife verwechseln** – fußgesteuert läuft mindestens einmal.
+- **`=` und `==` bzw. Zuweisung und Vergleich** im Pseudocode vermischen.
+- **Grenzwerte falsch prüfen** (`<` statt `<=`).
+- **Anführungszeichen bei Texten in SQL vergessen**, `WHERE` und `HAVING` verwechseln.
+
+## Zusammenfassung
+
+- Compiler übersetzt vorab, Interpreter zur Laufzeit.
+- Kontrollstrukturen: Sequenz, Verzweigung, Schleife (kopfgesteuert, fußgesteuert, Zählschleife).
+- Darstellung: Pseudocode, Struktogramm (DIN 66261), PAP (DIN 66001).
+- Fehlerarten: Syntax-, Laufzeit-, logischer Fehler.
+- SQL: `SELECT … FROM … WHERE … ORDER BY`, Aggregatfunktionen mit `GROUP BY`.

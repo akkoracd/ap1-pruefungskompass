@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import SessionStatus from '../../../components/ui/SessionStatus.astro';
+import { archiveYears, examsForSession, topicById } from '../../../lib/data';
+
+export function getStaticPaths() {
+  return archiveYears.map((y) => ({ params: { year: String(y.year) }, props: { entry: y } }));
+}
+const { entry } = Astro.props;
+const prev = archiveYears.find((y) => y.year === entry.year - 1);
+const next = archiveYears.find((y) => y.year === entry.year + 1);
+const title = entry.era === 'alte-ao' ? `IT-Prüfungen ${entry.year} (vor der AP1)` : `AP1 ${entry.year}`;
+---
+
+<BaseLayout
+  title={`${title} – Prüfungsarchiv`}
+  description={entry.era === 'alte-ao'
+    ? `Im Jahr ${entry.year} gab es für IT-Berufe noch keine AP1, sondern eine Zwischenprüfung nach der Ausbildungsordnung von 1997.`
+    : `AP1 ${entry.year} für IT-Berufe: Prüfungszeiträume, Verfügbarkeit der Originalaufgaben und passende Übungen.`}
+  breadcrumbs={[
+    { label: 'AP1', href: '/ap1' },
+    { label: 'Prüfungsarchiv', href: '/ap1/archiv' },
+    { label: String(entry.year), href: `/ap1/archiv/${entry.year}` },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Prüfungsarchiv · {entry.year}</p>
+      <h1>{title}</h1>
+      {entry.note && <p class="lead">{entry.note}</p>}
+    </header>
+
+    {
+      entry.sessions.length === 0 ? (
+        <div class="notice info">
+          <Icon name="info" />
+          <div>
+            <p>
+              Für {entry.year} existiert keine AP1. Die damalige Zwischenprüfung prüfte teilweise ähnliche Grundlagen (Hardware, Netzwerk, Wirtschaft),
+              folgte aber einer anderen Ausbildungsordnung. Auch diese Aufgabensätze sind urheberrechtlich geschützt und hier nicht enthalten.
+            </p>
+            <p>
+              Für die Vorbereitung auf die heutige AP1 sind die <a href="/themen">Lernkapitel</a> und die <a href="/ap1/simulation">Prüfungssimulationen</a> die bessere Wahl.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div class="sessions">
+          {entry.sessions.map((s) => {
+            const metas = examsForSession(s.id);
+            return (
+              <section class="session card">
+                <div class="session-head">
+                  <h2>{s.label}</h2>
+                  <SessionStatus status={s.status} analyzed={metas.length > 0} />
+                </div>
+                <dl class="meta">
+                  <dt>Prüfungsart</dt>
+                  <dd>{s.kind === 'ap1' ? 'Abschlussprüfung Teil 1 – Einrichten eines IT-gestützten Arbeitsplatzes' : 'Zwischenprüfung nach alter Ausbildungsordnung'}</dd>
+                  <dt>Zeitraum</dt>
+                  <dd>{s.label}</dd>
+                  <dt>Hinweis</dt>
+                  <dd>{s.note}</dd>
+                  {s.kind === 'ap1' && (
+                    <>
+                      <dt>Bezug des Originals</dt>
+                      <dd>
+                        u-form Verlag (ZPA-Aufgabensätze; in Baden-Württemberg gelten eigene Aufgabensätze)
+                      </dd>
+                    </>
+                  )}
+                </dl>
+                {metas.length > 0 ? (
+                  metas.map((m) => (
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr><th>Aufgabe</th><th>Punkte</th><th>Themen</th><th>Typ</th></tr>
+                        </thead>
+                        <tbody>
+                          {m.aufgaben.map((a) => (
+                            <tr>
+                              <td class="mono">{a.nr}</td>
+                              <td class="mono">{a.punkte}</td>
+                              <td>{a.themen.map((t) => topicById(t)?.title ?? t).join(', ')}</td>
+                              <td>{a.typ ?? '–'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))
+                ) : (
+                  s.kind === 'ap1' && (
+                    <p class="faint small">
+                      Aufgaben, Themenzuordnung, Schwierigkeitsgrad und Lösungen: nicht verfügbar, solange keine rechtmäßig nutzbaren Daten vorliegen. Vorlage
+                      zum Erfassen eigener Metadaten: <code>src/data/archive/exams/_vorlage.example.json</code>
+                    </p>
+                  )
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )
+    }
+
+    <nav class="year-nav" aria-label="Weitere Jahre">
+      {prev ? <a class="btn" href={`/ap1/archiv/${prev.year}`}><Icon name="chevron-left" /> {prev.year}</a> : <span />}
+      <a class="btn btn-ghost" href="/ap1/archiv">Alle Jahre</a>
+      {next ? <a class="btn" href={`/ap1/archiv/${next.year}`}>{next.year} <Icon name="chevron-right" /></a> : <span />}
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .sessions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-4);
+  }
+  .session-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .session-head h2 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1rem;
+    font-size: 0.9rem;
+    margin: 0 0 var(--space-4);
+  }
+  .meta dt {
+    color: var(--text-faint);
+  }
+  .meta dd {
+    margin: 0;
+  }
+  .small {
+    font-size: 0.82rem;
+    margin: 0;
+  }
+  .year-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-7);
+  }
+</style>

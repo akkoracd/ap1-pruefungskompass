@@ -1,0 +1,133 @@
+---
+title: Struktogramm, Programmablaufplan und Pseudocode
+description: Algorithmen nach DIN 66261 als Nassi-Shneiderman-Struktogramm und nach DIN 66001 als Programmablaufplan darstellen, lesen und in Pseudocode übertragen.
+area: programmierung
+topics: [pseudocode, kontrollstrukturen]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 12
+sources:
+  - title: DIN 66261 – Sinnbilder für Struktogramme nach Nassi-Shneiderman
+  - title: DIN 66001 – Sinnbilder und ihre Anwendung (Programmablaufplan)
+  - title: Nassi, I.; Shneiderman, B. (1973) – Flowchart techniques for structured programming. SIGPLAN Notices 8(8)
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Bevor ein Skript geschrieben wird, beschreibt man den Ablauf oft **unabhängig von einer Programmiersprache**. Dafür gibt es drei verbreitete Darstellungen: **Pseudocode** (strukturierter Text), das **Struktogramm** (Nassi-Shneiderman-Diagramm) und den **Programmablaufplan** (PAP, Flussdiagramm). In der AP1 musst du solche Darstellungen lesen, ergänzen und ineinander übertragen – oft zusammen mit einem [Schreibtischtest](/lernen/schreibtischtest-und-algorithmen).
+
+## Grundlagen
+
+### Die drei Kontrollstrukturen
+
+Jeder Algorithmus lässt sich aus drei Strukturen aufbauen:
+
+| Struktur | Bedeutung | Pseudocode |
+|---|---|---|
+| **Sequenz** | Anweisungen nacheinander | Zeile für Zeile |
+| **Verzweigung (Selektion)** | abhängig von einer Bedingung | `WENN … DANN … SONST … ENDE WENN` |
+| **Wiederholung (Iteration)** | Schleife | `SOLANGE …`, `WIEDERHOLE … BIS …`, `FÜR i ← 1 BIS n` |
+
+### Schleifenarten
+
+- **Kopfgesteuert** (`SOLANGE bedingung`): Bedingung wird **vor** jedem Durchlauf geprüft – der Rumpf läuft eventuell **nie**.
+- **Fußgesteuert** (`WIEDERHOLE … BIS bedingung`): Bedingung wird **nach** dem Durchlauf geprüft – der Rumpf läuft **mindestens einmal**. Achtung: `BIS` nennt die **Abbruch**bedingung.
+- **Zählschleife** (`FÜR i ← 1 BIS 10`): feste Anzahl von Durchläufen.
+
+<Callout type="merke">
+Typischer Einsatz der fußgesteuerten Schleife: Benutzereingabe so lange wiederholen, bis sie gültig ist – die Eingabe muss ja mindestens einmal erfolgen.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Struktogramm (DIN 66261)
+
+Ein Struktogramm ist ein Rechteck, das von oben nach unten gelesen wird. Jede Struktur ist ein eigener Block; Blöcke werden **ineinander geschachtelt**, nie mit Pfeilen verbunden. Dadurch sind Sprünge („goto“) gar nicht darstellbar – das erzwingt strukturierte Programme.
+
+<Figure caption="Struktogramm zum Beispiel „Summe der ungeraden Zahlen von 1 bis 5“: Anweisungen, kopfgesteuerte Schleife und einseitige Verzweigung.">
+<svg viewBox="0 0 520 300" width="520" role="img" aria-label="Struktogramm mit zwei Zuweisungen, einer kopfgesteuerten Schleife solange i kleiner gleich 5, darin eine Verzweigung i MOD 2 gleich 1 und eine Erhöhung von i, zum Schluss Ausgabe summe">
+  <style>{`.b{fill:var(--bg-sunken);stroke:var(--border-strong);stroke-width:1.5} .t{fill:var(--text);font:13px var(--font-mono)} .j{fill:var(--accent);font:600 12px var(--font-sans)} .l{stroke:var(--border-strong);stroke-width:1.5}`}</style>
+  <rect x="10" y="10" width="500" height="36" class="b"/><text x="22" y="33" class="t">summe ← 0</text>
+  <rect x="10" y="46" width="500" height="36" class="b"/><text x="22" y="69" class="t">i ← 1</text>
+  <rect x="10" y="82" width="500" height="172" class="b"/><text x="22" y="105" class="t">solange i ≤ 5</text>
+  <rect x="50" y="118" width="460" height="98" class="b"/>
+  <line x1="50" y1="118" x2="280" y2="172" class="l"/><line x1="510" y1="118" x2="280" y2="172" class="l"/>
+  <text x="230" y="140" class="t">i MOD 2 = 1 ?</text>
+  <text x="62" y="165" class="j">ja</text><text x="482" y="165" class="j">nein</text>
+  <line x1="280" y1="172" x2="280" y2="216" class="l"/><line x1="50" y1="172" x2="510" y2="172" class="l"/>
+  <text x="70" y="199" class="t">summe ← summe + i</text><text x="388" y="199" class="t">∅</text>
+  <rect x="50" y="216" width="460" height="38" class="b"/><text x="62" y="240" class="t">i ← i + 1</text>
+  <rect x="10" y="254" width="500" height="36" class="b"/><text x="22" y="277" class="t">Ausgabe summe</text>
+</svg>
+</Figure>
+
+| Block | Darstellung |
+|---|---|
+| Anweisung | einfaches Rechteck |
+| Verzweigung | Rechteck mit Dreieck oben, Bedingung im Dreieck, links „ja“, rechts „nein“; leerer Zweig mit ∅ |
+| Mehrfachauswahl | wie Verzweigung, mehrere Spalten (z. B. Fall 1, 2, sonst) |
+| Kopfgesteuerte Schleife | Bedingung oben, Rumpf eingerückt rechts darunter |
+| Fußgesteuerte Schleife | Rumpf oben eingerückt, Bedingung unten |
+| Aufruf eines Unterprogramms | Rechteck mit zwei senkrechten Doppelstrichen an den Seiten |
+
+### Programmablaufplan (DIN 66001)
+
+Der PAP verbindet Symbole mit **Pfeilen**. Er ist anschaulich, erlaubt aber auch unstrukturierte Sprünge.
+
+| Symbol | Bedeutung |
+|---|---|
+| abgerundetes Rechteck (Oval) | Start / Ende (Grenzstelle) |
+| Rechteck | Operation, Anweisung |
+| Raute | Verzweigung mit zwei beschrifteten Ausgängen (ja/nein) |
+| Parallelogramm | Ein- oder Ausgabe |
+| Rechteck mit Doppelrand links/rechts | Unterprogramm |
+| Pfeil | Ablaufrichtung |
+
+Schleifen entstehen im PAP durch einen Pfeil, der **zurück vor die Raute** führt.
+
+### Übertragen zwischen den Darstellungen
+
+So wird die Benutzereingabe-Schleife in allen drei Formen dargestellt:
+
+```text
+WIEDERHOLE
+    EINGABE alter
+BIS alter >= 0 UND alter <= 120
+```
+
+- **Struktogramm:** fußgesteuerter Schleifenblock, darin „Eingabe alter“, unten „bis alter ≥ 0 und alter ≤ 120“.
+- **PAP:** Parallelogramm „Eingabe alter“, danach Raute „alter gültig?“; Ausgang *nein* führt zurück vor das Parallelogramm, *ja* weiter.
+
+## Praxisbeispiel
+
+Für ein Inventarskript soll jedes Gerät älter als fünf Jahre gemeldet werden. Das Team skizziert zuerst ein Struktogramm: Zählschleife über alle Geräte, darin die Verzweigung `alter > 5`. Im Review fällt auf, dass im Ja-Zweig zusätzlich ein Zähler erhöht werden muss, damit am Ende „7 Geräte zum Austausch“ ausgegeben werden kann. Der Fehler ist im Diagramm schnell korrigiert – im fertigen Code hätte er erst beim Test auffallen können.
+
+## Prüfungsrelevanz
+
+Struktogramme und Pseudocode erscheinen laut [Themen-Radar](/ap1/themen-radar) regelmäßig, oft als Grundlage eines Schreibtischtests oder mit der Aufgabe, eine fehlende Struktur zu ergänzen. Zeichne sauber mit Lineal; im Struktogramm darf **kein** Pfeil vorkommen.
+
+## Typische Prüfungsfragen
+
+- Ergänzen Sie das Struktogramm um die fehlende Verzweigung.
+- Übertragen Sie den Pseudocode in ein Struktogramm nach DIN 66261.
+- Erläutern Sie den Unterschied zwischen kopf- und fußgesteuerter Schleife an einem Beispiel.
+- Welche Ausgabe erzeugt das Struktogramm für die Eingabe …?
+
+## Häufige Fehler
+
+- **Pfeile im Struktogramm** – dort gibt es nur geschachtelte Blöcke.
+- **BIS-Bedingung als Laufbedingung** verstanden (bei `WIEDERHOLE … BIS` wird abgebrochen, wenn sie wahr ist).
+- **ja/nein-Seiten vertauscht** oder unbeschriftet.
+- **Leeren Zweig weglassen** statt mit ∅ zu kennzeichnen.
+- Im PAP **unbeschriftete Rauten-Ausgänge**.
+
+## Zusammenfassung
+
+- Drei Kontrollstrukturen: Sequenz, Verzweigung, Wiederholung.
+- Kopfgesteuert: eventuell nie; fußgesteuert: mindestens einmal; Zählschleife: feste Anzahl.
+- Struktogramm (DIN 66261): geschachtelte Blöcke ohne Pfeile. PAP (DIN 66001): Symbole mit Pfeilen.
+- Pseudocode beschreibt den Ablauf sprachunabhängig und ist Grundlage für Schreibtischtests.

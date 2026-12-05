@@ -1,0 +1,149 @@
+---
+title: Qualitätssicherung, Tests, Abnahme und Rollout
+description: PDCA-Zyklus und ISO 9001, Teststufen und Testverfahren mit Äquivalenzklassen und Grenzwerten, Abnahmeprotokoll und Rollout-Strategien für IT-Projekte.
+area: service
+topics: [qualitaetsmanagement, softwaretest, softwarequalitaet, abnahme, rollout, servicequalitaet, dokumentation]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: DIN EN ISO 9001:2015 – Qualitätsmanagementsysteme – Anforderungen
+  - title: ISO/IEC 25010 – Systems and software Quality Requirements and Evaluation (SQuaRE) – Product quality model
+  - title: ISTQB – Certified Tester Foundation Level Syllabus (deutsch, German Testing Board)
+    url: https://www.german-testing-board.info/
+  - title: Bürgerliches Gesetzbuch (BGB), § 640 Abnahme
+    url: https://www.gesetze-im-internet.de/bgb/__640.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Ein Systemhaus stellt eine Schule mit 120 Rechnern auf ein neues Betriebssystem um. Am ersten Schultag funktioniert der Beamer-Treiber nicht, die Druckerzuordnung fehlt in zwei Räumen, und niemand weiß, ob das Projekt nun „abgenommen“ ist. **Qualitätssicherung** verhindert solche Situationen: Sie plant Qualität vorher, prüft sie während der Umsetzung durch **Tests** und schließt mit einer formalen **Abnahme**. Danach folgt der **Rollout** – und auch dafür gibt es bewährte Strategien.
+
+## Grundlagen
+
+### Qualitätsmanagement und PDCA
+
+**Qualität** heißt: Ein Produkt oder eine Dienstleistung erfüllt die festgelegten Anforderungen. **Qualitätsmanagement (QM)** sind alle Tätigkeiten, die das planmäßig sicherstellen. Die Norm **DIN EN ISO 9001** beschreibt Anforderungen an ein QM-System; Unternehmen können sich danach zertifizieren lassen.
+
+Kern ist der **PDCA-Zyklus** (Deming-Kreis) der kontinuierlichen Verbesserung:
+
+<Figure caption="PDCA-Zyklus: Nach Act beginnt der nächste Durchlauf mit verbessertem Standard.">
+<svg viewBox="0 0 520 220" width="520" role="img" aria-label="Kreis mit vier Phasen: Plan planen, Do umsetzen, Check prüfen, Act verbessern und standardisieren">
+  <style>{`.q{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .b{fill:var(--amber);font:700 18px var(--font-mono);text-anchor:middle} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .l{stroke:var(--text-muted);stroke-width:1.5;fill:none}`}</style>
+  <rect x="60" y="20" width="160" height="80" rx="10" class="q"/><text x="140" y="52" class="b">Plan</text><text x="140" y="76" class="t">Ziele, Maßnahmen planen</text>
+  <rect x="300" y="20" width="160" height="80" rx="10" class="q"/><text x="380" y="52" class="b">Do</text><text x="380" y="76" class="t">im Kleinen umsetzen</text>
+  <rect x="300" y="125" width="160" height="80" rx="10" class="q"/><text x="380" y="157" class="b">Check</text><text x="380" y="181" class="t">Ergebnis messen, prüfen</text>
+  <rect x="60" y="125" width="160" height="80" rx="10" class="q"/><text x="140" y="157" class="b">Act</text><text x="140" y="181" class="t">standardisieren, verbessern</text>
+  <path d="M220 60H300M380 100V125M300 165H220M140 125V100" class="l"/>
+</svg>
+</Figure>
+
+### Softwarequalität
+
+Das Qualitätsmodell **ISO/IEC 25010** nennt Merkmale guter Software. In der verbreiteten Fassung von 2011 sind es acht: **Funktionale Eignung, Leistungseffizienz, Kompatibilität, Benutzbarkeit, Zuverlässigkeit, Sicherheit, Wartbarkeit, Übertragbarkeit**. Die Überarbeitung von 2023 benennt einige Merkmale um (z. B. Interaktionsfähigkeit, Flexibilität) und ergänzt die Betriebssicherheit (Safety). Für die Prüfung reicht es, einige Merkmale mit Beispiel zu nennen.
+
+### Teststufen
+
+| Stufe | Was wird getestet? | Wer? |
+|---|---|---|
+| **Komponententest** (Unit-Test) | einzelne Funktion oder Klasse | Entwickler, meist automatisiert |
+| **Integrationstest** | Zusammenspiel von Komponenten bzw. Systemen (Schnittstellen) | Entwickler / Testteam |
+| **Systemtest** | gesamtes System gegen die Anforderungen (Pflichtenheft) | Testteam beim Auftragnehmer |
+| **Abnahmetest** | Erfüllt das System die Anforderungen des Kunden? | **Auftraggeber** bzw. Anwender |
+
+Querschnittlich: **Regressionstest** (funktioniert nach einer Änderung noch alles, was vorher funktionierte?), **Last- und Performancetest** (Verhalten unter vielen gleichzeitigen Nutzern), **Sicherheitstest**.
+
+### Testverfahren
+
+| | **Black-Box-Test** | **White-Box-Test** |
+|---|---|---|
+| Grundlage | Spezifikation – der Code ist unbekannt | Quellcode ist bekannt |
+| Frage | Liefert das System bei Eingabe X das erwartete Ergebnis? | Werden alle Anweisungen bzw. Zweige durchlaufen? |
+| Methoden | Äquivalenzklassen, Grenzwertanalyse, Anwendungsfälle | Anweisungs-, Zweigüberdeckung |
+
+## Ausführliche Erklärung
+
+### Äquivalenzklassen und Grenzwerte
+
+Ein Formular akzeptiert die **Anzahl der Lizenzen von 1 bis 50**. Statt alle Zahlen zu testen, teilt man die Eingaben in Klassen, die sich gleich verhalten sollten:
+
+| Klasse | Bereich | Repräsentant | Erwartung |
+|---|---|---|---|
+| ungültig (zu klein) | ≤ 0 | −3 | Fehlermeldung |
+| gültig | 1 bis 50 | 20 | wird angenommen |
+| ungültig (zu groß) | ≥ 51 | 75 | Fehlermeldung |
+| ungültig (kein Wert) | Text, leer | „abc“ | Fehlermeldung |
+
+Fehler entstehen besonders oft an den **Grenzen** (`<` statt `<=`). Die Grenzwertanalyse testet deshalb zusätzlich **0, 1, 50 und 51**.
+
+### Testfall dokumentieren
+
+Ein Testfall enthält: ID, Vorbedingung, Eingabe/Schritte, **erwartetes Ergebnis**, tatsächliches Ergebnis, Status (bestanden/nicht bestanden), Datum und Tester. Bei Hardware-Projekten wird dasselbe Prinzip in einem **Prüf- oder Testprotokoll** für jeden eingerichteten Arbeitsplatz genutzt (Anmeldung, Netzlaufwerke, Drucker, Updates, Backup-Client …).
+
+### Die Abnahme
+
+Mit der **Abnahme** erklärt der Auftraggeber, dass die Leistung im Wesentlichen vertragsgemäß erbracht wurde. Beim **Werkvertrag** hat sie rechtliche Folgen (§ 640 BGB): Die **Vergütung wird fällig**, die **Gefahr** geht auf den Besteller über, die **Verjährungsfrist für Mängelansprüche** beginnt, und die Beweislast für Mängel kehrt sich um. Wegen unwesentlicher Mängel darf die Abnahme nicht verweigert werden.
+
+Inhalt eines **Abnahmeprotokolls**:
+
+- Projekt bzw. Auftrag, Datum, Ort, Beteiligte
+- Prüfgrundlage (Pflichtenheft, Abnahmekriterien) und durchgeführte Tests
+- festgestellte **Mängel** mit Frist zur Beseitigung
+- Ergebnis: Abnahme erteilt / unter Vorbehalt / verweigert
+- Unterschriften beider Seiten
+
+<Callout type="merke">
+Abnahmekriterien gehören schon ins [Lastenheft bzw. Pflichtenheft](/lernen/projektziele-lasten-pflichtenheft). Nur dann lässt sich bei der Abnahme objektiv prüfen, ob das Ziel erreicht ist.
+</Callout>
+
+### Rollout-Strategien
+
+| Strategie | Vorgehen | Vorteil | Nachteil |
+|---|---|---|---|
+| **Big Bang** (Stichtag) | alle Systeme gleichzeitig umstellen | kurz, kein Mischbetrieb | hohes Risiko, Fehler treffen alle |
+| **Stufenweise** (phasenweise) | Abteilung für Abteilung | Erfahrungen fließen ein, Support verteilt | lange Mischphase |
+| **Pilotbetrieb** | zuerst kleine Pilotgruppe, dann Rest | Fehler früh mit wenigen Betroffenen erkennen | Pilotgruppe muss repräsentativ sein |
+| **Parallelbetrieb** | alt und neu laufen eine Zeit lang gleichzeitig | Rückfallmöglichkeit, Vergleich der Ergebnisse | doppelter Aufwand |
+
+Zu jedem Rollout gehören ein **Rückfallplan** (Rollback), eine **Datensicherung** vorher, die **Einweisung** der Anwender und die aktualisierte **Dokumentation**.
+
+### Servicequalität und Dokumentation
+
+Nach der Übergabe wird Qualität im Betrieb gemessen – etwa über die Einhaltung von [SLAs](/lernen/incident-management-und-sla), Kundenzufriedenheit oder die Erstlösungsquote im Support. Eine gute **technische Dokumentation** (Netzplan, Konfiguration, Kennwortverwaltung, Betriebshandbuch) und eine **Anwenderdokumentation** sorgen dafür, dass der Betrieb nicht von einzelnen Personen abhängt.
+
+## Praxisbeispiel
+
+Für die Schule plant das Systemhaus neu: Pilot mit einem Computerraum zwei Wochen vor Schuljahresbeginn, standardisiertes Prüfprotokoll mit 15 Punkten je Rechner, danach stufenweise Umstellung der übrigen Räume. Der Beamer-Treiber fällt im Pilot auf und wird ins Image übernommen. Am Ende unterschreibt die Schulleitung das Abnahmeprotokoll mit zwei kleinen Restmängeln und Frist – die Rechnung kann gestellt werden.
+
+## Prüfungsrelevanz
+
+Qualitätssicherung ist ein eigener Teil des Prüfungskatalogs. Laut [Themen-Radar](/ap1/themen-radar) wurden Servicequalität und Rollout bisher seltener geprüft als z. B. Netzwerkthemen; Testverfahren und Abnahme passen aber zu vielen Projektszenarien und werden oft mit Lastenheft, Vertragsarten oder Projektplanung kombiniert.
+
+## Typische Prüfungsfragen
+
+- Erläutern Sie den PDCA-Zyklus an einem Beispiel.
+- Unterscheiden Sie Black-Box- und White-Box-Tests.
+- Bilden Sie Äquivalenzklassen und Grenzwerte für das Eingabefeld.
+- Nennen Sie vier Inhalte eines Abnahmeprotokolls.
+- Nennen Sie zwei Rechtsfolgen der Abnahme.
+- Beurteilen Sie zwei Rollout-Strategien für das beschriebene Projekt.
+
+## Häufige Fehler
+
+- **Teststufen vertauschen** – der Abnahmetest gehört dem Kunden, der Systemtest dem Auftragnehmer.
+- **Nur gültige Werte testen** und ungültige Äquivalenzklassen vergessen.
+- **Grenzwert und Repräsentant verwechseln.**
+- **Abnahme ohne Protokoll** oder ohne vorher festgelegte Kriterien.
+- **Rollout ohne Rückfallplan** beschreiben.
+
+## Zusammenfassung
+
+- QM nach ISO 9001, kontinuierliche Verbesserung mit PDCA: Plan – Do – Check – Act.
+- Teststufen: Komponenten-, Integrations-, System-, Abnahmetest; dazu Regressions- und Lasttests.
+- Black-Box (Spezifikation: Äquivalenzklassen, Grenzwerte) vs. White-Box (Code: Überdeckung).
+- Abnahme: Protokoll mit Mängeln und Unterschriften; Folgen u. a. Fälligkeit der Vergütung, Gefahrübergang, Beginn der Verjährung.
+- Rollout: Big Bang, stufenweise, Pilot, parallel – immer mit Sicherung, Rückfallplan, Einweisung und Dokumentation.

@@ -1,0 +1,176 @@
+---
+title: Netzplan, kritischer Pfad und Projektplanung
+description: Projektmerkmale, Phasen und Vorgehensmodelle sowie die Netzplantechnik mit Vorwärts- und Rückwärtsrechnung, Puffern und kritischem Pfad – Schritt für Schritt.
+area: service
+topics: [netzplan, projektmanagement, projektphasen, gantt, magisches-dreieck]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: DIN 69900 – Projektmanagement, Netzplantechnik; Beschreibungen und Begriffe
+  - title: DIN 69901 – Projektmanagement, Projektmanagementsysteme
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Die Umstellung von 30 Arbeitsplätzen auf neue Hardware ist kein Tagesgeschäft, sondern ein **Projekt**: einmalig, zeitlich begrenzt, mit festem Ziel und begrenzten Ressourcen. Damit es pünktlich fertig wird, muss man wissen, welche Arbeiten voneinander abhängen und welche Verzögerung das gesamte Projekt verschiebt. Genau das zeigt der **Netzplan** mit seinem **kritischen Pfad**.
+
+## Grundlagen
+
+### Merkmale eines Projekts
+
+- **Einmaligkeit** der Aufgabe
+- **zeitliche Begrenzung** (definierter Start und definiertes Ende)
+- **klares Ziel** und begrenzte Ressourcen (Personal, Budget)
+- **Komplexität** und Neuartigkeit, oft mehrere beteiligte Abteilungen
+- eigene **Projektorganisation** (Projektleitung, Team, Auftraggeber)
+
+### Magisches Dreieck
+
+Zeit, Kosten und Qualität (bzw. Leistungsumfang) hängen voneinander ab: Soll das Projekt schneller fertig werden, steigen meist die Kosten oder sinkt der Umfang. Wird eines der drei Ziele verändert, wirkt sich das auf die anderen aus.
+
+### Phasen und Vorgehensmodelle
+
+Ein klassisches Projekt durchläuft etwa: **Initiierung → Planung → Durchführung → Kontrolle/Steuerung → Abschluss**. Wie diese Phasen organisiert werden, beschreibt das Vorgehensmodell:
+
+| Modell | Kennzeichen | Geeignet für |
+|---|---|---|
+| Wasserfallmodell | Phasen nacheinander, Ergebnis einer Phase ist Eingang der nächsten | klare, stabile Anforderungen (z. B. Hardware-Rollout) |
+| V-Modell | wie Wasserfall, jeder Entwicklungsstufe steht eine Teststufe gegenüber | sicherheitskritische Projekte |
+| Scrum (agil) | kurze Iterationen (Sprints), laufend lauffähige Zwischenergebnisse, Rollen Product Owner, Scrum Master, Entwicklungsteam | sich ändernde Anforderungen, Softwareentwicklung |
+
+### Planungswerkzeuge
+
+- **Projektstrukturplan (PSP):** zerlegt das Projekt hierarchisch in Teilaufgaben und Arbeitspakete – *was* ist zu tun?
+- **Netzplan:** zeigt Abhängigkeiten und berechnet Termine, Puffer und den kritischen Pfad – *in welcher Reihenfolge, wann*?
+- **Gantt-Diagramm (Balkendiagramm):** stellt Vorgänge als Balken auf einer Zeitachse dar – übersichtlich für Termine und Meilensteine.
+- **Meilenstein:** Ereignis ohne Dauer, das einen wichtigen Zwischenstand markiert (z. B. „Hardware geliefert“).
+
+## Ausführliche Erklärung
+
+### Der Vorgangsknoten
+
+In der in Prüfungen üblichen Vorgangsknoten-Netzplantechnik ist jeder Vorgang ein Kasten mit sechs Zeitwerten:
+
+| FAZ | D | FEZ |
+|---|---|---|
+| **Vorgang** | | |
+| **SAZ** | **GP / FP** | **SEZ** |
+
+- **FAZ / FEZ:** frühester Anfangs- bzw. Endzeitpunkt
+- **SAZ / SEZ:** spätester Anfangs- bzw. Endzeitpunkt, ohne das Projektende zu verschieben
+- **D:** Dauer
+- **GP:** Gesamtpuffer = SAZ − FAZ (bzw. SEZ − FEZ)
+- **FP:** freier Puffer = kleinster FAZ der Nachfolger − eigener FEZ
+
+### Beispielprojekt: neue Arbeitsplätze für eine Abteilung
+
+| Vorgang | Beschreibung | Dauer (Tage) | Vorgänger |
+|---|---|---|---|
+| A | Bedarfsanalyse | 2 | – |
+| B | Angebote einholen und vergleichen | 3 | A |
+| C | Bestellung und Lieferung | 5 | B |
+| D | Installations-Image erstellen und testen | 4 | A |
+| E | Installation der Arbeitsplätze | 3 | C, D |
+| F | Einweisung und Abnahme | 1 | E |
+
+**Schritt 1 – Vorwärtsrechnung (früheste Zeitpunkte):** Start bei 0. FEZ = FAZ + D. Ein Vorgang kann erst beginnen, wenn **alle** Vorgänger fertig sind → FAZ = **größter** FEZ der Vorgänger.
+
+- A: FAZ 0, FEZ 2
+- B: FAZ 2, FEZ 5
+- D: FAZ 2, FEZ 6
+- C: FAZ 5, FEZ 10
+- E: FAZ = max(10; 6) = 10, FEZ 13
+- F: FAZ 13, FEZ 14 → **Projektdauer 14 Tage**
+
+**Schritt 2 – Rückwärtsrechnung (späteste Zeitpunkte):** Beim letzten Vorgang ist SEZ = FEZ = 14. SAZ = SEZ − D. Ein Vorgang muss spätestens enden, wenn **der früheste** seiner Nachfolger beginnen muss → SEZ = **kleinster** SAZ der Nachfolger.
+
+- F: SEZ 14, SAZ 13
+- E: SEZ 13, SAZ 10
+- C: SEZ 10, SAZ 5
+- D: SEZ 10, SAZ 6
+- B: SEZ 5, SAZ 2
+- A: SEZ = min(2; 6) = 2, SAZ 0
+
+**Schritt 3 – Puffer:**
+
+| Vorgang | FAZ | FEZ | SAZ | SEZ | GP | FP |
+|---|---|---|---|---|---|---|
+| A | 0 | 2 | 0 | 2 | 0 | 0 |
+| B | 2 | 5 | 2 | 5 | 0 | 0 |
+| C | 5 | 10 | 5 | 10 | 0 | 0 |
+| D | 2 | 6 | 6 | 10 | **4** | **4** |
+| E | 10 | 13 | 10 | 13 | 0 | 0 |
+| F | 13 | 14 | 13 | 14 | 0 | 0 |
+
+**Kritischer Pfad:** alle Vorgänge mit Gesamtpuffer 0: **A → B → C → E → F**. Verzögert sich die Lieferung (C) um einen Tag, verschiebt sich das ganze Projekt um einen Tag. Die Image-Erstellung (D) darf sich dagegen um bis zu 4 Tage verzögern.
+
+<Figure caption="Netzplan des Beispielprojekts. Der kritische Pfad ist hervorgehoben.">
+<svg viewBox="0 0 760 250" width="760" role="img" aria-label="Netzplan mit den Vorgängen A bis F, kritischer Pfad A, B, C, E, F">
+  <style>{`.nb{fill:var(--bg-sunken);stroke:var(--border-strong);stroke-width:1.5} .nk{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2} .nt{fill:var(--text);font:600 13px var(--font-sans);text-anchor:middle} .nv{fill:var(--text-muted);font:11px var(--font-mono);text-anchor:middle} .ed{stroke:var(--border-strong);stroke-width:1.6;fill:none;marker-end:url(#np)} .ek{stroke:var(--accent);stroke-width:2.2;fill:none;marker-end:url(#nk)}`}</style>
+  <defs>
+    <marker id="np" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--border-strong)"/></marker>
+    <marker id="nk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--accent)"/></marker>
+  </defs>
+  <g transform="translate(10,60)"><rect width="100" height="70" rx="6" class="nk"/><text x="50" y="18" class="nv">0 · 2 · 2</text><text x="50" y="40" class="nt">A</text><text x="50" y="60" class="nv">0 · 0 · 2</text></g>
+  <g transform="translate(160,20)"><rect width="100" height="70" rx="6" class="nk"/><text x="50" y="18" class="nv">2 · 3 · 5</text><text x="50" y="40" class="nt">B</text><text x="50" y="60" class="nv">2 · 0 · 5</text></g>
+  <g transform="translate(310,20)"><rect width="100" height="70" rx="6" class="nk"/><text x="50" y="18" class="nv">5 · 5 · 10</text><text x="50" y="40" class="nt">C</text><text x="50" y="60" class="nv">5 · 0 · 10</text></g>
+  <g transform="translate(235,150)"><rect width="100" height="70" rx="6" class="nb"/><text x="50" y="18" class="nv">2 · 4 · 6</text><text x="50" y="40" class="nt">D</text><text x="50" y="60" class="nv">6 · 4 · 10</text></g>
+  <g transform="translate(470,60)"><rect width="100" height="70" rx="6" class="nk"/><text x="50" y="18" class="nv">10 · 3 · 13</text><text x="50" y="40" class="nt">E</text><text x="50" y="60" class="nv">10 · 0 · 13</text></g>
+  <g transform="translate(630,60)"><rect width="100" height="70" rx="6" class="nk"/><text x="50" y="18" class="nv">13 · 1 · 14</text><text x="50" y="40" class="nt">F</text><text x="50" y="60" class="nv">13 · 0 · 14</text></g>
+  <path d="M110 85 L158 60" class="ek"/>
+  <path d="M260 55 L308 55" class="ek"/>
+  <path d="M410 60 L468 85" class="ek"/>
+  <path d="M110 110 L233 180" class="ed"/>
+  <path d="M335 180 L468 110" class="ed"/>
+  <path d="M570 95 L628 95" class="ek"/>
+  <text x="380" y="245" class="nv">oben: FAZ · D · FEZ   unten: SAZ · GP · SEZ</text>
+</svg>
+</Figure>
+
+<Callout type="info" title="Zählweise">
+Manche Schulen und Bücher beginnen mit FAZ = 1 statt 0 (Arbeitstag-Zählung). Dann ist FEZ = FAZ + D − 1 und der Nachfolger beginnt bei FEZ + 1. Puffer und kritischer Pfad bleiben gleich. Verwende die Zählweise, die in der Aufgabe vorgegeben oder erkennbar ist.
+</Callout>
+
+### Was tun, wenn der Termin nicht reicht?
+
+- Vorgänge auf dem kritischen Pfad **parallelisieren** (z. B. Installation in zwei Teams),
+- **Ressourcen** auf kritische Vorgänge verlagern (auch aus Vorgängen mit Puffer),
+- Dauer durch **Überstunden** oder externe Dienstleister verkürzen (Kosten steigen – magisches Dreieck),
+- **Umfang** reduzieren oder in eine zweite Phase verschieben.
+
+## Praxisbeispiel
+
+Der Lieferant meldet bei Vorgang C eine Verzögerung von 2 Tagen. Da C auf dem kritischen Pfad liegt, verschiebt sich das Projektende von Tag 14 auf Tag 16. Die Projektleitung informiert den Auftraggeber und prüft Gegenmaßnahmen: Weil D einen Puffer von 4 Tagen hat, kann das Imaging-Team nach Fertigstellung von D bei der Installation (E) mithelfen und E von 3 auf 2 Tage verkürzen. Neues Projektende: Tag 15.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog verlangt ausdrücklich Projektplanung mit Strukturplan, Netzplan und Gantt-Diagramm, kritischem Weg, Pufferzeiten, Meilensteinen, Projektphasen und Vorgehensmodellen sowie Lösungsmöglichkeiten bei Terminproblemen. Netzplanaufgaben sind rechenintensiv und bringen viele Teilpunkte. Eigene Netzpläne kannst du im [IT-Labor](/labor/netzplan) rechnen und prüfen lassen.
+
+## Typische Prüfungsfragen
+
+- Vervollständigen Sie den Netzplan (FAZ, FEZ, SAZ, SEZ, Puffer).
+- Ermitteln Sie den kritischen Pfad und die Projektdauer.
+- Welche Auswirkung hat eine Verzögerung von Vorgang X um 2 Tage?
+- Nennen Sie vier Merkmale eines Projekts.
+- Erläutern Sie das magische Dreieck an einem Beispiel.
+
+## Häufige Fehler
+
+- **Beim Zusammenlaufen den kleineren FEZ** übernehmen – in der Vorwärtsrechnung gilt das Maximum.
+- **Beim Verzweigen den größeren SAZ** übernehmen – in der Rückwärtsrechnung gilt das Minimum.
+- **Gesamtpuffer und freien Puffer verwechseln.**
+- **Zählweise mischen** (Start bei 0 vs. 1).
+- **Nur einen Vorgang als kritischen Pfad** angeben – der Pfad ist die ganze Kette.
+
+## Zusammenfassung
+
+- Projekt: einmalig, befristet, zielgerichtet, mit begrenzten Ressourcen.
+- Vorwärtsrechnung: FEZ = FAZ + D, FAZ = max(FEZ der Vorgänger).
+- Rückwärtsrechnung: SAZ = SEZ − D, SEZ = min(SAZ der Nachfolger).
+- GP = SAZ − FAZ; FP = min(FAZ der Nachfolger) − FEZ.
+- Kritischer Pfad: Vorgänge mit GP = 0; bestimmt die Projektdauer.

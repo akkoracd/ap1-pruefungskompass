@@ -1,0 +1,141 @@
+---
+title: Netzwerkkonfiguration und Fehlersuche mit ping, ipconfig & Co.
+description: IP-Konfiguration eines Clients prüfen und setzen, APIPA erkennen und Netzwerkfehler systematisch mit ping, ipconfig, tracert, nslookup und arp eingrenzen.
+area: netzwerk
+topics: [netzwerkdiagnose, fehlerdiagnose, default-gateway, dhcp]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 60
+sources:
+  - title: RFC 3927 – Dynamic Configuration of IPv4 Link-Local Addresses
+    url: https://www.rfc-editor.org/rfc/rfc3927
+  - title: RFC 792 – Internet Control Message Protocol
+    url: https://www.rfc-editor.org/rfc/rfc792
+  - title: Microsoft Learn – Windows-Befehle (ipconfig, ping, tracert, nslookup)
+    url: https://learn.microsoft.com/de-de/windows-server/administration/windows-commands/windows-commands
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+„Das Internet geht nicht“ – die häufigste Meldung im Support. Dahinter kann ein abgezogenes Kabel stecken, ein ausgefallener DHCP-Server, ein falsches Gateway oder ein DNS-Problem. Wer planlos neu startet, verliert Zeit. Wer **systematisch** von unten nach oben prüft, findet die Ursache meist mit vier Befehlen. In der AP1 kamen `ping` und die Netzwerkkonfiguration laut externer Auswertung mehrfach vor, oft als Deutung einer Befehlsausgabe.
+
+## Grundlagen
+
+### Was ein Client im IPv4-Netz braucht
+
+| Einstellung | Zweck | Beispiel |
+|---|---|---|
+| **IP-Adresse** | eindeutige Adresse im Netz | 192.168.10.37 |
+| **Subnetzmaske** / Präfix | welche Adressen im eigenen Netz liegen | 255.255.255.0 (/24) |
+| **Standardgateway** | Router für alle Ziele außerhalb des eigenen Netzes | 192.168.10.1 |
+| **DNS-Server** | übersetzt Namen in IP-Adressen | 192.168.10.2 |
+
+Die Werte kommen per [DHCP](/lernen/dhcp-und-dns) oder werden statisch eingetragen. Das Gateway muss **im selben Subnetz** liegen wie der Client.
+
+### Die Werkzeuge
+
+| Befehl (Windows) | Linux-Entsprechung | Wofür |
+|---|---|---|
+| `ipconfig /all` | `ip addr`, `ip route`, `resolvectl status` | eigene Konfiguration anzeigen |
+| `ipconfig /release`, `/renew` | `dhclient -r`, `dhclient` | DHCP-Adresse freigeben / neu anfordern |
+| `ipconfig /flushdns` | `resolvectl flush-caches` | DNS-Cache leeren |
+| `ping` | `ping` | Erreichbarkeit per ICMP Echo Request / Echo Reply |
+| `tracert` | `traceroute` | Weg über die Router (Hops) anzeigen |
+| `nslookup` | `nslookup`, `dig` | DNS-Abfrage testen |
+| `arp -a` | `ip neigh` | ARP-Tabelle (IP ↔ MAC) |
+| `netstat -an` | `ss -tuln` | offene Verbindungen und Ports |
+
+### APIPA erkennen
+
+Findet ein Windows-Client keinen DHCP-Server, vergibt er sich selbst eine Adresse aus **169.254.0.0/16** (Automatic Private IP Addressing, nach RFC 3927 „Link-Local“). Mit dieser Adresse erreicht er nur andere Geräte im selben Segment mit ebenfalls einer 169.254-Adresse – kein Gateway, kein Internet.
+
+<Callout type="merke">
+Eine Adresse **169.254.x.x** bedeutet: **DHCP hat nicht geantwortet.** Ursachen: DHCP-Server aus, Adresspool erschöpft, Kabel/WLAN nicht verbunden, falsches VLAN, DHCP-Relay fehlt. Unter IPv6 ist eine **fe80::**-Adresse dagegen normal – jede IPv6-Schnittstelle hat eine.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Systematisch von unten nach oben
+
+<Figure caption="Diagnosereihenfolge: Jeder Schritt schließt eine Fehlerquelle aus. Schlägt ein Schritt fehl, liegt die Ursache dort oder darunter.">
+<svg viewBox="0 0 720 150" width="720" role="img" aria-label="Fünf Schritte: 1 Link und Kabel, 2 ipconfig eigene Konfiguration, 3 ping Gateway, 4 ping externe IP-Adresse, 5 nslookup oder ping Name">
+  <style>{`.s{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .n{fill:var(--amber);font:700 14px var(--font-mono);text-anchor:middle} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .m{fill:var(--text-muted);font:11px var(--font-mono);text-anchor:middle} .l{stroke:var(--text-muted);stroke-width:1.5}`}</style>
+  <g><rect x="5" y="30" width="130" height="90" rx="8" class="s"/><text x="70" y="55" class="n">1</text><text x="70" y="78" class="t">Link / Kabel</text><text x="70" y="100" class="m">LED, Medienstatus</text></g>
+  <g><rect x="150" y="30" width="130" height="90" rx="8" class="s"/><text x="215" y="55" class="n">2</text><text x="215" y="78" class="t">eigene Konfiguration</text><text x="215" y="100" class="m">ipconfig /all</text></g>
+  <g><rect x="295" y="30" width="130" height="90" rx="8" class="s"/><text x="360" y="55" class="n">3</text><text x="360" y="78" class="t">Gateway erreichbar?</text><text x="360" y="100" class="m">ping 192.168.10.1</text></g>
+  <g><rect x="440" y="30" width="130" height="90" rx="8" class="s"/><text x="505" y="55" class="n">4</text><text x="505" y="78" class="t">Internet per IP?</text><text x="505" y="100" class="m">ping 9.9.9.9</text></g>
+  <g><rect x="585" y="30" width="130" height="90" rx="8" class="s"/><text x="650" y="55" class="n">5</text><text x="650" y="78" class="t">Namensauflösung?</text><text x="650" y="100" class="m">nslookup firma.de</text></g>
+  <path d="M135 75h15M280 75h15M425 75h15M570 75h15" class="l"/>
+</svg>
+</Figure>
+
+Die Reihenfolge folgt dem [OSI-Modell](/lernen/osi-und-tcp-ip-modell): erst Bitübertragung (Kabel, WLAN), dann Vermittlung (IP, Gateway), zuletzt Anwendung (DNS, Browser). Ein früher Fehler erklärt alle späteren.
+
+### Typische Fehlerbilder
+
+| Symptom | Wahrscheinliche Ursache | Prüfung / Lösung |
+|---|---|---|
+| Adresse 169.254.x.x | DHCP nicht erreichbar | Kabel/WLAN prüfen, DHCP-Server und Pool prüfen, `ipconfig /renew` |
+| Gateway nicht pingbar, andere Clients schon | falsche Maske, falsches VLAN, Kabel am falschen Port | `ipconfig /all` mit Soll-Werten vergleichen |
+| Gateway pingbar, 9.9.9.9 nicht | Router, Internetzugang oder Firewall gestört | `tracert 9.9.9.9` zeigt, an welchem Hop es endet |
+| `ping 9.9.9.9` geht, `ping example.org` nicht | **DNS-Problem** | DNS-Server in der Konfiguration prüfen, `nslookup`, `ipconfig /flushdns` |
+| Nur ein Server nicht erreichbar | Server aus, Firewall des Servers, falsche Route | Ping auf den Server, Dienstport testen |
+| Meldung „Adresskonflikt“ | doppelte IP-Adresse (z. B. statische Adresse im DHCP-Bereich) | `arp -a` zeigt die MAC des anderen Geräts; Adressplan korrigieren |
+
+<Callout type="achtung">
+Ein fehlgeschlagener `ping` beweist nicht, dass ein Gerät aus ist: Viele Systeme (z. B. die Windows-Firewall im Profil „Öffentlich“) beantworten ICMP Echo Requests standardmäßig nicht. Umgekehrt beweist ein erfolgreicher Ping nur die Erreichbarkeit auf Schicht 3 – nicht, dass der Webserver-Dienst läuft.
+</Callout>
+
+### Ausgaben richtig lesen
+
+```text
+C:\> ping 192.168.10.1
+Antwort von 192.168.10.1: Bytes=32 Zeit=1ms TTL=64
+Antwort von 192.168.10.1: Bytes=32 Zeit<1ms TTL=64
+Ping-Statistik für 192.168.10.1:
+    Pakete: Gesendet = 4, Empfangen = 4, Verloren = 0 (0% Verlust)
+```
+
+- **Zeit** = Antwortzeit (Round Trip Time). Im LAN wenige Millisekunden, über das Internet 10–50 ms.
+- **TTL** (Time to Live) sinkt an jedem Router um 1. Startwerte sind typischerweise 64 (Linux) oder 128 (Windows) – eine Antwort mit TTL 118 von einem Windows-Server hat also etwa 10 Router passiert.
+- **„Zielhost nicht erreichbar“** kommt von einem Router, der keinen Weg kennt; **„Zeitüberschreitung der Anforderung“** bedeutet, dass keine Antwort kam.
+
+### Statische Konfiguration prüfen
+
+Ein Drucker soll die Adresse 192.168.10.250/24 erhalten. Prüfung: Liegt die Adresse im Netz 192.168.10.0/24? Ja. Ist sie nicht die Netz- (.0) oder Broadcastadresse (.255)? Ja. Liegt sie **außerhalb des DHCP-Bereichs** (z. B. .100–.199)? Ja. Ist das Gateway .1 im selben Netz? Ja. Dann passt die Konfiguration. Hilfreich ist ein dokumentierter **Adressplan** mit Bereichen für Server, Drucker, DHCP und Netzwerkgeräte.
+
+## Praxisbeispiel
+
+Eine Mitarbeiterin meldet: „Outlook verbindet nicht, Teams auch nicht.“ `ipconfig /all` zeigt 192.168.10.54, Maske 255.255.255.0, Gateway 192.168.10.1, DNS 192.168.20.2. Gateway und 9.9.9.9 sind pingbar, `nslookup outlook.office365.com` meldet eine Zeitüberschreitung. Ursache: Der DNS-Server im Servernetz 192.168.20.0/24 ist nach einem Update nicht wieder gestartet. Nach dem Neustart des Dienstes funktioniert alles. Die Diagnose dauerte drei Minuten – ohne einen einzigen Neustart des Clients.
+
+## Prüfungsrelevanz
+
+`ping` und Netzwerkkonfiguration gehören laut [Themen-Radar](/ap1/themen-radar) zu den regelmäßig geprüften Netzwerkthemen, APIPA kam ebenfalls vor. Häufig ist eine `ipconfig`- oder `ping`-Ausgabe abgebildet, und du sollst den Fehler benennen oder die richtige Konfiguration angeben. Im [IT-Labor](/labor/netzwerkfehler) kannst du Fehlerbilder durchspielen.
+
+## Typische Prüfungsfragen
+
+- Ein Client hat die Adresse 169.254.13.7. Erläutern Sie die Ursache.
+- Interpretieren Sie die Ausgabe des Befehls `ping`.
+- Nennen Sie den Befehl, mit dem Sie den Weg zu einem Server ermitteln.
+- Die Namensauflösung funktioniert nicht. Beschreiben Sie Ihr Vorgehen.
+- Ergänzen Sie die fehlenden Einträge der IP-Konfiguration.
+
+## Häufige Fehler
+
+- **Gateway in einem anderen Subnetz** eintragen.
+- **Netz- oder Broadcastadresse** als Geräteadresse vergeben.
+- **APIPA mit einer privaten Adresse nach RFC 1918** verwechseln – 169.254.0.0/16 ist keine reguläre private Adresse.
+- **Nicht beantworteten Ping als Ausfall** werten.
+- **Statische Adressen im DHCP-Pool** vergeben – führt zu Adresskonflikten.
+
+## Zusammenfassung
+
+- Ein Client braucht IP-Adresse, Maske, Gateway (im selben Netz) und DNS-Server.
+- 169.254.x.x = APIPA = kein DHCP-Server erreichbar.
+- Systematisch prüfen: Link → `ipconfig` → Gateway → externe IP → Name.
+- IP erreichbar, Name nicht → DNS-Problem. Gateway nicht erreichbar → lokale Konfiguration oder Verkabelung.
+- `tracert` zeigt den Weg, `arp -a` die MAC-Adressen, `nslookup` testet DNS.

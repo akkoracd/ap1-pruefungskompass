@@ -1,0 +1,286 @@
+---
+/**
+ * Interaktives OSI-Modell: Schichten anklicken (Details) und Kapselung Schritt für Schritt abspielen.
+ */
+const layers = [
+  { n: 7, de: 'Anwendungsschicht', en: 'Application', tcpip: 'Anwendung', pdu: 'Daten', addr: '–', devices: 'Gateway (Anwendungsebene), Proxy', protocols: 'HTTP, HTTPS, DNS, SMTP, IMAP, FTP, SSH, DHCP', task: 'Stellt Netzwerkdienste für Anwendungen bereit – die Schnittstelle zwischen Programm und Netz.' },
+  { n: 6, de: 'Darstellungsschicht', en: 'Presentation', tcpip: 'Anwendung', pdu: 'Daten', addr: '–', devices: '–', protocols: 'Zeichenkodierung (UTF-8), Formate (JPEG), TLS-Verschlüsselung wird oft hier eingeordnet', task: 'Übersetzt Datenformate, Kodierung, Kompression und Verschlüsselung in eine einheitliche Form.' },
+  { n: 5, de: 'Sitzungsschicht', en: 'Session', tcpip: 'Anwendung', pdu: 'Daten', addr: '–', devices: '–', protocols: 'RPC, NetBIOS, Sitzungsverwaltung von Anwendungen', task: 'Baut Sitzungen zwischen Anwendungen auf, hält sie aufrecht und beendet sie.' },
+  { n: 4, de: 'Transportschicht', en: 'Transport', tcpip: 'Transport', pdu: 'Segment (TCP) / Datagramm (UDP)', addr: 'Portnummern', devices: '(Firewall mit Portfilter)', protocols: 'TCP, UDP', task: 'Ende-zu-Ende-Verbindung zwischen Prozessen: Segmentierung, Ports, bei TCP Reihenfolge und Fehlerkorrektur.' },
+  { n: 3, de: 'Vermittlungsschicht', en: 'Network', tcpip: 'Internet', pdu: 'Paket', addr: 'IP-Adressen (logisch)', devices: 'Router, Layer-3-Switch', protocols: 'IPv4, IPv6, ICMP, IPsec', task: 'Logische Adressierung und Wegewahl (Routing) zwischen verschiedenen Netzen.' },
+  { n: 2, de: 'Sicherungsschicht', en: 'Data Link', tcpip: 'Netzzugang', pdu: 'Frame (Rahmen)', addr: 'MAC-Adressen (physisch)', devices: 'Switch, Bridge, Access Point', protocols: 'Ethernet (IEEE 802.3), WLAN (IEEE 802.11), PPP; ARP verbindet Schicht 2 und 3', task: 'Zugriff auf das Übertragungsmedium, Adressierung im lokalen Netz und Fehlererkennung (Prüfsumme FCS).' },
+  { n: 1, de: 'Bitübertragungsschicht', en: 'Physical', tcpip: 'Netzzugang', pdu: 'Bit', addr: '–', devices: 'Kabel, Stecker, Hub, Repeater, Medienkonverter', protocols: 'Twisted Pair, Glasfaser, Funk; Signalpegel, Stecker (RJ45)', task: 'Überträgt einzelne Bits als elektrische, optische oder Funksignale.' },
+];
+const encSteps = [
+  { layer: 7, parts: ['data'], text: 'Die Anwendung (z. B. der Browser) erzeugt eine HTTP-Anfrage. Das sind die Nutzdaten.' },
+  { layer: 4, parts: ['tcp', 'data'], text: 'Die Transportschicht stellt einen TCP-Header voran: Quell- und Zielport (z. B. 443 für HTTPS), Sequenznummer. Ergebnis: ein Segment.' },
+  { layer: 3, parts: ['ip', 'tcp', 'data'], text: 'Die Vermittlungsschicht ergänzt den IP-Header mit Quell- und Ziel-IP-Adresse sowie TTL. Ergebnis: ein Paket.' },
+  { layer: 2, parts: ['eth', 'ip', 'tcp', 'data', 'fcs'], text: 'Die Sicherungsschicht umschließt das Paket mit Ethernet-Header (Quell- und Ziel-MAC) und Trailer (FCS-Prüfsumme). Ergebnis: ein Frame.' },
+  { layer: 1, parts: ['bits'], text: 'Die Bitübertragungsschicht sendet den Frame als Folge von Bits über das Medium. Beim Empfänger läuft alles in umgekehrter Reihenfolge ab (Entkapselung).' },
+];
+const partLabel: Record<string, string> = { data: 'Daten (HTTP)', tcp: 'TCP-Header', ip: 'IP-Header', eth: 'Eth-Header', fcs: 'FCS', bits: '01001011 10110010 01110100 …' };
+---
+
+<div class="osi" data-steps={JSON.stringify(encSteps)} data-labels={JSON.stringify(partLabel)}>
+  <div class="osi-grid">
+    <ol class="stack" aria-label="Die sieben Schichten des OSI-Modells">
+      {
+        layers.map((l, i) => (
+          <li>
+            <button type="button" class="layer" data-layer={l.n} aria-pressed={i === 3 ? 'true' : 'false'}>
+              <span class="ln mono">{l.n}</span>
+              <span class="lname">{l.de}</span>
+              <span class="len">{l.en}</span>
+              <span class="tcpip">{l.tcpip}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="details" aria-live="polite">
+      {
+        layers.map((l, i) => (
+          <div class="detail" data-detail={l.n} hidden={i !== 3}>
+            <p class="eyebrow">Schicht {l.n} · {l.en}</p>
+            <h4>{l.de}</h4>
+            <p>{l.task}</p>
+            <dl>
+              <dt>Dateneinheit (PDU)</dt>
+              <dd>{l.pdu}</dd>
+              <dt>Adressierung</dt>
+              <dd>{l.addr}</dd>
+              <dt>Geräte / Komponenten</dt>
+              <dd>{l.devices}</dd>
+              <dt>Protokolle / Beispiele</dt>
+              <dd>{l.protocols}</dd>
+              <dt>TCP/IP-Modell</dt>
+              <dd>{l.tcpip}-Schicht</dd>
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="enc">
+    <div class="enc-head">
+      <p class="label">Kapselung beim Senden</p>
+      <div class="enc-controls">
+        <button type="button" class="btn" data-act="prev" aria-label="Schritt zurück">Zurück</button>
+        <span class="mono step-no" data-out="step">1 / {encSteps.length}</span>
+        <button type="button" class="btn btn-primary" data-act="next">Weiter</button>
+      </div>
+    </div>
+    <div class="frame" data-out="frame" aria-hidden="true"></div>
+    <p class="enc-text" data-out="text"></p>
+  </div>
+</div>
+
+<script>
+  function setup(root: HTMLElement) {
+    const steps = JSON.parse(root.dataset.steps!) as { layer: number; parts: string[]; text: string }[];
+    const labels = JSON.parse(root.dataset.labels!) as Record<string, string>;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.layer');
+    const select = (n: number) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.layer) === n)));
+      root.querySelectorAll<HTMLElement>('.detail').forEach((d) => (d.hidden = Number(d.dataset.detail) !== n));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.layer))));
+
+    let i = 0;
+    const frame = root.querySelector<HTMLElement>('[data-out=frame]')!;
+    const text = root.querySelector<HTMLElement>('[data-out=text]')!;
+    const stepNo = root.querySelector<HTMLElement>('[data-out=step]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-act=prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-act=next]')!;
+    const render = () => {
+      const s = steps[i];
+      frame.innerHTML = s.parts.map((p) => `<span class="part part-${p}">${labels[p]}</span>`).join('');
+      text.textContent = s.text;
+      stepNo.textContent = `${i + 1} / ${steps.length}`;
+      prev.disabled = i === 0;
+      next.textContent = i === steps.length - 1 ? 'Von vorn' : 'Weiter';
+      select(s.layer);
+    };
+    prev.addEventListener('click', () => {
+      i = Math.max(0, i - 1);
+      render();
+    });
+    next.addEventListener('click', () => {
+      i = i === steps.length - 1 ? 0 : i + 1;
+      render();
+    });
+    render();
+  }
+  document.querySelectorAll<HTMLElement>('.osi').forEach(setup);
+</script>
+
+<style>
+  .osi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-6) 0;
+  }
+  .osi-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .layer {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.6rem;
+    text-align: left;
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-sunken);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+  }
+  .layer:hover {
+    border-color: var(--border-strong);
+  }
+  .layer[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .ln {
+    grid-row: span 2;
+    align-self: center;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .lname {
+    font-weight: 500;
+    font-size: 0.92rem;
+  }
+  .len {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    grid-column: 2;
+  }
+  .tcpip {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.15rem 0.5rem;
+  }
+  .details h4 {
+    font-size: var(--step-1);
+  }
+  .details p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .details dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+  .details dt {
+    color: var(--text-faint);
+  }
+  .details dd {
+    margin: 0;
+  }
+  .enc {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .enc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-3);
+  }
+  .enc-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .step-no {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    min-width: 3rem;
+    text-align: center;
+  }
+  .frame {
+    display: flex;
+    min-height: 3rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+  }
+  .frame :global(.part) {
+    display: grid;
+    place-items: center;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    animation: slide-in 0.35s var(--ease);
+    border-right: 1px solid var(--bg);
+  }
+  .frame :global(.part-data) {
+    flex: 1;
+    background: var(--surface-2);
+  }
+  .frame :global(.part-tcp) {
+    background: color-mix(in srgb, var(--violet) 22%, var(--surface));
+  }
+  .frame :global(.part-ip) {
+    background: color-mix(in srgb, var(--blue) 22%, var(--surface));
+  }
+  .frame :global(.part-eth),
+  .frame :global(.part-fcs) {
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  }
+  .frame :global(.part-bits) {
+    flex: 1;
+    background: var(--bg-sunken);
+    color: var(--amber);
+    letter-spacing: 0.08em;
+  }
+  .enc-text {
+    margin: var(--space-3) 0 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @media (max-width: 760px) {
+    .osi-grid {
+      grid-template-columns: 1fr;
+    }
+    .frame {
+      flex-wrap: wrap;
+    }
+  }
+</style>

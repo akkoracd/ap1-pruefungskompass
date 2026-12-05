@@ -1,0 +1,165 @@
+[
+  {
+    "id": "subnet-27-host-150",
+    "title": "Subnetz eines Hosts bestimmen",
+    "topics": ["subnetting", "ipv4"],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Ein neuer Arbeitsplatz-PC hat die Adresse `192.168.4.150/27` erhalten.",
+    "prompt": "Ermitteln Sie die folgenden Angaben für das Subnetz dieses PCs.",
+    "type": "fields",
+    "fields": [
+      { "id": "mask", "label": "Subnetzmaske", "kind": "ip", "answer": "255.255.255.224" },
+      { "id": "net", "label": "Netzadresse", "kind": "ip", "answer": "192.168.4.128" },
+      { "id": "first", "label": "Erste nutzbare Adresse", "kind": "ip", "answer": "192.168.4.129" },
+      { "id": "last", "label": "Letzte nutzbare Adresse", "kind": "ip", "answer": "192.168.4.158" },
+      { "id": "bc", "label": "Broadcastadresse", "kind": "ip", "answer": "192.168.4.159" }
+    ],
+    "explanation": "/27 bedeutet 27 Netzbits und 5 Hostbits. Die Maske lautet 255.255.255.224 (11100000 im letzten Oktett).\n\nBlockgröße: 256 − 224 = **32**. Die Subnetze beginnen bei 0, 32, 64, 96, 128, 160 … Die 150 liegt im Block 128–159.\n\n- Netzadresse: 192.168.4.128\n- Broadcast: nächstes Netz (160) − 1 = 192.168.4.159\n- Hostbereich: .129 bis .158 (2⁵ − 2 = 30 Hosts)"
+  },
+  {
+    "id": "subnet-20-drittes-oktett",
+    "title": "Subnetz mit Grenze im dritten Oktett",
+    "topics": ["subnetting", "cidr"],
+    "points": 4,
+    "difficulty": 3,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Gegeben ist die Adresse `10.4.37.200/20`. Berechnen Sie Netzadresse, Broadcastadresse und die Anzahl nutzbarer Hostadressen.",
+    "type": "fields",
+    "fields": [
+      { "id": "net", "label": "Netzadresse", "kind": "ip", "answer": "10.4.32.0" },
+      { "id": "bc", "label": "Broadcastadresse", "kind": "ip", "answer": "10.4.47.255" },
+      { "id": "hosts", "label": "Nutzbare Hosts", "kind": "number", "answer": 4094, "tolerance": 0 }
+    ],
+    "explanation": "/20 → Maske 255.255.**240**.0. Das interessante Oktett ist das dritte, Blockgröße 256 − 240 = **16**. Vielfache von 16: 0, 16, 32, 48 … – die 37 liegt im Block 32–47.\n\n- Netzadresse: 10.4.32.0\n- Broadcast: 10.4.47.255 (alle 12 Hostbits auf 1, das vierte Oktett gehört vollständig zum Hostanteil)\n- Hosts: 2¹² − 2 = 4096 − 2 = **4094**"
+  },
+  {
+    "id": "subnet-hosts-23",
+    "title": "Hostanzahl eines /23-Netzes",
+    "topics": ["subnetting", "cidr"],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Wie viele Geräte können in einem Netz mit dem Präfix /23 maximal adressiert werden?",
+    "type": "fields",
+    "fields": [{ "id": "hosts", "label": "Nutzbare Hostadressen", "kind": "number", "answer": 510, "tolerance": 0 }],
+    "explanation": "32 − 23 = 9 Hostbits. 2⁹ = 512 Adressen, abzüglich Netz- und Broadcastadresse bleiben **510** nutzbare Adressen."
+  },
+  {
+    "id": "subnet-teilen-acht",
+    "title": "Netz in acht gleich große Subnetze teilen",
+    "topics": ["subnetting", "netzwerkplanung"],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Ein Logistikunternehmen nutzt intern das Netz `10.10.0.0/16`. Für acht Standorte sollen gleich große Subnetze gebildet werden.",
+    "prompt": "Geben Sie das neue Präfix, die Netzadressen des zweiten und dritten Subnetzes sowie die Anzahl nutzbarer Hosts je Subnetz an.",
+    "type": "fields",
+    "fields": [
+      { "id": "prefix", "label": "Neues Präfix", "kind": "text", "answer": ["/19", "19"], "placeholder": "z. B. /24" },
+      { "id": "n2", "label": "Netzadresse 2. Subnetz", "kind": "ip", "answer": "10.10.32.0" },
+      { "id": "n3", "label": "Netzadresse 3. Subnetz", "kind": "ip", "answer": "10.10.64.0" },
+      { "id": "hosts", "label": "Nutzbare Hosts je Subnetz", "kind": "number", "answer": 8190, "tolerance": 0 }
+    ],
+    "explanation": "8 Subnetze = 2³ → **3 Bits** werden aus dem Hostanteil geliehen: /16 + 3 = **/19**. Die Maske ist 255.255.224.0, Blockgröße im dritten Oktett 256 − 224 = 32.\n\nSubnetze: 10.10.0.0/19, **10.10.32.0/19**, **10.10.64.0/19**, 10.10.96.0/19 … bis 10.10.224.0/19.\n\nHostbits: 32 − 19 = 13 → 2¹³ − 2 = **8190** Hosts je Subnetz."
+  },
+  {
+    "id": "subnet-gleiches-netz",
+    "title": "Liegen zwei Hosts im selben Netz?",
+    "topics": ["subnetting", "default-gateway"],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "PC A hat die Adresse `192.168.1.70/26`, PC B die Adresse `192.168.1.130/26`. Welche Aussage trifft zu?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Beide liegen im selben Netz 192.168.1.0/26 und kommunizieren direkt." },
+      { "id": "b", "text": "Sie liegen in verschiedenen Subnetzen (192.168.1.64/26 und 192.168.1.128/26); die Kommunikation erfordert einen Router." },
+      { "id": "c", "text": "Sie liegen im selben Netz, weil die ersten drei Oktette übereinstimmen." },
+      { "id": "d", "text": "PC B hat eine ungültige Adresse, weil 130 größer als 127 ist." }
+    ],
+    "correct": "b",
+    "explanation": "Bei /26 ist die Blockgröße 64: Subnetze .0, .64, .128, .192. Die 70 liegt im Block 64–127, die 130 im Block 128–191. Es sind also zwei verschiedene Subnetze – Pakete müssen über das Default Gateway (Router) laufen.\n\nDass die ersten drei Oktette gleich sind, reicht nur bei /24 als Kriterium."
+  },
+  {
+    "id": "subnet-gateway-fehler",
+    "title": "Fehlerhafte IP-Konfiguration finden",
+    "topics": ["default-gateway", "netzwerkdiagnose", "ipv4"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "begründen",
+    "scenario": "Ein Kunde meldet, dass sein neuer PC Geräte im eigenen Netz erreicht, aber keine Internetseiten. Die Konfiguration lautet: IP `192.168.5.20`, Maske `255.255.255.0`, Gateway `192.168.6.1`, DNS `192.168.5.1`.",
+    "prompt": "Was ist die wahrscheinlichste Ursache?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die Subnetzmaske ist zu klein gewählt." },
+      { "id": "b", "text": "Das Default Gateway liegt nicht im Subnetz 192.168.5.0/24 und ist deshalb nicht direkt erreichbar." },
+      { "id": "c", "text": "Der DNS-Server darf nicht im eigenen Netz liegen." },
+      { "id": "d", "text": "192.168.5.20 ist eine öffentliche Adresse und wird blockiert." }
+    ],
+    "correct": "b",
+    "explanation": "Mit /24 umfasst das eigene Netz 192.168.5.0 bis 192.168.5.255. Das Gateway 192.168.6.1 liegt außerhalb – der PC kann es nicht per ARP auflösen und daher nichts in fremde Netze senden. Lokale Kommunikation funktioniert weiterhin, deshalb fällt der Fehler erst beim Internetzugriff auf. Korrektur: Gateway auf die Router-Adresse im Netz 192.168.5.0/24 setzen (z. B. 192.168.5.1)."
+  },
+  {
+    "id": "cidr-masken-umrechnen",
+    "title": "Präfix und Subnetzmaske umrechnen",
+    "topics": ["cidr", "subnetzmaske"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "umrechnen",
+    "prompt": "Ergänzen Sie die fehlenden Angaben.",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "/21 als Subnetzmaske", "kind": "ip", "answer": "255.255.248.0" },
+      { "id": "b", "label": "/27 als Subnetzmaske", "kind": "ip", "answer": "255.255.255.224" },
+      { "id": "c", "label": "255.255.255.240 als Präfix", "kind": "text", "answer": ["/28", "28"] }
+    ],
+    "explanation": "- /21: 8 + 8 + 5 Einsen → drittes Oktett 11111000 = **248** → 255.255.248.0\n- /27: 24 + 3 Einsen → viertes Oktett 11100000 = **224** → 255.255.255.224\n- 240 = 11110000 hat 4 Einsen → 24 + 4 = **/28**"
+  },
+  {
+    "id": "subnet-praefix-nach-hosts",
+    "title": "Passendes Präfix nach Hostbedarf wählen",
+    "topics": ["subnetting", "netzwerkplanung"],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Ermitteln Sie jeweils das **größtmögliche Präfix** (also das kleinste Subnetz), das den angegebenen Bedarf an Hostadressen gerade noch erfüllt.",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "50 Hosts", "kind": "text", "answer": ["/26", "26"] },
+      { "id": "b", "label": "14 Hosts", "kind": "text", "answer": ["/28", "28"] },
+      { "id": "c", "label": "2 Hosts (Router-Verbindung)", "kind": "text", "answer": ["/30", "30"] }
+    ],
+    "explanation": "Gesucht ist das kleinste h mit 2ʰ − 2 ≥ Bedarf:\n\n- 50 Hosts: 2⁵ − 2 = 30 reicht nicht, 2⁶ − 2 = 62 reicht → 6 Hostbits → **/26**\n- 14 Hosts: 2⁴ − 2 = 14 reicht genau → **/28**\n- 2 Hosts: 2² − 2 = 2 → **/30** (klassisch für Punkt-zu-Punkt-Verbindungen; /31 nach RFC 3021 ist ebenfalls möglich, wird in Prüfungen aber selten erwartet)"
+  },
+  {
+    "id": "private-adressen-erkennen",
+    "title": "Private IPv4-Adressen erkennen",
+    "topics": ["ipv4"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche der folgenden Adressen gehören zu einem privaten Adressbereich nach RFC 1918?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "`10.20.30.40`" },
+      { "id": "b", "text": "`172.32.1.1`" },
+      { "id": "c", "text": "`192.168.100.1`" },
+      { "id": "d", "text": "`172.20.5.5`" },
+      { "id": "e", "text": "`169.254.10.10`" },
+      { "id": "f", "text": "`8.8.8.8`" }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Private Bereiche nach RFC 1918: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 bis 172.31.255.255) und 192.168.0.0/16.\n\n- 172.32.1.1 liegt knapp außerhalb von 172.16.0.0/12.\n- 169.254.0.0/16 ist der Link-Local-Bereich (APIPA) – nicht privat im Sinne von RFC 1918, sondern ein Zeichen dafür, dass kein DHCP-Server erreichbar war.\n- 8.8.8.8 ist eine öffentliche Adresse."
+  }
+]

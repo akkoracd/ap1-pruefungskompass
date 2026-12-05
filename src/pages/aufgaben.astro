@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TaskCard from '../components/tasks/TaskCard.astro';
+import Icon from '../components/ui/Icon.astro';
+import { areas, tasks, topicById, topics } from '../lib/data';
+
+const typeLabel: Record<string, string> = {
+  single: 'Einfachauswahl',
+  multi: 'Mehrfachauswahl',
+  fields: 'Berechnung / Eintragen',
+  match: 'Zuordnung',
+  text: 'Freitext',
+};
+const sorted = [...tasks].sort((a, b) => {
+  const ta = topicById(a.topics[0])!;
+  const tb = topicById(b.topics[0])!;
+  return areas.findIndex((x) => x.id === ta.area) - areas.findIndex((x) => x.id === tb.area) || a.difficulty - b.difficulty;
+});
+const usedTopics = topics.filter((t) => tasks.some((k) => k.topics.includes(t.id)));
+---
+
+<BaseLayout
+  title="AP1 Übungsaufgaben mit Lösungen"
+  description="Selbst erstellte AP1-Übungsaufgaben mit ausführlichen Musterlösungen: Subnetting, Netzwerk, IT-Sicherheit, Hardware-Berechnungen, Wirtschaft und mehr – nach Thema filterbar."
+  breadcrumbs={[{ label: 'Aufgabenbibliothek', href: '/aufgaben' }]}
+>
+  <div class="container narrow-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Aufgabenbibliothek</p>
+      <h1>Übungsaufgaben mit Musterlösung</h1>
+      <p class="lead">
+        {tasks.length} Aufgaben im Stil der AP1. Jede Aufgabe ist selbst erstellt, einem oder mehreren Themen zugeordnet und hat einen nachvollziehbaren
+        Lösungsweg. Ergebnisse werden lokal in deinem Browser gespeichert.
+      </p>
+    </header>
+
+    <form class="filter-bar" onsubmit="return false" role="search">
+      <div class="field">
+        <label for="a-area">Bereich</label>
+        <select id="a-area">
+          <option value="">Alle Bereiche</option>
+          {areas.map((a) => <option value={a.id}>{a.title}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-topic">Thema</label>
+        <select id="a-topic">
+          <option value="">Alle Themen</option>
+          {usedTopics.map((t) => <option value={t.id}>{t.title}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-type">Aufgabentyp</label>
+        <select id="a-type">
+          <option value="">Alle Typen</option>
+          {Object.entries(typeLabel).map(([k, v]) => <option value={k}>{v}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-diff">Schwierigkeit</label>
+        <select id="a-diff">
+          <option value="">Alle</option>
+          <option value="1">Grundlagen</option>
+          <option value="2">Prüfungsniveau</option>
+          <option value="3">Anspruchsvoll</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-state">Bearbeitung</label>
+        <select id="a-state">
+          <option value="">Alle</option>
+          <option value="open">noch nicht bearbeitet</option>
+          <option value="weak">unter 67 % (wiederholen)</option>
+          <option value="done">mind. 67 %</option>
+        </select>
+      </div>
+    </form>
+    <p class="muted count" aria-live="polite"><span id="a-count">{tasks.length}</span> Aufgaben angezeigt</p>
+
+    <div id="task-list">
+      {
+        sorted.map((t) => (
+          <div
+            class="task-wrap"
+            data-topics={t.topics.join(' ')}
+            data-areas={[...new Set(t.topics.map((x) => topicById(x)!.area))].join(' ')}
+            data-type={t.type}
+            data-diff={t.difficulty}
+            data-id={t.id}
+          >
+            <TaskCard task={t} />
+          </div>
+        ))
+      }
+    </div>
+    <p class="empty muted" id="a-empty" hidden><Icon name="search" /> Keine Aufgaben für diese Filterkombination.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initTasks } from '../scripts/task-engine';
+  import { latestAttempts, localProgressStore } from '../lib/progress';
+  initTasks();
+
+  const $ = (id: string) => document.getElementById(id) as HTMLSelectElement;
+  const area = $('a-area');
+  const topic = $('a-topic');
+  const type = $('a-type');
+  const diff = $('a-diff');
+  const state = $('a-state');
+  const params = new URLSearchParams(location.search);
+  if (params.get('thema')) topic.value = params.get('thema')!;
+  if (params.get('bereich')) area.value = params.get('bereich')!;
+
+  function apply() {
+    const latest = latestAttempts(localProgressStore.load());
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('.task-wrap').forEach((el) => {
+      const a = latest[el.dataset.id!];
+      const ratio = a ? a.score / a.max : null;
+      const stateOk =
+        !state.value ||
+        (state.value === 'open' && ratio === null) ||
+        (state.value === 'weak' && ratio !== null && ratio < 0.67) ||
+        (state.value === 'done' && ratio !== null && ratio >= 0.67);
+      const ok =
+        (!area.value || el.dataset.areas!.split(' ').includes(area.value)) &&
+        (!topic.value || el.dataset.topics!.split(' ').includes(topic.value)) &&
+        (!type.value || el.dataset.type === type.value) &&
+        (!diff.value || el.dataset.diff === diff.value) &&
+        stateOk;
+      el.hidden = !ok;
+      if (ok) n++;
+    });
+    document.getElementById('a-count')!.textContent = String(n);
+    document.getElementById('a-empty')!.hidden = n > 0;
+  }
+  [area, topic, type, diff, state].forEach((s) => s.addEventListener('change', apply));
+  apply();
+</script>
+
+<style>
+  .narrow-wrap {
+    max-width: 52rem;
+  }
+  .task-wrap {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+  }
+  .count {
+    font-size: 0.85rem;
+  }
+  .empty {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+</style>

@@ -1,54 +1,112 @@
-# AP1 Prüfungskompass
+# IT-Prüfungskompass
 
-Kostenlose Lern-App für die **AP1 (Abschlussprüfung Teil 1)** der Ausbildung **Fachinformatiker/in Systemintegration** – Prüfungsbereich „Einrichten eines IT-gestützten Arbeitsplatzes“.
+Kostenlose Lernplattform zur Vorbereitung auf die **IHK-Abschlussprüfung Teil 1 (AP1)** der IT-Berufe – „Einrichten eines IT-gestützten Arbeitsplatzes“. Die AP1 ist für alle IT-Berufe identisch (Fachinformatiker/-in aller Fachrichtungen, IT-System-Elektroniker/-in, Kaufleute für IT-System- bzw. Digitalisierungsmanagement).
 
-Läuft als **Website** und als **PC-Version** (eine HTML-Datei, komplett offline).
+Stand: Version 0.3 (Dezember 2026) – läuft vollständig lokal, ist aber für eine spätere Veröffentlichung vorbereitet. Änderungen je Entwicklungsphase: [`docs/ENTWICKLUNGSPROTOKOLL.md`](docs/ENTWICKLUNGSPROTOKOLL.md).
 
-## Inhalt (v1.0)
+## Was enthalten ist
 
-| Bereich | Umfang |
+| Bereich | Inhalt |
 |---|---|
-| Lernthemen | 18 Kapitel in 5 Bereichen: Hardware & Arbeitsplatz, Netzwerk, IT-Sicherheit & Datenschutz, Software & Daten, Projekt & Wirtschaft |
-| Übungsaufgaben | 97 eigene Aufgaben (Multiple Choice + Rechenaufgaben) mit Erklärung, Modus „nur neue & falsche“ |
-| Karteikarten | 78 Karten, Leitner-System mit 5 Fächern |
-| Prüfungssimulation | 20 Aufgaben (4 je Bereich), 30 Minuten, IHK-Notenschlüssel, Auswertung nach Bereichen |
-| Trainer | IPv4 & Subnetting (VLSM, IP-Analyse, Subnetze, Maske ↔ Präfix) · Dateneinheiten (inkl. Prüfungsmodus) |
-| Fortschritt | Statistik je Bereich, Prüfungs-Countdown, Sicherung (Export/Import), nächster Lernschritt |
+| Lernkapitel | 48 ausführliche Kapitel nach einheitlichem Aufbau (Überblick, Grundlagen, Erklärung, Visualisierung, Praxis, Prüfungsrelevanz, typische Fragen, häufige Fehler, Zusammenfassung, Wissensabfrage) – priorisiert nach der Prüfungsrelevanz laut externer Auswertung |
+| Themen-Radar | Häufigkeit und Punkte der Themen in 11 ausgewerteten AP1-Prüfungen (externe, gekennzeichnete Quelle) neben dem eigenen Lernstand, mit Heatmap und Empfehlungen |
+| IT-Labor | 11 Stationen: Netzwerk konfigurieren, IPv4/IPv6, Subnetting, DHCP/DNS, Firewall, Netzwerkfehler simulieren, OSI-Modell, RAID, Hardware (Mainboard), Schreibtischtest, Netzplan |
+| Karteikarten | 208 Karten (140 ausführliche Prüfungskarten, 68 Begriffskarten) mit Leitner-Wiederholungssystem in 5 Fächern |
+| Lernplan | persönlicher Plan bis zum Prüfungsdatum: Kapitel nach Priorität und Schwächen, Wiederholungen, Übungsprüfungen, Abhaken, Druckansicht |
+| Lernsystem | Wissensabfrage je Kapitel, Kapitelstatus, schwierige Kapitel markieren, Stärken und Schwächen je Bereich und Thema, Empfehlungen für die nächsten Schritte |
+| Lernmodus | 6 Trainingsmodi: Prüfungsmix, Zufällig, Schwächen, fällige Wiederholung, markierte Kapitel, noch nicht bearbeitet |
+| Themenkatalog | 187 Themen in 8 Bereichen, zugeordnet zu den Bereichen des AP1-Prüfungskatalogs |
+| Aufgaben | 241 selbst erstellte Aufgaben mit Musterlösung; Freitextaufgaben mit erwarteten Inhalten, Bewertungskriterien, Punktverteilung, typischen Fehlern, Vergleich mit der Musterlösung und transparentem Begriffshinweis |
+| Simulation | 3 Übungsprüfungen à 100 Punkte / 90 Minuten mit Timer, IHK-Notenschlüssel und Auswertung |
+| Prüfungsarchiv | Jahre 2000–2026 mit ehrlicher Kennzeichnung (vor Herbst 2021 keine AP1; Originale urheberrechtlich geschützt) |
+| Statistik | Themengewichtung **nur** aus selbst erfassten Originalprüfungs-Metadaten (aktuell 0); externe Auswertung getrennt im Themen-Radar |
+| Nachschlagen | Volltextsuche, Glossar, Formelsammlung, Ports und Protokolle, Abkürzungsverzeichnis |
+| Lernstand | lokal im Browser (Aufgaben, Kapitel, Karteikarten, Lernplan), mit Export/Import |
 
-Alle Texte und Aufgaben sind **eigene Inhalte im AP1-Stil** – keine Original-IHK-Aufgaben (diese sind urheberrechtlich geschützt).
+## Installation und Start (lokal)
 
-## Entwicklung
+Voraussetzung: **Node.js 18.20.8 oder neuer** (empfohlen: Node 22 LTS) – Download unter <https://nodejs.org>.
 
 ```bash
+# 1. In den Projektordner wechseln
+cd ap1-lernplattform
+
+# 2. Abhängigkeiten installieren (einmalig, ca. 1 Minute)
 npm install
-npm run dev        # lokaler Server mit Live-Reload
-npm test           # Unit-Tests (Vitest)
-npm run build      # Website → dist/
-npm run build:pc   # PC-Version → release/AP1-Pruefungskompass-PC-v<version>.zip
+
+# 3. Entwicklungsserver starten
+npm run dev
 ```
 
-Browser-Test (Python + Playwright): `python3 tests/e2e/app.py dist-pc/index.html screenshots/`
+Dann im Browser **http://localhost:4321** öffnen. Änderungen an Inhalten werden sofort neu geladen.
 
-## Aufbau
+### Weitere Befehle
 
+| Befehl | Zweck |
+|---|---|
+| `npm run dev` | Entwicklungsserver mit automatischem Neuladen |
+| `npm test` | 91 automatisierte Tests (Netzwerk, Bewertung, Freitext, Lernlogik, Radar, Labor, Netzplan, Karteikarten, Lernplan, Datenkonsistenz) |
+| `npm run validate` | nur die Inhaltsdaten prüfen (IDs, Themen, Punktsummen, Musterlösungen) |
+| `npm run build` | statische Website nach `dist/` erzeugen |
+| `npm run preview` | den Build lokal ansehen (wie später online) |
+| `npm run verify` | Validierung + Tests + Build in einem Schritt |
+| `npm run test:e2e` | 62 Browser-Tests (benötigt `npm run build` und `npm run preview` in einem zweiten Terminal sowie Google Chrome; anderer Pfad über `CHROME_PATH`) |
+
+## Projektstruktur
+
+```text
+ap1-lernplattform/
+├─ src/
+│  ├─ config/site.ts          Name, Navigation, Texte der Website
+│  ├─ config/labor.ts         Stationen des IT-Labors
+│  ├─ content/lessons/*.mdx   Lernkapitel (Dateiname = URL /lernen/<name>)
+│  ├─ data/
+│  │  ├─ topics.json          Themenkatalog + Bereiche + Prüfungskatalog-Zuordnung
+│  │  ├─ tracks.json          Prüfungen (AP1 aktiv, AP2 vorbereitet) und Berufe
+│  │  ├─ tasks/*.json         Aufgabenbibliothek
+│  │  ├─ simulations/*.json   Prüfungssimulationen (verweisen auf Aufgaben-IDs)
+│  │  ├─ archive/years.json   Prüfungsarchiv 2000–2026
+│  │  ├─ archive/exams/       Metadaten ausgewerteter Originalprüfungen (für die Statistik)
+│  │  ├─ extern/              externe Prüfungsauswertung (Themen-Radar), unverändert übernommen
+│  │  ├─ flashcards/*.json    Karteikarten (je Karte: Kapitel, Frage, Antwort)
+│  │  └─ glossary.json, abbreviations.json, formulas.json, ports.json
+│  ├─ lib/                    Logik ohne UI: Netzwerk, Bewertung, Statistik, Schemas, Fortschritt,
+│  │                          Lernlogik (learning.ts), Suche (search.ts), Firewall-Regeln (firewall.ts),
+│  │                          Radar (radar.ts), Freitext (freetext.ts), Labor (lab-network.ts, netzplan.ts,
+│  │                          desk-check.ts), Karteikarten (flashcards.ts), Lernplan (studyplan.ts)
+│  ├─ components/             UI-Bausteine, Aufgaben, interaktive Visualisierungen
+│  ├─ layouts/, pages/        Seitenvorlagen und Routen
+│  ├─ scripts/task-engine.ts  Aufgabenlogik im Browser
+│  └─ styles/                 Designsystem (Farben, Typografie, Abstände)
+├─ tests/                     Vitest-Tests (Unit) und tests/e2e (Browser)
+└─ docs/                      Architektur und Anleitungen
 ```
-src/
-  main.ts              Router (Hash-Routing), Navigation, Design
-  styles.css           Designsystem hell/dunkel
-  content/             Lerninhalte (Kapitel, Aufgaben, Karteikarten, Themen)
-  lib/                 Lernstand (ProgressStore), Bewertung, Leitner, Statistik
-  pages/               Startseite, Lernthemen, Kapitel, Üben, Karten, Simulation, Trainer, Fortschritt
-  trainers/            die zwei eigenständigen Trainer (laufen im iframe)
-pc/                    Starter, Verknüpfungs-Skript, Icon, LIESMICH für die PC-Version
-scripts/package-pc.mjs ZIP für die PC-Version
-docs/                  Entwicklungsprotokoll
-```
 
-- **Lernstand** liegt im `localStorage` (Schlüssel `ap1k-progress-v1`) hinter der Klasse `ProgressStore` – später austauschbar (z. B. Konto/Sync).
-- **Trainer** speichern ihre Statistik unter `ap1pc-units` / `ap1pc-ipv4` und melden Änderungen per `postMessage`.
-- **Hash-Routing** (`#/lernen/raid-speicher`), damit die PC-Version per Doppelklick (`file://`) funktioniert.
+Inhalte stehen **nicht** in den UI-Komponenten, sondern in `src/data` und `src/content`. Alle Daten werden beim Build mit Zod-Schemas geprüft; Fehler (unbekannte Themen, doppelte IDs, Simulation ≠ 100 Punkte) brechen den Build mit verständlicher Meldung ab.
 
-## Hosting
+## Inhalte ergänzen
 
-Die Website ist statisch (`dist/`) und kann z. B. bei Netlify gehostet werden (`netlify.toml` liegt bei).
-Für bessere Auffindbarkeit (SEO) ist als nächster Schritt geplant, die Kapitel zusätzlich als eigene HTML-Seiten vorzurendern.
+- **Neues Lernkapitel:** siehe [`docs/INHALTE-ERSTELLEN.md`](docs/INHALTE-ERSTELLEN.md)
+- **Neue Aufgabe / Simulation:** ebenda
+- **Originalprüfung für die Statistik erfassen:** [`docs/PRUEFUNGEN-ERFASSEN.md`](docs/PRUEFUNGEN-ERFASSEN.md)
+- **Architektur und Erweiterung (AP2, Konten, Cloud):** [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md)
+
+## Später veröffentlichen (kostenlos)
+
+Die Website ist rein statisch und kann kostenlos auf Netlify, Cloudflare Pages oder GitHub Pages gehostet werden (kostenlose Subdomain, z. B. `it-pruefungskompass.netlify.app`).
+
+1. Projekt in ein GitHub-Repository hochladen.
+2. Bei Netlify „Add new site → Import from Git“ wählen. `netlify.toml` ist bereits vorhanden (Build: `npm run verify`, Ordner: `dist`).
+3. Unter *Environment variables* `SITE_URL` auf die spätere Adresse setzen (wichtig für Sitemap, Canonical-Links und robots.txt).
+4. Eine eigene Domain kann später im Netlify-Dashboard ergänzt werden.
+
+## Grundsätze
+
+- Keine erfundenen Originalprüfungen, keine erfundenen Statistiken. Alle Aufgaben tragen den Hinweis „Eigene Übungsaufgabe“.
+- Offizielle Angaben mit Quellen; Lernkapitel mit Prüfstatus und Datum.
+- Keine Cookies, kein Tracking, keine externen Ressourcen (Schriften werden lokal ausgeliefert).
+- Unabhängiges Projekt – kein Angebot der IHK, DIHK oder ZPA Nord-West.
+
+## Lizenzen
+
+Eigener Code: MIT. Verwendete Bibliotheken: Astro (MIT), Lucide-Icons (ISC), IBM Plex über Fontsource (SIL OFL 1.1), Zod (MIT), marked (MIT), Vitest (MIT), playwright-core für Browser-Tests (Apache 2.0, nur Entwicklung). Übersicht auch auf der Seite „Über das Projekt“.

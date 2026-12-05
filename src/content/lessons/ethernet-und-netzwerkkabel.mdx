@@ -1,0 +1,133 @@
+---
+title: Ethernet, Kupferkabel und Glasfaser
+description: Ethernet-Standards, Twisted-Pair-Kategorien und Schirmung, Glasfaser (Singlemode/Multimode), Stecker, maximale Längen und PoE – für die richtige Verkabelung.
+area: netzwerk
+topics: [ethernet, kupferkabel, glasfaser]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 35
+sources:
+  - title: IEEE 802.3 – Ethernet (Standardfamilie)
+  - title: DIN EN 50173 / ISO/IEC 11801 – Anwendungsneutrale Kommunikationskabelanlagen
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Fast jeder Büroarbeitsplatz ist per Kabel angebunden: Netzwerkdose, Patchkabel, Switch. Kabelgebundenes Ethernet ist schneller, stabiler und sicherer als WLAN. Ob ein Arbeitsplatz zuverlässig mit 1 Gbit/s oder sogar 10 Gbit/s läuft, hängt aber von der richtigen **Kabelkategorie**, der **Länge** und dem **Übertragungsmedium** ab. In der AP1 musst du Kabel und Standards zuordnen und eine Verkabelung begründet auswählen können.
+
+## Grundlagen
+
+### Ethernet-Standards (Auswahl)
+
+| Standard | Bezeichnung | Datenrate | Medium | max. Länge |
+|---|---|---|---|---|
+| IEEE 802.3u | 100BASE-TX (Fast Ethernet) | 100 Mbit/s | Twisted Pair ab Cat 5 | 100 m |
+| IEEE 802.3ab | 1000BASE-T (Gigabit Ethernet) | 1 Gbit/s | Twisted Pair ab Cat 5e | 100 m |
+| IEEE 802.3bz | 2.5GBASE-T / 5GBASE-T | 2,5 / 5 Gbit/s | Cat 5e / Cat 6 | 100 m |
+| IEEE 802.3an | 10GBASE-T | 10 Gbit/s | Cat 6A (Cat 6 nur bis ca. 55 m) | 100 m |
+| IEEE 802.3ae | 10GBASE-SR / -LR | 10 Gbit/s | Multimode / Singlemode | ca. 300 m (OM3) / 10 km |
+
+Die Bezeichnung lässt sich lesen: **1000** = Datenrate in Mbit/s, **BASE** = Basisbandübertragung, **T** = Twisted Pair, S/L = Short/Long Wavelength (Glasfaser).
+
+<Callout type="merke" title="100-Meter-Regel">
+Ein Twisted-Pair-Link (Ethernet-Kanal) darf höchstens **100 m** lang sein: typischerweise bis zu 90 m fest verlegtes Installationskabel plus insgesamt bis zu 10 m Patchkabel an beiden Enden. Längere Strecken brauchen einen Switch dazwischen oder Glasfaser.
+</Callout>
+
+### Twisted-Pair-Kategorien
+
+| Kategorie | Bandbreite | Typischer Einsatz |
+|---|---|---|
+| Cat 5e | 100 MHz | Gigabit Ethernet |
+| Cat 6 | 250 MHz | Gigabit, 10 Gbit/s nur auf kurzen Strecken |
+| Cat 6A | 500 MHz | 10 Gbit/s bis 100 m – heutiger Standard für Neuinstallationen |
+| Cat 7 / 7A | 600 / 1000 MHz | geschirmtes Installationskabel (Steckverbinder oft RJ45 nach Cat 6A) |
+| Cat 8 | 2000 MHz | 25/40 Gbit/s bis 30 m, Rechenzentrum |
+
+### Schirmung
+
+Die Bezeichnung **X/YTP** beschreibt die Gesamtschirmung (X) und die Schirmung der einzelnen Adernpaare (Y): **U** = ungeschirmt, **F** = Folie, **S** = Geflecht, **SF** = Geflecht und Folie; **TP** = Twisted Pair.
+
+- **U/UTP:** völlig ungeschirmt, günstig, flexibel – reicht im Büro oft aus.
+- **F/UTP:** Folienschirm um alle Paare.
+- **S/FTP:** Geflechtschirm gesamt + Folie je Paar – sehr störsicher, z. B. in Produktionshallen neben Motoren.
+
+Die Verdrillung der Adernpaare selbst reduziert Störungen und Übersprechen (Crosstalk). Geschirmte Kabel brauchen eine durchgehende, geerdete Schirmung, sonst bringt die Schirmung wenig.
+
+## Ausführliche Erklärung
+
+### Stecker und Belegung
+
+Kupfer-Ethernet nutzt den **RJ45-Stecker** (genauer 8P8C) mit vier Adernpaaren. Für die Belegung gibt es zwei Normen, **T568A** und **T568B**. Wichtig ist, dass beide Enden einer Strecke gleich belegt sind (1:1-Kabel). Gekreuzte Kabel (Crossover) braucht man heute kaum noch, weil Netzwerkkarten und Switches die Belegung automatisch erkennen (**Auto-MDI-X**).
+
+### Glasfaser (Lichtwellenleiter, LWL)
+
+Glasfaser überträgt Lichtimpulse. Vorteile: große Reichweite, sehr hohe Datenraten, **unempfindlich gegen elektromagnetische Störungen**, keine Potenzialprobleme zwischen Gebäuden, schwer abhörbar. Nachteile: teurer, empfindlich gegen Knicken, spezielles Werkzeug zum Spleißen.
+
+| | Multimode (MMF) | Singlemode (SMF) |
+|---|---|---|
+| Kerndurchmesser | 50 µm (OM2–OM5) bzw. 62,5 µm (OM1) | ca. 9 µm (OS1, OS2) |
+| Lichtquelle | LED / VCSEL, kürzere Wellenlänge (850 nm) | Laser, 1310 / 1550 nm |
+| Reichweite | bis einige hundert Meter | viele Kilometer |
+| Einsatz | innerhalb eines Gebäudes, Rechenzentrum | zwischen Gebäuden, Campus, Provider |
+| Kosten der Transceiver | günstiger | teurer |
+
+Typische Stecker: **LC** (klein, im Rechenzentrum Standard), **SC**, älter **ST**. In Switches stecken dafür **SFP-/SFP+-Module** (Transceiver), die zum Fasertyp und zur Wellenlänge passen müssen.
+
+<Callout type="praxis">
+Zwei Gebäude auf einem Firmengelände sollen verbunden werden (Entfernung 350 m). Kupfer scheidet wegen der 100-m-Grenze und möglicher Potenzialunterschiede zwischen den Gebäuden aus. Multimode OM3 schafft 10 Gbit/s nur bis etwa 300 m, also wird **Singlemode** mit passenden SFP+-LR-Modulen geplant – mit Reserve für spätere Upgrades.
+</Callout>
+
+### Power over Ethernet (PoE)
+
+Mit PoE versorgt der Switch Endgeräte über das Netzwerkkabel mit Strom – praktisch für Access Points, IP-Telefone und Kameras, weil keine Steckdose am Montageort nötig ist.
+
+| Standard | Bezeichnung | Leistung am Switchport (PSE) |
+|---|---|---|
+| IEEE 802.3af | PoE | 15,4 W |
+| IEEE 802.3at | PoE+ | 30 W |
+| IEEE 802.3bt | PoE++ (Typ 3 / Typ 4) | 60 W / 90 W |
+
+Beim Switchkauf zählt das **PoE-Budget**: die Summe der Leistung, die der Switch insgesamt an alle Ports abgeben kann.
+
+### Strukturierte Verkabelung
+
+Gebäude werden nach DIN EN 50173 hierarchisch verkabelt: **Primärbereich** (zwischen Gebäuden, meist Glasfaser), **Sekundärbereich** (Steigbereich zwischen Etagen, meist Glasfaser), **Tertiärbereich** (Etagenverteiler bis zur Anschlussdose, meist Twisted Pair). Ein dokumentiertes Patchfeld mit beschrifteten Ports erleichtert Support und Fehlersuche erheblich.
+
+## Praxisbeispiel
+
+Für einen neuen Büroflur mit 24 Arbeitsplätzen, 4 Access Points und 2 Druckern plant ein Systemhaus:
+
+- Installationskabel **Cat 6A S/FTP** zu jeder Dose (zukunftssicher für 10 Gbit/s und PoE),
+- Patchfeld im Etagenverteiler, Switch mit 48 Ports und **PoE+** für die Access Points (4 × max. 30 W = 120 W PoE-Budget nötig),
+- Anbindung des Etagenverteilers an den Serverraum per **Multimode-Glasfaser OM4** mit 10-Gbit/s-Uplink,
+- Messprotokoll für jede Strecke als Teil der Abnahme.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt unter Leistungsfähigkeit von IT-Systemen Netzwerkkomponenten und Übertragungsmedien. Typisch: Kabelkategorie für eine geforderte Datenrate wählen, Kupfer und Glasfaser vergleichen, Schirmungsbezeichnungen deuten, Längenbegrenzungen beachten, PoE-Budget berechnen.
+
+## Typische Prüfungsfragen
+
+- Welche Kabelkategorie ist für 10 Gbit/s über 80 m mindestens erforderlich?
+- Nennen Sie drei Vorteile von Glasfaser gegenüber Kupferkabel.
+- Was bedeutet die Bezeichnung S/FTP?
+- Unterscheiden Sie Singlemode- und Multimode-Glasfaser.
+- Reicht ein Switch mit 120 W PoE-Budget für 6 Access Points mit je 18 W?
+
+## Häufige Fehler
+
+- **Cat 6 für 10 Gbit/s auf 100 m** wählen – dafür braucht es Cat 6A.
+- **100 m als reine Installationslänge** verstehen – die Patchkabel zählen mit.
+- **Singlemode wegen „single“ für kurze Strecken** halten – es ist die Faser für große Entfernungen.
+- **Bit und Byte bei Datenraten** verwechseln: 1 Gbit/s ≈ 125 MB/s brutto.
+
+## Zusammenfassung
+
+- Gigabit Ethernet: 1000BASE-T ab Cat 5e; 10 Gbit/s über 100 m: Cat 6A.
+- Twisted-Pair-Link maximal 100 m (90 m fest + 10 m Patch).
+- Schirmung X/YTP: gesamt / je Paar; U = keine, F = Folie, S = Geflecht.
+- Glasfaser: Multimode für kurze, Singlemode für lange Strecken; immun gegen elektromagnetische Störungen.
+- PoE 15,4 W, PoE+ 30 W, PoE++ 60/90 W; auf das PoE-Budget achten.

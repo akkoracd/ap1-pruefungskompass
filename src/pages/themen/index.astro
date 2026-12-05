@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicList from '../../components/ui/TopicList.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { areas, catalog, topics } from '../../lib/data';
+
+const lessons = await getCollection('lessons');
+const lessonByTopic: Record<string, { id: string; title: string; topics: string[] }> = {};
+for (const l of lessons) for (const t of l.data.topics) lessonByTopic[t] ??= { id: l.id, title: l.data.title, topics: l.data.topics };
+const covered = topics.filter((t) => lessonByTopic[t.id]).length;
+---
+
+<BaseLayout
+  title="AP1 Themen – vollständiger Themenkatalog"
+  description="Alle prüfungsrelevanten Themen der AP1 für IT-Berufe: Hardware, Netzwerktechnik, IT-Sicherheit, Betriebssysteme, IT-Service, Wirtschaft und Kommunikation – mit Lernkapiteln und Übungsaufgaben."
+  breadcrumbs={[{ label: 'Themen', href: '/themen' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Themenkatalog</p>
+      <h1>Alle Themen der AP1</h1>
+      <p class="lead">
+        {topics.length} Themen in {areas.length} Bereichen, zugeordnet zu den Bereichen des Prüfungskatalogs. Für {covered} Themen gibt es bereits ein
+        ausführliches Lernkapitel; die übrigen sind angelegt und werden nach und nach ausgearbeitet.
+      </p>
+      <div class="coverage" aria-label={`${covered} von ${topics.length} Themen mit Lernkapitel`}>
+        <div class="progress"><span style={`width:${(covered / topics.length) * 100}%`}></span></div>
+        <span class="mono faint">{covered} / {topics.length} mit Kapitel</span>
+      </div>
+    </header>
+
+    <form class="filter-bar" id="topic-filter" onsubmit="return false" role="search">
+      <div class="field">
+        <label for="f-q">Suche</label>
+        <input id="f-q" type="search" placeholder="z. B. DHCP, Nutzwert, RAID …" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-area">Bereich</label>
+        <select id="f-area">
+          <option value="">Alle Bereiche</option>
+          {areas.map((a) => <option value={a.id}>{a.title}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-rel">Relevanz</label>
+        <select id="f-rel">
+          <option value="">Alle</option>
+          <option value="kern">Kernthema AP1</option>
+          <option value="ergaenzend">Ergänzend</option>
+          <option value="wiso">WiSo · AP2</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-kat">Prüfungskatalog</label>
+        <select id="f-kat">
+          <option value="">Alle Katalogbereiche</option>
+          {Object.entries(catalog.katalog).map(([k, v]) => <option value={k}>{v}</option>)}
+        </select>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="f-lesson" /> nur mit Kapitel
+      </label>
+    </form>
+    <p class="muted result-count" aria-live="polite"><span id="f-count">{topics.length}</span> Themen</p>
+
+    {
+      areas.map((a) => (
+        <section class="area-block" data-area-block={a.id}>
+          <div class="section-title">
+            <h2>
+              <a href={`/themen/${a.id}`}>{a.title}</a>
+            </h2>
+            <a class="more" href={`/themen/${a.id}`}>
+              Bereichsseite <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+          <TopicList topics={topics.filter((t) => t.area === a.id)} lessonByTopic={lessonByTopic} />
+        </section>
+      ))
+    }
+    <p class="faint legend">
+      <strong>Kernthema AP1</strong>: im öffentlich verfügbaren Auszug des Prüfungskatalogs genannt · <strong>Ergänzend</strong>: Hintergrund- und
+      Praxiswissen · <strong>WiSo · AP2</strong>: Schwerpunkt der Prüfung Wirtschafts- und Sozialkunde in Teil 2.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById('f-q') as HTMLInputElement;
+  const area = document.getElementById('f-area') as HTMLSelectElement;
+  const rel = document.getElementById('f-rel') as HTMLSelectElement;
+  const kat = document.getElementById('f-kat') as HTMLSelectElement;
+  const onlyLesson = document.getElementById('f-lesson') as HTMLInputElement;
+  const count = document.getElementById('f-count')!;
+  const params = new URLSearchParams(location.search);
+  if (params.get('katalog')) kat.value = params.get('katalog')!;
+  if (params.get('bereich')) area.value = params.get('bereich')!;
+  if (params.get('q')) q.value = params.get('q')!;
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('.topic').forEach((el) => {
+      const ok =
+        (!term || el.dataset.search!.includes(term)) &&
+        (!area.value || el.dataset.area === area.value) &&
+        (!rel.value || el.dataset.relevance === rel.value) &&
+        (!kat.value || el.dataset.katalog === kat.value) &&
+        (!onlyLesson.checked || el.dataset.hasLesson === '1');
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-area-block]').forEach((b) => {
+      b.hidden = !b.querySelector('.topic:not([hidden])');
+    });
+    count.textContent = String(shown);
+  }
+  [q, area, rel, kat, onlyLesson].forEach((el) => el.addEventListener('input', apply));
+  apply();
+</script>
+
+<style>
+  .coverage {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    max-width: 32rem;
+  }
+  .coverage .progress {
+    flex: 1;
+  }
+  .coverage .mono {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding-bottom: 0.65rem;
+  }
+  .check input {
+    accent-color: var(--accent);
+  }
+  .result-count {
+    font-size: 0.85rem;
+    margin-bottom: var(--space-5);
+  }
+  .area-block {
+    margin-bottom: var(--space-7);
+  }
+  .area-block h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .more {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .legend {
+    font-size: 0.8rem;
+  }
+</style>

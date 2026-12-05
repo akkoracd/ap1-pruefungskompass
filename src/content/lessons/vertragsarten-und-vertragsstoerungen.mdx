@@ -1,0 +1,140 @@
+---
+title: Vertragsarten, Kaufvertrag und Vertragsstörungen
+description: Kauf-, Werk-, Dienst-, Miet-, Leasing-, Lizenz- und Servicevertrag unterscheiden; Mängelarten, Gewährleistung, Liefer- und Zahlungsverzug.
+area: wirtschaft
+topics: [vertragsarten, kaufvertrag, vertragsstoerungen, maengelarten]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: Bürgerliches Gesetzbuch (BGB) §§ 286, 288, 433 ff., 535, 611, 631, 640
+    url: https://www.gesetze-im-internet.de/bgb/
+  - title: Handelsgesetzbuch (HGB) § 377 – Untersuchungs- und Rügepflicht
+    url: https://www.gesetze-im-internet.de/hgb/__377.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Ob Notebooks gekauft, ein Netzwerk installiert oder ein Server gemietet wird: Hinter jedem IT-Auftrag steht ein Vertrag. Die Vertragsart entscheidet, **was geschuldet wird** – ein Gegenstand, ein Erfolg oder nur eine Tätigkeit – und welche Rechte bestehen, wenn etwas schiefgeht. Für die AP1 musst du Vertragsarten zuordnen, Mängel erkennen und die Rechte bei Vertragsstörungen benennen können.
+
+<Callout type="info">
+Diese Seite erklärt Grundbegriffe des deutschen Vertragsrechts für die Prüfung. Sie ersetzt keine Rechtsberatung im Einzelfall.
+</Callout>
+
+## Grundlagen
+
+### Wie ein Vertrag zustande kommt
+
+Ein Vertrag entsteht durch **zwei übereinstimmende Willenserklärungen**: **Antrag** (Angebot) und **Annahme**.
+
+- Eine Anzeige in einem Onlineshop oder Katalog ist meist noch **kein Antrag**, sondern eine *Aufforderung zur Abgabe eines Angebots*. Die Bestellung des Kunden ist dann der Antrag, die Auftragsbestätigung des Händlers die Annahme.
+- Ein schriftliches Angebot eines Lieferanten an einen bestimmten Kunden **ist** ein Antrag. Bestellt der Kunde rechtzeitig zu diesen Bedingungen, ist der Vertrag geschlossen.
+- Schweigen gilt grundsätzlich nicht als Annahme.
+
+### Die wichtigsten Vertragsarten im IT-Umfeld
+
+| Vertragsart | Geschuldet wird … | IT-Beispiel | Rechtsgrundlage |
+|---|---|---|---|
+| **Kaufvertrag** | Übergabe und Übereignung einer mangelfreien Sache gegen Zahlung | Kauf von 20 Monitoren | §§ 433 ff. BGB |
+| **Werkvertrag** | ein **Erfolg** (funktionierendes Ergebnis); Abnahme durch den Besteller | Installation und Konfiguration eines WLANs; individuelle Programmierung | §§ 631 ff. BGB |
+| **Dienstvertrag** | eine **Tätigkeit**, kein Erfolg | Supportstunden, Schulung, IT-Beratung nach Aufwand | §§ 611 ff. BGB |
+| **Mietvertrag** | Gebrauchsüberlassung auf Zeit gegen Miete; Vermieter erhält die Sache instand | gemieteter Kopierer, Mietserver | §§ 535 ff. BGB |
+| **Leasingvertrag** | Gebrauchsüberlassung gegen Leasingraten; Instandhaltung und Risiko trägt meist der Leasingnehmer | Notebook-Flotte über 36 Monate | gesetzlich nicht eigens geregelt (mietähnlich) |
+| **Lizenzvertrag** | Einräumung von Nutzungsrechten an Software | Office-Abonnement, Serverlizenzen | Urheberrecht + Vertrag |
+| **Servicevertrag / SLA** | festgelegte Serviceleistungen mit messbaren Qualitätszielen | Wartungsvertrag mit 4 Stunden Reaktionszeit | meist Dienst- und/oder Werkvertragselemente |
+
+<Callout type="merke">
+**Werkvertrag = Erfolg**, **Dienstvertrag = Bemühen**. Ein Techniker, der „das WLAN einrichtet, sodass alle Räume abgedeckt sind“, schuldet einen Erfolg. Ein Techniker, der „8 Stunden Unterstützung vor Ort“ leistet, schuldet nur die Tätigkeit.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Pflichten beim Kaufvertrag
+
+- **Verkäufer:** Sache übergeben, Eigentum verschaffen, frei von Sach- und Rechtsmängeln.
+- **Käufer:** Kaufpreis zahlen, Sache abnehmen.
+
+### Mängelarten
+
+| Mangel | Beschreibung | Beispiel |
+|---|---|---|
+| **Sachmangel (Schlechtleistung)** | Sache hat nicht die vereinbarte oder übliche Beschaffenheit | Display mit Pixelfehlern, defekter Akku |
+| **Falschlieferung** | eine andere als die bestellte Sache wird geliefert | 16 GB RAM statt 32 GB, falsches Modell |
+| **Minderlieferung (Zuweniglieferung)** | zu geringe Menge | 18 statt 20 Monitore |
+| **Montagemangel / mangelhafte Montageanleitung** | unsachgemäße Montage durch den Verkäufer bzw. fehlerhafte Anleitung | Serverrack falsch montiert |
+| **Rechtsmangel** | Dritte haben Rechte an der Sache | gebrauchte Software ohne übertragbare Lizenz |
+
+Nach Erkennbarkeit unterscheidet man **offene** Mängel (sofort erkennbar), **versteckte** Mängel (zeigen sich erst später) und **arglistig verschwiegene** Mängel.
+
+### Rechte des Käufers bei Mängeln (Gewährleistung)
+
+1. **Vorrangig: Nacherfüllung** – nach Wahl des Käufers **Nachbesserung** (Reparatur) oder **Ersatzlieferung**.
+2. Ist die Nacherfüllung fehlgeschlagen, verweigert oder unzumutbar, oder ist eine angemessene Frist erfolglos abgelaufen:
+   - **Rücktritt** vom Vertrag (nicht bei unerheblichen Mängeln) **oder**
+   - **Minderung** des Kaufpreises,
+   - zusätzlich ggf. **Schadensersatz**, wenn den Verkäufer ein Verschulden trifft.
+
+Die gesetzliche Gewährleistungsfrist bei beweglichen Sachen beträgt in der Regel **zwei Jahre** ab Ablieferung. Davon zu unterscheiden ist die **Garantie** – ein freiwilliges Versprechen des Herstellers oder Händlers mit eigenen Bedingungen.
+
+<Callout type="achtung" title="Rügepflicht unter Kaufleuten">
+Ist der Kauf für beide Seiten ein Handelsgeschäft (zwei Unternehmen), muss der Käufer die Ware **unverzüglich untersuchen** und Mängel **unverzüglich rügen** (§ 377 HGB). Versteckte Mängel sind unverzüglich nach ihrer Entdeckung zu rügen. Wer zu spät rügt, verliert seine Gewährleistungsrechte. Deshalb: Wareneingang sofort prüfen!
+</Callout>
+
+### Lieferverzug (Nicht-rechtzeitig-Lieferung)
+
+Der Verkäufer liefert nicht rechtzeitig. Voraussetzungen für den Verzug:
+
+- die Lieferung ist **fällig**,
+- **Mahnung** durch den Käufer – entbehrlich, wenn der Liefertermin **kalendermäßig bestimmt** ist („Lieferung am 15.03.“), der Verkäufer endgültig verweigert oder besondere Gründe vorliegen,
+- **Verschulden** des Verkäufers (Voraussetzung für Schadensersatz; wird vermutet).
+
+Rechte des Käufers: weiterhin **Lieferung verlangen** und ggf. **Ersatz des Verzugsschadens**; nach Setzen einer **angemessenen Nachfrist** außerdem **Rücktritt** und/oder **Schadensersatz statt der Leistung** (z. B. Mehrkosten eines teureren Ersatzkaufs).
+
+### Zahlungsverzug
+
+Der Käufer zahlt nicht rechtzeitig. Ohne Mahnung kommt er spätestens **30 Tage nach Fälligkeit und Zugang der Rechnung** in Verzug (bei Verbrauchern nur, wenn darauf in der Rechnung hingewiesen wurde). Der Verkäufer kann **Verzugszinsen** verlangen: 5 Prozentpunkte über dem Basiszinssatz, bei Geschäften ohne Beteiligung eines Verbrauchers 9 Prozentpunkte. Danach folgt ggf. das gerichtliche Mahnverfahren.
+
+### Annahmeverzug
+
+Der Käufer nimmt ordnungsgemäß angebotene Ware **nicht ab**. Der Verkäufer haftet dann nur noch für Vorsatz und grobe Fahrlässigkeit, kann die Ware auf Kosten des Käufers einlagern und Ersatz von Mehraufwendungen verlangen.
+
+## Praxisbeispiel
+
+Ein Systemhaus liefert einem Kunden (GmbH) 20 Notebooks. Beim Auspacken stellt der Kunde fest:
+
+- 2 Geräte fehlen → **Minderlieferung**
+- 1 Gerät hat einen Displaysprung → **Sachmangel** (offener Mangel)
+- 3 Geräte haben 8 GB statt der bestellten 16 GB RAM → **Falschlieferung**
+
+Da beide Seiten Kaufleute sind, rügt der Kunde die Mängel noch am selben Tag schriftlich (§ 377 HGB) und verlangt **Nacherfüllung**: Nachlieferung der fehlenden Geräte, Ersatzlieferung für das beschädigte Gerät und Lieferung der richtigen Konfiguration. Erst wenn eine angemessene Frist erfolglos verstreicht, kommen Rücktritt oder Minderung in Betracht.
+
+## Prüfungsrelevanz
+
+Unter „Leistungen erbringen und Auftragsabschluss“ nennt der Prüfungskatalog Vertragsarten (Kauf-, Lizenz-, Service-, Miet- und Leasing-, Werk- und Dienstvertrag, SLA), Vertragsbestandteile und Vertragsstörungen wie Verzug; bei der Leistungsübergabe außerdem die Mängelarten Schlechtleistung, Falschlieferung und Minderlieferung. Typisch sind Zuordnungsaufgaben und kurze Fallbeurteilungen.
+
+## Typische Prüfungsfragen
+
+- Ordnen Sie die Leistungen „Einrichtung eines VPN mit Funktionstest“ und „monatlich 10 Supportstunden“ einer Vertragsart zu.
+- Unterscheiden Sie Miete und Leasing.
+- Nennen Sie die Rechte des Käufers bei einer mangelhaften Lieferung in der richtigen Reihenfolge.
+- Unter welchen Voraussetzungen gerät ein Lieferant in Lieferverzug?
+- Ordnen Sie Lieferprobleme den Mängelarten zu.
+
+## Häufige Fehler
+
+- **Werk- und Dienstvertrag verwechseln** – entscheidend ist, ob ein Erfolg geschuldet wird.
+- **Sofort Rücktritt** verlangen – Nacherfüllung hat Vorrang.
+- **Gewährleistung und Garantie gleichsetzen.**
+- **Mahnung immer für nötig halten** – nicht bei kalendermäßig bestimmtem Termin.
+- **Rügepflicht unter Kaufleuten** übersehen.
+
+## Zusammenfassung
+
+- Vertrag = Antrag + Annahme.
+- Kauf: Sache; Werk: Erfolg (mit Abnahme); Dienst: Tätigkeit; Miete/Leasing: Gebrauchsüberlassung; Lizenz: Nutzungsrecht.
+- Mängel: Sachmangel, Falschlieferung, Minderlieferung, Montage-, Rechtsmangel.
+- Käuferrechte: zuerst Nacherfüllung, dann Rücktritt oder Minderung, ggf. Schadensersatz.
+- Vertragsstörungen: Lieferverzug, Zahlungsverzug, Annahmeverzug, mangelhafte Lieferung.

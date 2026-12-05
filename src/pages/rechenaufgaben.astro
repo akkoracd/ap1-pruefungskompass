@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TaskCard from '../components/tasks/TaskCard.astro';
+import Icon from '../components/ui/Icon.astro';
+import { tasks } from '../lib/data';
+
+/** Kategorien typischer AP1-Rechenaufgaben; eine Aufgabe landet in der ersten passenden Kategorie. */
+const categories = [
+  { id: 'subnetting', title: 'Subnetting und IP-Adressen', topics: ['subnetting', 'cidr', 'subnetzmaske', 'ipv4', 'ipv6', 'netzwerkplanung'], formel: '/formelsammlung#hosts', lesson: '/lernen/subnetting-ipv4' },
+  { id: 'energie', title: 'Leistung, Energie und Stromkosten', topics: ['energie', 'netzteil'], formel: '/formelsammlung#leistung', lesson: '/lernen/energie-und-stromkosten' },
+  { id: 'daten', title: 'Speicher, Bilder und Übertragungsdauer', topics: ['speichereinheiten', 'bildschirm'], formel: '/formelsammlung#uebertragungsdauer', lesson: '/lernen/speichereinheiten-uebertragung' },
+  { id: 'raid', title: 'RAID und Verfügbarkeit', topics: ['raid', 'sla'], formel: '/formelsammlung#raid', lesson: '/lernen/raid' },
+  { id: 'wirtschaft', title: 'Kalkulation und Wirtschaftlichkeit', topics: ['angebotsvergleich', 'brutto-netto', 'nutzwertanalyse', 'kostenrechnung', 'abschreibung', 'tco'], formel: '/formelsammlung#bezugspreis', lesson: '/lernen/nutzwertanalyse-angebotsvergleich' },
+  { id: 'projekt', title: 'Netzplan und Projektzeiten', topics: ['netzplan'], formel: '/formelsammlung#netzplan', lesson: '/lernen/netzplan-und-projektplanung' },
+  { id: 'sonstiges', title: 'Lizenzen, Schlüssel und PoE', topics: ['lizenzmodelle', 'verschluesselung', 'ethernet', 'backup'], formel: '/formelsammlung', lesson: '/themen' },
+];
+const isCalc = (t: (typeof tasks)[number]) => t.type === 'fields' && t.fields.some((f) => f.kind === 'number' || f.kind === 'ip');
+const groups = categories.map((c) => ({ ...c, tasks: [] as typeof tasks }));
+for (const t of tasks.filter(isCalc)) {
+  const g = groups.find((c) => t.topics.some((x) => c.topics.includes(x)));
+  if (g) g.tasks.push(t);
+}
+for (const g of groups) g.tasks.sort((a, b) => a.difficulty - b.difficulty);
+const total = groups.reduce((s, g) => s + g.tasks.length, 0);
+---
+
+<BaseLayout
+  title="AP1 Rechenaufgaben – Subnetting, Stromkosten, RAID, Kalkulation"
+  description="Typische AP1-Rechenaufgaben zum Üben mit Lösungsweg: Subnetting, Stromkosten, Übertragungsdauer, RAID, Bezugspreis, Nutzwertanalyse, Netzplan und Verfügbarkeit."
+  breadcrumbs={[{ label: 'Rechenaufgaben', href: '/rechenaufgaben' }]}
+>
+  <div class="container narrow-wrap">
+    <header class="page-head">
+      <p class="eyebrow">Üben</p>
+      <h1>Typische AP1-Rechenaufgaben</h1>
+      <p class="lead">
+        {total} Rechenaufgaben nach Aufgabentyp sortiert, jeweils mit Formel und vollständigem Lösungsweg. Rechenaufgaben bringen in der Prüfung sichere Punkte – wenn der
+        Rechenweg sitzt.
+      </p>
+    </header>
+
+    <div class="notice info">
+      <Icon name="lightbulb" />
+      <div>
+        <p>
+          <strong>So holst du Teilpunkte:</strong> Formel hinschreiben, Werte mit Einheit einsetzen, Zwischenergebnisse notieren, erst am Ende runden. Zahlen kannst du hier mit
+          Komma oder Punkt eingeben.
+        </p>
+      </div>
+    </div>
+
+    <nav class="cat-nav" aria-label="Kategorien">
+      {groups.filter((g) => g.tasks.length).map((g) => <a href={`#${g.id}`}>{g.title} <span class="mono">{g.tasks.length}</span></a>)}
+    </nav>
+
+    {
+      groups
+        .filter((g) => g.tasks.length)
+        .map((g) => (
+          <section class="cat" id={g.id}>
+            <div class="section-title">
+              <h2>{g.title}</h2>
+              <span class="links">
+                <a href={g.formel}>Formeln</a> · <a href={g.lesson}>Kapitel</a>
+              </span>
+            </div>
+            {g.tasks.map((t) => (
+              <div class="cv">
+                <TaskCard task={t} />
+              </div>
+            ))}
+          </section>
+        ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { initTasks } from '../scripts/task-engine';
+  initTasks();
+</script>
+
+<style>
+  .narrow-wrap {
+    max-width: 52rem;
+  }
+  .cat-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: var(--space-6);
+  }
+  .cat-nav a {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .cat-nav a:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .cat-nav .mono {
+    color: var(--text-faint);
+    margin-left: 0.2rem;
+  }
+  .cat {
+    margin-bottom: var(--space-7);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .links {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+  }
+</style>

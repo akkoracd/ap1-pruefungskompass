@@ -1,0 +1,195 @@
+---
+/** Station Netzwerkfehler: zufälliger Fehler, Diagnose über simulierte Befehle. */
+import { COMMANDS, FAULTS } from '../../lib/lab-network';
+---
+
+<div class="lab-box fault">
+  <div class="ticket">
+    <p class="eyebrow">Störungsmeldung <span class="tid mono"></span></p>
+    <p class="msg"></p>
+    <p class="small muted">Arbeitsplatz im Büronetz 192.168.50.0/24 · Router 192.168.50.1 · DNS 192.168.50.2 · Drucker 192.168.50.20</p>
+  </div>
+
+  <div class="cmds" role="group" aria-label="Befehle ausführen">
+    {COMMANDS.map((c) => <button class="btn btn-ghost mono cmd" type="button" data-cmd={c}>{c}</button>)}
+  </div>
+  <pre class="term" aria-live="polite" tabindex="0"><code>C:\&gt; Wähle einen Befehl.</code></pre>
+
+  <div class="diag">
+    <label for="f-diag">Deine Diagnose</label>
+    <div class="diag-row">
+      <select id="f-diag">
+        <option value="">– Ursache wählen –</option>
+        {[...FAULTS].sort((a, b) => a.diagnose.localeCompare(b.diagnose, 'de')).map((f) => <option value={f.id}>{f.diagnose}</option>)}
+      </select>
+      <button class="btn btn-primary" type="button" id="f-check">Diagnose prüfen</button>
+    </div>
+  </div>
+  <div class="feedback" id="f-feedback" hidden aria-live="polite"></div>
+  <div class="row-end">
+    <span class="small muted" id="f-stats"></span>
+    <button class="btn" type="button" id="f-new">Neuer Fall</button>
+  </div>
+</div>
+
+<script>
+  import { FAULTS, KEY_COMMAND, runCommand, type FaultId, type LabCommand } from '../../lib/lab-network';
+  const root = document.querySelector<HTMLElement>('.fault');
+  if (root) {
+    const term = root.querySelector('.term code')!;
+    const fb = document.getElementById('f-feedback')!;
+    const sel = document.getElementById('f-diag') as HTMLSelectElement;
+    const stats = document.getElementById('f-stats')!;
+    let current: FaultId = 'dns';
+    let used = new Set<string>();
+    let solved = 0;
+    let cases = 0;
+    let last = -1;
+    let solvedThis = false;
+    const md = (t: string) => t.replace(/`(.+?)`/g, '<code>$1</code>');
+    function newCase() {
+      let idx = Math.floor(Math.random() * FAULTS.length);
+      if (idx === last) idx = (idx + 1) % FAULTS.length;
+      last = idx;
+      const f = FAULTS[idx];
+      current = f.id;
+      used = new Set();
+      solvedThis = false;
+      cases++;
+      root!.querySelector('.msg')!.textContent = f.meldung;
+      root!.querySelector('.tid')!.textContent = '#' + (4700 + cases);
+      term.textContent = 'C:\\> Wähle einen Befehl.';
+      sel.value = '';
+      fb.hidden = true;
+      root!.querySelectorAll('.cmd').forEach((b) => b.classList.remove('used'));
+      updateStats();
+    }
+    function updateStats() {
+      stats.textContent = `Befehle in diesem Fall: ${used.size} · richtig diagnostiziert: ${solved} von ${cases} Fällen`;
+    }
+    root.querySelectorAll<HTMLButtonElement>('.cmd').forEach((b) =>
+      b.addEventListener('click', () => {
+        const cmd = b.dataset.cmd as LabCommand;
+        used.add(cmd);
+        b.classList.add('used');
+        term.textContent = `C:\\> ${cmd}\n\n${runCommand(current, cmd)}`;
+        updateStats();
+      }),
+    );
+    document.getElementById('f-check')!.addEventListener('click', () => {
+      if (!sel.value) {
+        sel.focus();
+        return;
+      }
+      const f = FAULTS.find((x) => x.id === current)!;
+      const ok = sel.value === current;
+      if (ok && !solvedThis) {
+        solved++;
+        solvedThis = true;
+      }
+      fb.hidden = false;
+      fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+      const key = KEY_COMMAND[current];
+      fb.innerHTML = ok
+        ? `<p><strong>Richtig: ${f.diagnose}.</strong> ${md(f.ursache)}</p><p><strong>Lösung:</strong> ${md(f.loesung)}</p><p class="small">Du hast ${used.size} Befehl${used.size === 1 ? '' : 'e'} benutzt.${used.has(key) ? '' : ` Am deutlichsten zeigt den Fehler <code>${key}</code>.`}</p>`
+        : `<p><strong>Noch nicht.</strong> Prüfe systematisch von unten nach oben: Verbindung und Konfiguration (<code>ipconfig /all</code>), dann Gateway, dann Internet per IP, zuletzt Namen. Versuche es noch einmal.</p>`;
+      updateStats();
+    });
+    document.getElementById('f-new')!.addEventListener('click', newCase);
+    newCase();
+  }
+</script>
+
+<style>
+  .ticket {
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .ticket .msg {
+    font-size: 1.02rem;
+    margin: 0.25rem 0 0.4rem;
+  }
+  .ticket p:last-child {
+    margin: 0;
+  }
+  .cmds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .cmd {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.6rem;
+  }
+  .cmd:global(.used) {
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+  .term {
+    margin: var(--space-3) 0 var(--space-4);
+    background: #0a0c0e;
+    color: #d6dde3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    min-height: 11rem;
+    max-height: 22rem;
+    overflow: auto;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    white-space: pre;
+  }
+  .term code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .diag label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+  .diag-row {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .diag-row select {
+    flex: 1 1 16rem;
+  }
+  .feedback {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--border-strong);
+    background: var(--bg-sunken);
+  }
+  .feedback:global(.ok) {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+  .feedback:global(.no) {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+  .feedback :global(p) {
+    margin: 0 0 0.5rem;
+  }
+  .feedback :global(p:last-child) {
+    margin: 0;
+  }
+  .row-end {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+  }
+</style>

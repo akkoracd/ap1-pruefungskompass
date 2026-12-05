@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { simulations } from '../lib/data';
+import { learnerMeta, toJsonScript } from '../lib/learner-payload';
+
+const meta = await learnerMeta();
+const payload = {
+  lessons: meta.lessons.map((l) => ({ id: l.id, title: l.title, topics: l.topics, minutes: l.minutes })),
+  quiz: meta.quiz,
+  tasks: meta.tasks,
+  relevance: Object.fromEntries(Object.entries(meta.relevance).map(([k, v]) => [k, v.punkte])),
+  maxRelevance: meta.maxRelevance,
+  simulations: simulations.map((s) => ({ id: s.id, title: s.title.split(' – ')[0] })),
+};
+const totalMinutes = meta.lessons.reduce((s, l) => s + l.minutes, 0);
+const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const dayValues = [1, 2, 3, 4, 5, 6, 0];
+---
+
+<BaseLayout
+  title="Persönlicher Lernplan für die AP1"
+  description="Prüfungsdatum eingeben und einen persönlichen AP1-Lernplan erhalten: Kapitel nach Prüfungsrelevanz und eigenen Schwächen, Wiederholungen und Übungsprüfungen – lokal und ohne Konto."
+  breadcrumbs={[{ label: 'Lernplan', href: '/lernplan' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Trainieren</p>
+      <h1>Dein Lernplan bis zur AP1</h1>
+      <p class="lead">
+        Gib dein Prüfungsdatum und deine Lernzeiten ein. Der Plan ordnet alle {meta.lessons.length} Kapitel (insgesamt etwa {Math.round(totalMinutes / 60)} Stunden) nach
+        Prüfungsrelevanz und deinem Lernstand, plant Wiederholungen nach etwa einer Woche und Übungsprüfungen ein. Er wird bei jedem Besuch aus deinem aktuellen Stand neu berechnet.
+      </p>
+    </header>
+
+    <form class="settings card" id="pl-form" novalidate>
+      <div class="field">
+        <label for="pl-date">Prüfungsdatum</label>
+        <input type="date" id="pl-date" required />
+        <span class="small muted">Den genauen Termin nennt dir deine IHK.</span>
+      </div>
+      <fieldset class="field">
+        <legend>Lerntage</legend>
+        <div class="days">
+          {days.map((d, i) => <label class="day"><input type="checkbox" name="wd" value={dayValues[i]} checked={i < 5} /> {d}</label>)}
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="pl-min">Lernzeit pro Lerntag</label>
+        <select id="pl-min">
+          <option value="30">30 Minuten</option>
+          <option value="45">45 Minuten</option>
+          <option value="60" selected>1 Stunde</option>
+          <option value="90">1,5 Stunden</option>
+          <option value="120">2 Stunden</option>
+          <option value="180">3 Stunden</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit"><Icon name="calendar-days" size={16} /> Plan erstellen</button>
+        <button class="btn btn-ghost" type="button" id="pl-delete" hidden>Plan löschen</button>
+      </div>
+      <p class="err" id="pl-err" role="alert" hidden></p>
+    </form>
+
+    <div id="pl-out" hidden>
+      <section class="overview" aria-label="Überblick">
+        <div class="stat-grid">
+          <div class="stat"><span class="stat-v" id="o-days">–</span><span class="stat-k">Tage bis zur Prüfung</span></div>
+          <div class="stat"><span class="stat-v" id="o-ldays">–</span><span class="stat-k">Lerntage</span></div>
+          <div class="stat"><span class="stat-v" id="o-done">–</span><span class="stat-k">Kapitel abgeschlossen</span></div>
+          <div class="stat"><span class="stat-v" id="o-plan">–</span><span class="stat-k">Kapitel eingeplant</span></div>
+        </div>
+        <div class="progress big" aria-hidden="true"><span id="o-bar"></span></div>
+        <div id="o-warn"></div>
+      </section>
+
+      <section class="today card" aria-labelledby="t-title">
+        <h2 id="t-title">Heute</h2>
+        <ul class="items" id="t-items"></ul>
+      </section>
+
+      <section aria-labelledby="w-title">
+        <div class="section-title">
+          <h2 id="w-title">Gesamter Plan</h2>
+          <button class="btn btn-ghost no-print" type="button" id="pl-print"><Icon name="printer" size={16} /> Drucken</button>
+        </div>
+        <p class="muted small">Kapitel sind nach Priorität geordnet: 55 % Prüfungsgewicht laut <a href="/ap1/themen-radar">Themen-Radar</a>, 45 % dein Lernbedarf. Was du erledigst, fällt beim nächsten Aufruf heraus.</p>
+        <div id="w-list"></div>
+      </section>
+
+      <section id="ns" hidden>
+        <h2>Nicht mehr eingeplant</h2>
+        <ul id="ns-list"></ul>
+      </section>
+    </div>
+  </div>
+  <script type="application/json" id="plan-data" set:html={toJsonScript(payload)} />
+</BaseLayout>
+
+<script>
+  import { localProgressStore, savePlan, type PlanSettings } from '../lib/progress';
+  import { lessonStatus, topicMastery, type TaskLite } from '../lib/learning';
+  import { combinedMastery } from '../lib/radar';
+  import { addDays, dayString } from '../lib/flashcards';
+  import { buildStudyPlan, type PlanItem, type PlanLesson } from '../lib/studyplan';
+
+  const meta = JSON.parse(document.getElementById('plan-data')!.textContent!) as {
+    lessons: { id: string; title: string; topics: string[]; minutes: number }[];
+    quiz: Record<string, string[]>;
+    tasks: TaskLite[];
+    relevance: Record<string, number>;
+    maxRelevance: number;
+    simulations: { id: string; title: string }[];
+  };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const today = dayString(new Date());
+  const fmtDate = (d: string, long = false) =>
+    new Date(d + 'T12:00:00').toLocaleDateString('de-DE', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: '2-digit', month: '2-digit' });
+  const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`);
+  const ICON: Record<string, string> = { kapitel: '•', wiederholung: '↻', karten: '≡', simulation: '◷', training: '◇', abschluss: '✓' };
+  const LABEL: Record<string, string> = { kapitel: 'Kapitel', wiederholung: 'Wiederholung', karten: 'Karteikarten', simulation: 'Übungsprüfung', training: 'Training', abschluss: 'Abschluss' };
+
+  const form = $<HTMLFormElement>('pl-form');
+  const dateInput = $<HTMLInputElement>('pl-date');
+  dateInput.min = addDays(today, 1);
+
+  function href(i: PlanItem): string {
+    if (i.kind === 'kapitel') return `/lernen/${i.lessonId}`;
+    if (i.kind === 'wiederholung') return `/lernen/${i.lessonId}#wissensabfrage`;
+    if (i.kind === 'karten') return '/karteikarten?start=1';
+    if (i.kind === 'simulation') return `/ap1/simulation/${i.simulationId}`;
+    if (i.kind === 'training') return '/training?modus=pruefungsmix';
+    return '/formelsammlung';
+  }
+
+  function render() {
+    const d = localProgressStore.load();
+    const s = d.plan;
+    $('pl-delete').hidden = !s;
+    if (!s) {
+      $('pl-out').hidden = true;
+      return;
+    }
+    dateInput.value = s.examDate;
+    form.querySelectorAll<HTMLInputElement>('input[name=wd]').forEach((c) => (c.checked = s.weekdays.includes(Number(c.value))));
+    $<HTMLSelectElement>('pl-min').value = String(s.minutesPerDay);
+
+    const byTopic = topicMastery(meta.tasks, d);
+    const flagged = d.flaggedLessons ?? {};
+    const lessons: PlanLesson[] = meta.lessons.map((l) => ({
+      id: l.id,
+      title: l.title,
+      minutes: l.minutes,
+      weight: (meta.relevance[l.id] ?? 0) / meta.maxRelevance,
+      ratio: combinedMastery(l.topics, byTopic).ratio,
+      status: lessonStatus(l.id, meta.quiz[l.id] ?? [], d),
+      flagged: !!flagged[l.id],
+    }));
+    const doneSims = new Set(d.simulations.map((x) => x.simulationId));
+    const plan = buildStudyPlan({
+      today,
+      examDate: s.examDate,
+      weekdays: s.weekdays,
+      minutesPerDay: s.minutesPerDay,
+      lessons,
+      simulations: meta.simulations.map((x) => ({ ...x, done: doneSims.has(x.id) })),
+    });
+    const completed = lessons.filter((l) => l.status === 'abgeschlossen').length;
+    $('o-days').textContent = String(plan.calendarDays);
+    $('o-ldays').textContent = String(plan.learningDays);
+    $('o-done').textContent = `${completed} / ${lessons.length}`;
+    $('o-plan').textContent = String(plan.order.length);
+    $('o-bar').style.width = `${(completed / lessons.length) * 100}%`;
+    $('o-warn').innerHTML = plan.warnings.map((w) => `<p class="notice warn">${esc(w)}</p>`).join('');
+    $('pl-out').hidden = false;
+
+    const done = s.done ?? {};
+    const itemHtml = (day: string, i: PlanItem, check: boolean) => {
+      const key = `${day}|${i.key}`;
+      const isDone = !!done[key];
+      const part = i.part ? ` (Teil ${i.part[0]}/${i.part[1]})` : '';
+      return `<li class="it it-${i.kind}${isDone ? ' done' : ''}">
+        ${check ? `<input type="checkbox" data-key="${esc(key)}" ${isDone ? 'checked' : ''} aria-label="erledigt: ${esc(i.title)}" />` : `<span class="ic" aria-hidden="true">${ICON[i.kind]}</span>`}
+        <span class="tx"><span class="kind">${LABEL[i.kind]}</span> <a href="${href(i)}">${esc(i.title)}${part}</a>${i.note ? `<span class="small muted"> · ${esc(i.note)}</span>` : ''}</span>
+        <span class="mono small muted">${fmtMin(i.minutes)}</span></li>`;
+    };
+
+    const first = plan.days[0];
+    if (!first) $('t-items').innerHTML = '<li class="muted">Kein Lerntag mehr bis zur Prüfung.</li>';
+    else {
+      $('t-title').textContent = first.date === today ? `Heute, ${fmtDate(today, true)}` : `Nächster Lerntag: ${fmtDate(first.date, true)}`;
+      $('t-items').innerHTML = first.items.map((i) => itemHtml(first.date, i, true)).join('') || '<li class="muted">Frei.</li>';
+    }
+
+    // Nach Wochen gruppieren
+    const weeks = new Map<string, typeof plan.days>();
+    for (const day of plan.days) {
+      const dt = new Date(day.date + 'T12:00:00');
+      const monday = addDays(day.date, -((dt.getDay() + 6) % 7));
+      (weeks.get(monday) ?? weeks.set(monday, []).get(monday)!).push(day);
+    }
+    $('w-list').innerHTML = [...weeks.entries()]
+      .map(([monday, ds], wi) => {
+        const total = ds.reduce((x, y) => x + y.minutes, 0);
+        return `<details class="week" ${wi < 2 ? 'open' : ''}><summary><strong>Woche ab ${fmtDate(monday)}</strong> <span class="muted small">${ds.length} Lerntag${ds.length === 1 ? '' : 'e'} · ${fmtMin(total)}</span></summary>
+          ${ds.map((day) => `<div class="pday"><p class="dname">${fmtDate(day.date)}</p><ul class="items">${day.items.map((i) => itemHtml(day.date, i, false)).join('')}</ul></div>`).join('')}</details>`;
+      })
+      .join('');
+    $('ns').hidden = !plan.notScheduled.length;
+    $('ns-list').innerHTML = plan.notScheduled.map((l) => `<li><a href="/lernen/${l.id}">${esc(l.title)}</a></li>`).join('');
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const weekdays = [...form.querySelectorAll<HTMLInputElement>('input[name=wd]:checked')].map((c) => Number(c.value));
+    const err = $('pl-err');
+    err.hidden = true;
+    if (!dateInput.value || dateInput.value <= today) {
+      err.textContent = 'Bitte ein Prüfungsdatum in der Zukunft eingeben.';
+      err.hidden = false;
+      return;
+    }
+    if (!weekdays.length) {
+      err.textContent = 'Bitte mindestens einen Lerntag auswählen.';
+      err.hidden = false;
+      return;
+    }
+    const old = localProgressStore.load().plan;
+    const plan: PlanSettings = { examDate: dateInput.value, weekdays, minutesPerDay: Number($<HTMLSelectElement>('pl-min').value), created: old?.created ?? today, done: old?.done ?? {} };
+    savePlan(plan);
+    render();
+    $('pl-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('pl-delete').addEventListener('click', () => {
+    if (!confirm('Lernplan löschen? Dein übriger Lernstand bleibt erhalten.')) return;
+    savePlan(undefined);
+    form.reset();
+    render();
+  });
+  $('t-items').addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    if (!box.dataset.key) return;
+    const d = localProgressStore.load();
+    if (!d.plan) return;
+    d.plan.done ??= {};
+    if (box.checked) d.plan.done[box.dataset.key] = new Date().toISOString();
+    else delete d.plan.done[box.dataset.key];
+    localProgressStore.save(d);
+    box.closest('li')!.classList.toggle('done', box.checked);
+  });
+  $('pl-print').addEventListener('click', () => {
+    document.querySelectorAll('details.week').forEach((x) => ((x as HTMLDetailsElement).open = true));
+    window.print();
+  });
+  render();
+</script>
+
+<style>
+  .settings {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    margin-bottom: var(--space-6);
+  }
+  @media (min-width: 900px) {
+    .settings {
+      grid-template-columns: 1fr 1.4fr 1fr;
+      align-items: start;
+    }
+    .actions,
+    .err {
+      grid-column: 1 / -1;
+    }
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  legend {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+  .days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .day {
+    display: inline-flex;
+    gap: 0.3rem;
+    align-items: center;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .day:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .err {
+    color: var(--red);
+    margin: 0;
+  }
+  .overview {
+    margin-bottom: var(--space-5);
+  }
+  .progress.big {
+    height: 0.6rem;
+    margin: var(--space-4) 0;
+  }
+  #o-warn :global(.warn) {
+    border-left: 3px solid var(--amber);
+  }
+  .today {
+    margin-bottom: var(--space-6);
+  }
+  .today h2 {
+    font-size: 1.15rem;
+    margin-top: 0;
+  }
+  #pl-out :global(.items) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  #pl-out :global(.items .it) {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    border-left: 3px solid var(--border-strong);
+  }
+  #pl-out :global(.items .it-kapitel) {
+    border-left-color: var(--accent);
+  }
+  #pl-out :global(.items .it-wiederholung) {
+    border-left-color: var(--blue);
+  }
+  #pl-out :global(.items .it-simulation) {
+    border-left-color: var(--amber);
+  }
+  #pl-out :global(.items .it-karten) {
+    border-left-color: var(--violet);
+  }
+  #pl-out :global(.items .it-training) {
+    border-left-color: var(--text-faint);
+  }
+  #pl-out :global(.items .it-abschluss) {
+    border-left-color: var(--green);
+  }
+  #pl-out :global(.items .it.done .tx) {
+    text-decoration: line-through;
+    color: var(--text-faint);
+  }
+  #pl-out :global(.items .kind) {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    margin-right: 0.3rem;
+  }
+  #pl-out :global(.items .ic) {
+    text-align: center;
+    color: var(--text-faint);
+  }
+  #w-list :global(.week) {
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-2) 0;
+  }
+  #w-list :global(summary) {
+    cursor: pointer;
+    padding: 0.35rem 0;
+  }
+  #w-list :global(.pday) {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+  }
+  #w-list :global(.dname) {
+    margin: 0.4rem 0 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    #w-list :global(.pday) {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+    #pl-out :global(.items .it) {
+      grid-template-columns: 1.6rem 1fr;
+    }
+    #pl-out :global(.items .it > .mono) {
+      grid-column: 2;
+    }
+  }
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    .settings,
+    .today,
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>

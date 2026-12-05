@@ -1,0 +1,172 @@
+---
+/** Station Schreibtischtest: Wertetabelle ausfüllen und Zelle für Zelle prüfen. */
+import { DESK_PROGRAMS } from '../../lib/desk-check';
+const programs = DESK_PROGRAMS.map((p) => ({
+  id: p.id,
+  title: p.title,
+  level: p.level,
+  code: p.code,
+  hint: p.hint,
+  columns: p.columns,
+  rows: p.rows(),
+  output: p.output(),
+}));
+const stars = (n: number) => '●'.repeat(n) + '○'.repeat(3 - n);
+---
+
+<div class="lab-box desk" data-programs={JSON.stringify(programs)}>
+  <div class="field">
+    <label for="dc-prog">Programm</label>
+    <select id="dc-prog">
+      {programs.map((p, i) => <option value={i}>{p.title} ({stars(p.level)})</option>)}
+    </select>
+  </div>
+  <div class="desk-grid">
+    <pre class="code"><code></code></pre>
+    <div>
+      <p class="hint small"></p>
+      <div class="table-wrap">
+        <table class="trace">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="field out">
+        <label for="dc-out">Ausgabe</label>
+        <input id="dc-out" class="mono" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="dc-check">Prüfen</button>
+        <button class="btn btn-ghost" type="button" id="dc-show">Lösung zeigen</button>
+        <button class="btn btn-ghost" type="button" id="dc-reset">Leeren</button>
+      </div>
+      <p class="result small" id="dc-result" aria-live="polite"></p>
+    </div>
+  </div>
+  <noscript><p>Für diese Station wird JavaScript benötigt. Die Lösungen stehen im Kapitel <a href="/lernen/schreibtischtest-und-algorithmen">Schreibtischtest</a>.</p></noscript>
+</div>
+
+<script>
+  import { cellMatches, formatCell, type Cell } from '../../lib/desk-check';
+  type P = { id: string; title: string; code: string; hint: string; columns: { key: string; label: string; given?: boolean }[]; rows: Record<string, Cell>[]; output: string };
+  const root = document.querySelector<HTMLElement>('.desk');
+  if (root) {
+    const programs = JSON.parse(root.dataset.programs!) as P[];
+    const sel = document.getElementById('dc-prog') as HTMLSelectElement;
+    const outInput = document.getElementById('dc-out') as HTMLInputElement;
+    const result = document.getElementById('dc-result')!;
+    const md = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let p: P = programs[0];
+    function load() {
+      p = programs[Number(sel.value)];
+      root!.querySelector('.code code')!.innerHTML = esc(p.code);
+      root!.querySelector('.hint')!.innerHTML = md(p.hint);
+      root!.querySelector('.trace thead')!.innerHTML = `<tr>${p.columns.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr>`;
+      root!.querySelector('.trace tbody')!.innerHTML = p.rows
+        .map(
+          (r, ri) =>
+            `<tr>${p.columns
+              .map((c) =>
+                c.given
+                  ? `<th scope="row" class="mono">${formatCell(r[c.key])}</th>`
+                  : `<td><input class="mono" data-r="${ri}" data-k="${c.key}" aria-label="${esc(c.label)}, Zeile ${ri + 1}" autocomplete="off" spellcheck="false" /></td>`,
+              )
+              .join('')}</tr>`,
+        )
+        .join('');
+      outInput.value = '';
+      outInput.classList.remove('ok', 'no');
+      result.textContent = '';
+    }
+    function check() {
+      let right = 0;
+      let total = 0;
+      root!.querySelectorAll<HTMLInputElement>('.trace input').forEach((inp) => {
+        total++;
+        const ok = cellMatches(p.rows[Number(inp.dataset.r)][inp.dataset.k!], inp.value);
+        if (ok) right++;
+        inp.classList.toggle('ok', ok);
+        inp.classList.toggle('no', !ok);
+      });
+      const outOk = cellMatches(p.output, outInput.value);
+      outInput.classList.toggle('ok', outOk);
+      outInput.classList.toggle('no', !outOk);
+      result.textContent = `${right} von ${total} Zellen richtig, Ausgabe ${outOk ? 'richtig' : 'noch nicht richtig'}.` + (right === total && outOk ? ' Sauber durchgespielt!' : ' Rot markierte Zellen noch einmal nachrechnen – Folgefehler sind normal.');
+    }
+    function solve() {
+      root!.querySelectorAll<HTMLInputElement>('.trace input').forEach((inp) => {
+        inp.value = formatCell(p.rows[Number(inp.dataset.r)][inp.dataset.k!]);
+        inp.classList.remove('no');
+        inp.classList.add('ok');
+      });
+      outInput.value = p.output;
+      result.textContent = 'Lösung eingetragen. Gehe die Zeilen noch einmal selbst durch.';
+    }
+    sel.addEventListener('change', load);
+    document.getElementById('dc-check')!.addEventListener('click', check);
+    document.getElementById('dc-show')!.addEventListener('click', solve);
+    document.getElementById('dc-reset')!.addEventListener('click', load);
+    load();
+  }
+</script>
+
+<style>
+  .desk-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    margin-top: var(--space-4);
+  }
+  @media (min-width: 860px) {
+    .desk-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+  .code {
+    margin: 0;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    align-self: start;
+  }
+  .hint {
+    margin: 0 0 var(--space-3);
+  }
+  .trace :global(input) {
+    width: 100%;
+    min-width: 4.5rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.85rem;
+  }
+  .trace :global(input.ok),
+  .out input:global(.ok) {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .trace :global(input.no),
+  .out input:global(.no) {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .trace :global(th[scope='row']) {
+    text-align: center;
+  }
+  .out {
+    margin-top: var(--space-3);
+    max-width: 16rem;
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .result {
+    margin-top: var(--space-3);
+  }
+</style>

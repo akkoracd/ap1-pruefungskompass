@@ -1,0 +1,249 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { areas, simulations, tasks, topics, exams } from '../lib/data';
+import { site } from '../config/site';
+
+const lessons = await getCollection('lessons');
+const lessonCountByArea = (id: string) => lessons.filter((l) => l.data.area === id).length;
+const topicCountByArea = (id: string) => topics.filter((t) => t.area === id).length;
+const featured = ['hardware-komponenten', 'subnetting-ipv4', 'osi-und-tcp-ip-modell', 'schutzziele-und-schutzbedarf', 'nutzwertanalyse-angebotsvergleich', 'firewall-und-vpn']
+  .map((id) => lessons.find((l) => l.id === id))
+  .filter(Boolean);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  description: site.description,
+  inLanguage: 'de',
+  url: Astro.site?.toString(),
+};
+---
+
+<BaseLayout title={`AP1 Vorbereitung für Fachinformatiker – ${site.name}`} description={site.description} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">Abschlussprüfung Teil 1 · alle IT-Berufe</p>
+        <h1>Die AP1 verstehen, nicht auswendig lernen.</h1>
+        <p class="lead">
+          Ausführliche Lernkapitel mit interaktiven Visualisierungen, selbst erstellte Übungsaufgaben mit Musterlösung und
+          Prüfungssimulationen im Stil der IHK-Prüfung „Einrichten eines IT-gestützten Arbeitsplatzes“ – kostenlos und ohne Anmeldung.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/themen"><Icon name="library" /> Themen lernen</a>
+          <a class="btn" href="/training"><Icon name="target" /> Lernmodus</a>
+          <a class="btn" href="/ap1/simulation"><Icon name="timer" /> Prüfung simulieren</a>
+          <a class="btn btn-ghost" href="/ap1">Was wird in der AP1 geprüft?</a>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>Prüfungsdauer</dt><dd>90 Minuten</dd></div>
+        <div><dt>Gewichtung</dt><dd>20 % der Gesamtnote</dd></div>
+        <div><dt>Aufgabenform</dt><dd>schriftlich, offene Aufgaben</dd></div>
+        <div><dt>Gleiche Prüfung für</dt><dd>alle 7 IT-Ausbildungsberufe</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Themenbereiche</h2>
+        <a href="/themen">Alle {topics.length} Themen <Icon name="arrow-right" size={14} /></a>
+      </div>
+      <div class="grid grid-3">
+        {
+          areas.map((a) => (
+            <a class="card area-card" href={`/themen/${a.id}`}>
+              <span class="area-icon"><Icon name={a.icon} size={20} /></span>
+              <h3>{a.title}</h3>
+              <p>{a.description}</p>
+              <p class="area-meta mono">
+                {lessonCountByArea(a.id)} Kapitel · {topicCountByArea(a.id)} Themen
+              </p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Systematisch vorbereiten</h2>
+      </div>
+      <div class="grid grid-3 tools">
+        <a class="card" href="/lernplan">
+          <h3><Icon name="calendar-days" size={18} /> Lernplan</h3>
+          <p>Prüfungsdatum eingeben – der Plan ordnet die Kapitel nach Prüfungsrelevanz und deinen Schwächen und plant Wiederholungen und Übungsprüfungen ein.</p>
+        </a>
+        <a class="card" href="/karteikarten">
+          <h3><Icon name="layers-3" size={18} /> Karteikarten</h3>
+          <p>Über 200 Karten zu allen Kapiteln. Was du nicht weißt, kommt häufiger dran – was sitzt, seltener.</p>
+        </a>
+        <a class="card" href="/labor">
+          <h3><Icon name="flask-conical" size={18} /> IT-Labor</h3>
+          <p>Netzwerk konfigurieren, Fehler mit ping und ipconfig finden, Schreibtischtests und Netzpläne üben – ganz ohne Hardware.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Gut für den Einstieg</h2>
+      </div>
+      <div class="grid grid-3">
+        {
+          featured.map((l) => (
+            <a class="card" href={`/lernen/${l!.id}`}>
+              <h3>{l!.data.title}</h3>
+              <p>{l!.data.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container principles">
+      <div>
+        <h2>Ehrlich gekennzeichnet</h2>
+        <p class="muted">
+          Originale IHK-Prüfungen sind urheberrechtlich geschützt und werden hier nicht veröffentlicht. Alle Aufgaben auf dieser Seite
+          sind selbst erstellt und tragen den Hinweis „Eigene Übungsaufgabe“. Statistiken über Prüfungsthemen werden nur aus tatsächlich
+          ausgewerteten Prüfungen berechnet – derzeit {exams.length === 0 ? 'liegen noch keine ausgewerteten Originalprüfungen vor' : `${exams.length} Prüfungen`}.
+        </p>
+        <a href="/ueber">Mehr über das Projekt</a>
+      </div>
+      <ul class="numbers">
+        <li><span class="num mono">{lessons.length}</span><span>ausführliche Lernkapitel</span></li>
+        <li><span class="num mono">{tasks.length}</span><span>Übungsaufgaben mit Lösungsweg</span></li>
+        <li><span class="num mono">{simulations.length}</span><span>Prüfungssimulationen à 100 Punkte</span></li>
+        <li><span class="num mono">{topics.length}</span><span>Themen im Katalog</span></li>
+        <li><span class="num mono">6</span><span>Trainingsmodi im Lernmodus</span></li>
+        <li><span class="num mono">30</span><span>Ports und Protokolle zum Nachschlagen</span></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-8) 0 var(--space-7);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: end;
+  }
+  .hero h1 {
+    max-width: 18ch;
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    max-width: 40rem;
+  }
+  .tools h3 {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-5);
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+  }
+  .facts div {
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+  }
+  .facts div + div {
+    border-top: 1px solid var(--border);
+  }
+  .facts dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+  .facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+  .area-card {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+  }
+  .area-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: var(--space-3);
+  }
+  .area-meta {
+    margin-top: var(--space-3) !important;
+    font-size: 0.75rem !important;
+    color: var(--text-faint) !important;
+  }
+  .principles {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--space-7);
+  }
+  .numbers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+  .numbers li {
+    border-left: 2px solid var(--accent);
+    padding-left: var(--space-4);
+    display: grid;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .num {
+    font-size: var(--step-4);
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .section-title a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  @media (max-width: 860px) {
+    .hero-grid,
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

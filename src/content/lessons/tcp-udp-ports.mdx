@@ -1,0 +1,134 @@
+---
+title: TCP, UDP und Ports
+description: Transportschicht verstehen – TCP mit Drei-Wege-Handshake vs. verbindungsloses UDP, Portbereiche, Sockets und die wichtigsten Ports für die Prüfung.
+area: netzwerk
+topics: [tcp-udp, ports-protokolle]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: RFC 9293 – Transmission Control Protocol (TCP)
+    url: https://www.rfc-editor.org/rfc/rfc9293
+  - title: RFC 768 – User Datagram Protocol
+    url: https://www.rfc-editor.org/rfc/rfc768
+  - title: IANA Service Name and Transport Protocol Port Number Registry
+    url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Die IP-Adresse bringt ein Paket zum richtigen Rechner. Auf diesem laufen aber viele Programme gleichzeitig: Browser, Mailprogramm, Update-Dienst. Die **Transportschicht** (OSI-Schicht 4) sorgt dafür, dass die Daten beim richtigen Programm ankommen – über **Portnummern**. Außerdem entscheidet sie, wie zuverlässig übertragen wird: mit **TCP** gesichert oder mit **UDP** schnell und schlank.
+
+## Grundlagen
+
+### Ports und Sockets
+
+Ein **Port** ist eine 16-Bit-Zahl (0 bis 65 535). Die Kombination aus IP-Adresse, Protokoll und Port heißt **Socket**, z. B. `198.51.100.20:443` (TCP). Eine Verbindung wird eindeutig durch beide Sockets beschrieben – Quelle und Ziel.
+
+| Bereich | Bezeichnung | Verwendung |
+|---|---|---|
+| 0 – 1023 | Well-known Ports | Standarddienste wie HTTP, SSH, DNS |
+| 1024 – 49 151 | Registered Ports | von der IANA registrierte Anwendungen, z. B. RDP 3389 |
+| 49 152 – 65 535 | Dynamic / Private Ports | vom Client zufällig gewählte Quellports |
+
+Ein Browser verbindet sich also beispielsweise von `192.168.1.57:51544` zu `198.51.100.20:443`. Der Server antwortet an Port 51544 zurück.
+
+### TCP und UDP im Vergleich
+
+| Merkmal | TCP | UDP |
+|---|---|---|
+| Verbindung | verbindungsorientiert (Aufbau und Abbau) | verbindungslos |
+| Zuverlässigkeit | Bestätigungen, erneutes Senden verlorener Daten | keine Bestätigungen |
+| Reihenfolge | wird über Sequenznummern sichergestellt | nicht garantiert |
+| Fluss- und Staukontrolle | ja | nein |
+| Overhead | höher (Header mind. 20 Byte) | gering (Header 8 Byte) |
+| Typischer Einsatz | Web, E-Mail, Dateiübertragung, SSH | DNS-Anfragen, DHCP, VoIP, Streaming, Online-Spiele |
+
+## Ausführliche Erklärung
+
+### Der Drei-Wege-Handshake
+
+Bevor TCP Daten überträgt, wird eine Verbindung aufgebaut:
+
+1. **SYN:** Der Client sendet ein Segment mit gesetztem SYN-Flag und seiner Start-Sequenznummer.
+2. **SYN-ACK:** Der Server bestätigt (ACK) und sendet seinerseits ein SYN mit eigener Sequenznummer.
+3. **ACK:** Der Client bestätigt. Die Verbindung steht, Daten können fließen.
+
+Während der Übertragung bestätigt der Empfänger empfangene Daten mit **Acknowledgement-Nummern**. Bleibt eine Bestätigung aus, sendet der Sender erneut. Über das **Window** (Empfangsfenster) teilt der Empfänger mit, wie viele Daten er aufnehmen kann – das ist die Flusskontrolle. Der Abbau erfolgt geordnet mit **FIN**-Segmenten, ein Abbruch mit **RST**.
+
+<Callout type="praxis">
+Warum nutzt Videotelefonie UDP? Ein verlorenes Sprachpaket nachträglich zu senden, nützt nichts – es käme zu spät. Kurze Aussetzer sind besser als wachsende Verzögerung. Beim Dateidownload ist es umgekehrt: Jedes Byte muss stimmen, die Wartezeit ist zweitrangig.
+</Callout>
+
+### Die wichtigsten Ports
+
+| Port | Protokoll | Dienst |
+|---|---|---|
+| 20, 21 | TCP | FTP (Daten, Steuerung) |
+| 22 | TCP | SSH, SFTP, SCP |
+| 23 | TCP | Telnet (unverschlüsselt, veraltet) |
+| 25 | TCP | SMTP (Mailversand zwischen Servern) |
+| 53 | UDP / TCP | DNS |
+| 67, 68 | UDP | DHCP (Server, Client) |
+| 80 | TCP | HTTP |
+| 110 | TCP | POP3 |
+| 123 | UDP | NTP (Zeitsynchronisation) |
+| 143 | TCP | IMAP |
+| 161 | UDP | SNMP |
+| 389 | TCP / UDP | LDAP |
+| 443 | TCP (HTTP/3: UDP) | HTTPS |
+| 445 | TCP | SMB (Windows-Dateifreigaben) |
+| 587 | TCP | SMTP-Submission (Mailversand vom Client, mit STARTTLS) |
+| 993 | TCP | IMAPS (IMAP über TLS) |
+| 995 | TCP | POP3S (POP3 über TLS) |
+| 2049 | TCP / UDP | NFS |
+| 3389 | TCP | RDP (Remotedesktop) |
+
+<Callout type="pruefung">
+Lerne die Ports paarweise mit ihrer verschlüsselten Variante: HTTP 80 → HTTPS 443, IMAP 143 → IMAPS 993, POP3 110 → POP3S 995, Telnet 23 → SSH 22. In Firewall-Aufgaben musst du oft Regeln mit genau diesen Ports formulieren.
+</Callout>
+
+### Verschlüsselt oder nicht?
+
+Telnet, FTP, HTTP, POP3 und IMAP übertragen Daten – auch Passwörter – im **Klartext**. Für jede dieser Anwendungen gibt es verschlüsselte Alternativen (SSH, SFTP/FTPS, HTTPS, POP3S, IMAPS). In Sicherheitskonzepten wird deshalb regelmäßig gefordert, unverschlüsselte Protokolle zu deaktivieren.
+
+## Praxisbeispiel
+
+Ein Mitarbeiter soll per Remotedesktop auf seinen Büro-PC zugreifen. Der Administrator prüft mit PowerShell, ob der Port erreichbar ist:
+
+```text
+PS> Test-NetConnection pc-0815.firma.local -Port 3389
+TcpTestSucceeded : False
+```
+
+Der Ping auf den Rechner funktioniert, der TCP-Verbindungsaufbau auf Port 3389 aber nicht. Wahrscheinliche Ursache: Die Windows-Firewall blockiert eingehende RDP-Verbindungen oder Remotedesktop ist nicht aktiviert. Aus Sicherheitsgründen sollte RDP ohnehin nicht direkt aus dem Internet erreichbar sein, sondern nur über ein VPN.
+
+## Prüfungsrelevanz
+
+TCP und UDP sowie zahlreiche Anwendungsprotokolle (DNS, SMB, NFS, SMTP, HTTP/S, SSH, DHCP, TLS) stehen ausdrücklich im Prüfungskatalog, ebenso der Vergleich „SSH vs. Telnet“. Typische Aufgaben: Unterschiede TCP/UDP erklären, Protokollen den richtigen Port und das Transportprotokoll zuordnen, Firewall-Regeln mit Ports formulieren.
+
+## Typische Prüfungsfragen
+
+- Erläutern Sie zwei Unterschiede zwischen TCP und UDP und nennen Sie je einen Einsatzzweck.
+- Beschreiben Sie den Drei-Wege-Handshake.
+- Ordnen Sie den Diensten HTTPS, DNS, SSH und RDP die Standardports zu.
+- Begründen Sie, warum Telnet durch SSH ersetzt werden sollte.
+- Was versteht man unter einem Socket?
+
+## Häufige Fehler
+
+- **DNS nur als TCP oder nur als UDP angeben:** Beides kommt vor, normale Anfragen meist per UDP.
+- **„UDP ist unsicher“ mit „UDP ist unverschlüsselt“ verwechseln:** UDP garantiert keine Zustellung – über Verschlüsselung sagt das nichts aus.
+- **Handshake-Reihenfolge vertauschen:** SYN → SYN-ACK → ACK.
+- **Port und Protokoll verwechseln:** 443 ist ein Port, HTTPS das Protokoll.
+
+## Zusammenfassung
+
+- Ports (0–65 535) adressieren Anwendungen; IP + Port + Protokoll = Socket.
+- TCP: verbindungsorientiert, zuverlässig, Drei-Wege-Handshake, Bestätigungen.
+- UDP: verbindungslos, schnell, wenig Overhead, keine Zustellgarantie.
+- Wichtige Ports: 22 SSH, 53 DNS, 67/68 DHCP, 80 HTTP, 443 HTTPS, 445 SMB, 3389 RDP.
+- Klartextprotokolle (Telnet, FTP, HTTP, POP3, IMAP) durch verschlüsselte Varianten ersetzen.

@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { LAB_STATIONS, type LabStation } from '../../config/labor';
+import NetConfigLab from '../../components/lab/NetConfigLab.astro';
+import Ipv4Classifier from '../../components/lab/Ipv4Classifier.astro';
+import DnsDhcpLab from '../../components/lab/DnsDhcpLab.astro';
+import FaultLab from '../../components/lab/FaultLab.astro';
+import HardwareLab from '../../components/lab/HardwareLab.astro';
+import DeskCheckLab from '../../components/lab/DeskCheckLab.astro';
+import NetzplanLab from '../../components/lab/NetzplanLab.astro';
+import SubnetTrainer from '../../components/interactive/SubnetTrainer.astro';
+import Ipv6Tool from '../../components/interactive/Ipv6Tool.astro';
+import FirewallSimulator from '../../components/interactive/FirewallSimulator.astro';
+import OsiExplorer from '../../components/interactive/OsiExplorer.astro';
+import PacketJourney from '../../components/interactive/PacketJourney.astro';
+import RaidVisualizer from '../../components/interactive/RaidVisualizer.astro';
+import BackupTimeline from '../../components/interactive/BackupTimeline.astro';
+
+export function getStaticPaths() {
+  return LAB_STATIONS.map((s) => ({ params: { station: s.slug }, props: { station: s } }));
+}
+const { station } = Astro.props as { station: LabStation };
+const lessons = await getCollection('lessons');
+const kapitel = station.kapitel.map((k) => lessons.find((l) => l.id === k)).filter((l): l is NonNullable<typeof l> => Boolean(l));
+const idx = LAB_STATIONS.findIndex((s) => s.slug === station.slug);
+const next = LAB_STATIONS[(idx + 1) % LAB_STATIONS.length];
+const s = station.slug;
+---
+
+<BaseLayout
+  title={`${station.title} – IT-Labor`}
+  description={station.kurz}
+  breadcrumbs={[
+    { label: 'IT-Labor', href: '/labor' },
+    { label: station.title, href: `/labor/${station.slug}` },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow"><Icon name={station.icon} size={14} /> IT-Labor · {station.gruppe}</p>
+      <h1>{station.title}</h1>
+      <p class="lead">{station.kurz}</p>
+    </header>
+
+    <details class="howto" open>
+      <summary>So funktioniert die Station</summary>
+      <p>{station.anleitung}</p>
+    </details>
+
+    <div class="lab-area" data-station={s}>
+      {s === 'netzwerk-konfigurieren' && <NetConfigLab />}
+      {
+        s === 'ip-adressen' && (
+          <>
+            <h2 class="sub">IPv4-Adressen einordnen</h2>
+            <Ipv4Classifier />
+            <h2 class="sub">IPv6-Adressen kürzen und bestimmen</h2>
+            <Ipv6Tool />
+          </>
+        )
+      }
+      {s === 'subnetting' && <SubnetTrainer ip="172.16.45.130" prefix={27} />}
+      {s === 'dns-dhcp' && <DnsDhcpLab />}
+      {s === 'firewall' && <FirewallSimulator />}
+      {s === 'netzwerkfehler' && <FaultLab />}
+      {
+        s === 'osi-modell' && (
+          <>
+            <h2 class="sub">Schichten erkunden</h2>
+            <OsiExplorer />
+            <h2 class="sub">Ein Paket auf seinem Weg</h2>
+            <PacketJourney />
+          </>
+        )
+      }
+      {
+        s === 'raid' && (
+          <>
+            <h2 class="sub">RAID-Level vergleichen</h2>
+            <RaidVisualizer level="5" disks={4} />
+            <h2 class="sub">Und warum RAID kein Backup ist</h2>
+            <BackupTimeline />
+          </>
+        )
+      }
+      {s === 'hardware' && <HardwareLab />}
+      {s === 'schreibtischtest' && <DeskCheckLab />}
+      {s === 'netzplan' && <NetzplanLab />}
+    </div>
+
+    <section class="related">
+      <h2 class="section-title">Passende Kapitel</h2>
+      <ul class="rel-list">
+        {
+          kapitel.map((l) => (
+            <li>
+              <a href={`/lernen/${l.id}`}>{l.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="nav-next">
+        <a class="btn btn-ghost" href="/labor"><Icon name="arrow-left" size={16} /> Alle Stationen</a>
+        <a class="btn" href={`/labor/${next.slug}`}>Nächste Station: {next.title} <Icon name="arrow-right" size={16} /></a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .howto {
+    margin-bottom: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+  }
+  .howto summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .howto p {
+    margin: var(--space-2) 0 0;
+    max-width: 75ch;
+  }
+  .sub {
+    font-size: 1.15rem;
+    margin: var(--space-6) 0 var(--space-2);
+  }
+  .lab-area > .sub:first-child {
+    margin-top: 0;
+  }
+  .lab-area :global(.lab-box) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-4) 0 var(--space-6);
+  }
+  @media (max-width: 560px) {
+    .lab-area :global(.lab-box) {
+      padding: var(--space-4) var(--space-3);
+    }
+  }
+  .related {
+    margin-top: var(--space-6);
+  }
+  .rel-list {
+    padding-left: 1.2rem;
+  }
+  .nav-next {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: var(--space-4);
+  }
+</style>

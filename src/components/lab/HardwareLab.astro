@@ -1,0 +1,235 @@
+---
+/** Station Hardware: schematisches ATX-Mainboard mit anklickbaren Bauteilen und Suchspiel. */
+interface Part {
+  id: string;
+  kurz?: string;
+  name: string;
+  aufgabe: string;
+  wissen: string;
+  shape: { x: number; y: number; w: number; h: number; r?: number };
+}
+const kurz: Record<string, string> = {"io": "I/O", "cpu": "CPU", "vrm": "VRM", "eps": "EPS", "ram": "RAM", "atx": "ATX", "m2": "M.2", "pcie": "PCIe x16", "pcie1": "x1", "chipset": "Chipsatz", "sata": "SATA", "bios": "UEFI", "cmos": "CMOS", "front": "Front"};
+const parts: Part[] = [
+  { id: 'io', name: 'Rückseitiges I/O-Panel', aufgabe: 'Anschlüsse nach außen: USB, Netzwerk (RJ45), Audio, Bildausgänge der integrierten Grafik (HDMI, DisplayPort).', wissen: 'Bildausgänge am Mainboard funktionieren nur mit einer CPU mit integrierter Grafik. Ist eine Grafikkarte eingebaut, gehört der Monitor an die Grafikkarte.', shape: { x: 20, y: 20, w: 60, h: 170 } },
+  { id: 'cpu', name: 'CPU-Sockel', aufgabe: 'Nimmt den Prozessor auf. Sockel und CPU müssen zusammenpassen (z. B. AM5, LGA 1851).', wissen: 'Kenngrößen der CPU: Kerne, Threads, Takt, Cache, TDP. Zwischen CPU und Kühler gehört Wärmeleitpaste – sie füllt mikroskopische Unebenheiten und verbessert die Wärmeübertragung.', shape: { x: 150, y: 60, w: 110, h: 110 } },
+  { id: 'vrm', name: 'Spannungswandler (VRM)', aufgabe: 'Wandeln die 12 V des Netzteils in die niedrige, sehr stabile Kernspannung der CPU um.', wissen: 'Starke CPUs brauchen gut gekühlte Spannungswandler – deshalb sitzen darauf oft Kühlkörper.', shape: { x: 110, y: 20, w: 190, h: 28 } },
+  { id: 'eps', name: 'CPU-Stromanschluss (EPS 8-Pin)', aufgabe: 'Versorgt die Spannungswandler der CPU mit 12 V direkt vom Netzteil.', wissen: 'Ohne diesen Stecker startet das System nicht, obwohl der 24-Pin-Stecker steckt – ein häufiger Montagefehler.', shape: { x: 20, y: 200, w: 60, h: 26 } },
+  { id: 'ram', name: 'RAM-Steckplätze (DIMM)', aufgabe: 'Nehmen den Arbeitsspeicher auf. Der Speichertyp (z. B. DDR4 oder DDR5) muss zum Mainboard passen.', wissen: 'Dual Channel: Zwei gleiche Module in den farblich markierten Slots (laut Handbuch, meist A2 und B2) verdoppeln die Speicherbandbreite. RAM ist flüchtig – ohne Strom sind die Daten weg.', shape: { x: 300, y: 40, w: 70, h: 190 } },
+  { id: 'atx', name: 'ATX-Hauptstromanschluss (24-Pin)', aufgabe: 'Hauptstromversorgung des Mainboards durch das Netzteil.', wissen: 'Netzteile werden nach Gesamtleistung und Wirkungsgrad (80-PLUS-Stufen) ausgewählt; sinnvoll ist eine Reserve über dem errechneten Bedarf.', shape: { x: 390, y: 70, w: 26, h: 120 } },
+  { id: 'm2', name: 'M.2-Steckplatz', aufgabe: 'Für NVMe-SSDs (oder SATA-M.2-SSDs), die direkt auf dem Mainboard sitzen.', wissen: 'NVMe-SSDs sind über PCIe angebunden und deutlich schneller als SATA-SSDs (SATA III: max. 6 Gbit/s brutto, rund 550 MB/s netto).', shape: { x: 150, y: 210, w: 130, h: 22 } },
+  { id: 'pcie', name: 'PCIe-x16-Steckplatz', aufgabe: 'Für die Grafikkarte oder andere schnelle Erweiterungskarten (z. B. 10-GbE-Netzwerkkarte).', wissen: 'PCIe skaliert über die Zahl der Lanes (x1, x4, x8, x16) und die Generation; jede neue Generation verdoppelt ungefähr die Datenrate je Lane.', shape: { x: 110, y: 260, w: 240, h: 18 } },
+  { id: 'pcie1', name: 'PCIe-x1-Steckplatz', aufgabe: 'Für Erweiterungskarten mit geringem Bandbreitenbedarf, z. B. WLAN-, Sound- oder serielle Karten.', wissen: 'Eine x1-Karte passt mechanisch auch in einen x16-Slot, umgekehrt nicht.', shape: { x: 110, y: 300, w: 70, h: 14 } },
+  { id: 'chipset', name: 'Chipsatz', aufgabe: 'Verbindet die CPU mit SATA-Ports, zusätzlichen USB-Anschlüssen, weiteren PCIe-Lanes und Netzwerk.', wissen: 'Der Chipsatz bestimmt, welche Funktionen ein Mainboard bietet (z. B. Übertakten, Anzahl der Anschlüsse).', shape: { x: 400, y: 260, w: 70, h: 60, r: 4 } },
+  { id: 'sata', name: 'SATA-Anschlüsse', aufgabe: 'Für 2,5- und 3,5-Zoll-Festplatten und -SSDs sowie optische Laufwerke.', wissen: 'SATA III überträgt bis 6 Gbit/s. HDDs speichern magnetisch auf rotierenden Scheiben, SSDs in Flash-Speicher ohne bewegliche Teile.', shape: { x: 500, y: 230, w: 40, h: 90 } },
+  { id: 'bios', name: 'UEFI-/BIOS-Chip', aufgabe: 'Speichert die Firmware, die beim Einschalten die Hardware prüft (POST) und das Betriebssystem startet.', wissen: 'UEFI löst das klassische BIOS ab: GPT-Partitionierung (Datenträger über 2 TiB), Secure Boot, grafische Oberfläche.', shape: { x: 260, y: 340, w: 40, h: 26 } },
+  { id: 'cmos', name: 'CMOS-Batterie', aufgabe: 'Versorgt die Echtzeituhr und erhält die Firmware-Einstellungen, wenn der PC vom Strom getrennt ist.', wissen: 'Geht nach dem Ausschalten immer die Uhrzeit verloren, ist meist die Knopfzelle (CR2032) leer.', shape: { x: 200, y: 330, w: 36, h: 36, r: 18 } },
+  { id: 'front', name: 'Front-Panel-Header', aufgabe: 'Anschluss für Ein-/Aus-Taster, Reset, Power- und Festplatten-LED des Gehäuses.', wissen: 'Pinbelegung steht im Mainboard-Handbuch – bei falscher Belegung lässt sich der PC nicht einschalten.', shape: { x: 470, y: 360, w: 60, h: 18 } },
+];
+---
+
+<div class="lab-box hw" data-parts={JSON.stringify(parts.map(({ id, name }) => ({ id, name })))}>
+  <div class="seg" role="tablist" aria-label="Modus">
+    <button type="button" role="tab" aria-selected="true" data-mode="erkunden">Erkunden</button>
+    <button type="button" role="tab" aria-selected="false" data-mode="suchen">Suchspiel</button>
+  </div>
+  <p class="task small" aria-live="polite"></p>
+  <div class="hw-grid">
+    <svg viewBox="0 0 560 400" class="board" role="group" aria-label="Schematisches Mainboard">
+      <rect x="5" y="5" width="550" height="390" rx="10" class="pcb" />
+      {
+        parts.map((p) => (
+          <rect
+            class="part"
+            data-part={p.id}
+            x={p.shape.x}
+            y={p.shape.y}
+            width={p.shape.w}
+            height={p.shape.h}
+            rx={p.shape.r ?? 4}
+            tabindex="0"
+            role="button"
+            aria-label={p.name}
+          >
+            <title>{p.name}</title>
+          </rect>
+        ))
+      }
+      <g class="lbls" aria-hidden="true">
+        {parts.map((p) => <text x={p.shape.x + p.shape.w / 2} y={p.shape.y + p.shape.h / 2 + 4}>{kurz[p.id]}</text>)}
+      </g>
+      <g class="deco" aria-hidden="true">
+        <rect x="175" y="85" width="60" height="60" rx="3" />
+        <path d="M315 50v170M335 50v170M355 50v170" />
+        <path d="M120 269h220M120 307h50" />
+      </g>
+    </svg>
+    <div class="info" aria-live="polite">
+      {
+        parts.map((p) => (
+          <article data-info={p.id} hidden>
+            <h3>{p.name}</h3>
+            <p><strong>Aufgabe:</strong> {p.aufgabe}</p>
+            <p><strong>Prüfungswissen:</strong> {p.wissen}</p>
+          </article>
+        ))
+      }
+      <p class="placeholder muted">Klicke auf ein Bauteil des Mainboards.</p>
+    </div>
+  </div>
+  <p class="small muted note">Schematische Darstellung – Lage und Form der Bauteile unterscheiden sich je nach Mainboard.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.hw');
+  if (root) {
+    const parts = JSON.parse(root.dataset.parts!) as { id: string; name: string }[];
+    const task = root.querySelector<HTMLElement>('.task')!;
+    let mode = 'erkunden';
+    let target = '';
+    let found = 0;
+    let tries = 0;
+    let order: string[] = [];
+    const show = (id: string) => {
+      root.querySelectorAll<HTMLElement>('[data-info]').forEach((a) => (a.hidden = a.dataset.info !== id));
+      root.querySelector<HTMLElement>('.placeholder')!.hidden = true;
+      root.querySelectorAll('.part').forEach((p) => p.classList.toggle('sel', (p as SVGElement).dataset.part === id));
+    };
+    const nextTarget = () => {
+      if (!order.length) {
+        task.innerHTML = `<strong>Geschafft:</strong> alle ${parts.length} Bauteile gefunden, ${tries} Klicks insgesamt. Mit „Suchspiel“ startest du neu.`;
+        target = '';
+        return;
+      }
+      target = order.shift()!;
+      task.innerHTML = `Finde: <strong>${parts.find((p) => p.id === target)!.name}</strong> · ${found} von ${parts.length} gefunden`;
+    };
+    const startQuiz = () => {
+      order = parts.map((p) => p.id).sort(() => Math.random() - 0.5);
+      found = 0;
+      tries = 0;
+      root.querySelectorAll('.part').forEach((p) => p.classList.remove('done', 'wrong', 'sel'));
+      nextTarget();
+    };
+    const pick = (id: string) => {
+      if (mode === 'erkunden') return show(id);
+      if (!target) return;
+      tries++;
+      const el = root.querySelector(`.part[data-part="${id}"]`)!;
+      if (id === target) {
+        found++;
+        el.classList.add('done');
+        show(id);
+        nextTarget();
+      } else {
+        el.classList.add('wrong');
+        setTimeout(() => el.classList.remove('wrong'), 600);
+        task.innerHTML = `Das ist ${parts.find((p) => p.id === id)!.name}. Gesucht: <strong>${parts.find((p) => p.id === target)!.name}</strong>`;
+      }
+    };
+    root.querySelectorAll<SVGElement>('.part').forEach((p) => {
+      p.addEventListener('click', () => pick(p.dataset.part!));
+      p.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') {
+          e.preventDefault();
+          pick(p.dataset.part!);
+        }
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode!;
+        root.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        root.classList.toggle('quiz', mode === 'suchen');
+        if (mode === 'suchen') startQuiz();
+        else {
+          task.textContent = 'Klicke ein Bauteil an, um mehr zu erfahren.';
+          root.querySelectorAll('.part').forEach((p) => p.classList.remove('done', 'wrong'));
+        }
+      }),
+    );
+    task.textContent = 'Klicke ein Bauteil an, um mehr zu erfahren.';
+  }
+</script>
+
+<style>
+  .hw-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    margin-top: var(--space-3);
+  }
+  @media (min-width: 900px) {
+    .hw-grid {
+      grid-template-columns: 3fr 2fr;
+    }
+  }
+  .board {
+    width: 100%;
+    height: auto;
+  }
+  .pcb {
+    fill: color-mix(in srgb, var(--accent) 6%, var(--bg-sunken));
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+  }
+  .part {
+    fill: var(--surface-2);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: fill 0.15s, stroke 0.15s;
+  }
+  .part:hover,
+  .part:focus-visible {
+    stroke: var(--accent);
+    fill: var(--accent-soft);
+    outline: none;
+  }
+  .part:global(.sel) {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    fill: var(--accent-soft);
+  }
+  .part:global(.done) {
+    fill: var(--green-soft);
+    stroke: var(--green);
+  }
+  .part:global(.wrong) {
+    fill: var(--red-soft);
+    stroke: var(--red);
+  }
+  .lbls text {
+    fill: var(--text-muted);
+    font: 600 11px var(--font-sans);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  :global(.hw.quiz) .lbls {
+    display: none;
+  }
+  .deco {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  .info h3 {
+    font-size: 1rem;
+    margin: 0 0 var(--space-2);
+  }
+  .info p {
+    font-size: 0.92rem;
+  }
+  .task {
+    margin: var(--space-3) 0 0;
+    min-height: 1.4em;
+  }
+  .note {
+    margin: var(--space-3) 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part {
+      transition: none;
+    }
+  }
+</style>

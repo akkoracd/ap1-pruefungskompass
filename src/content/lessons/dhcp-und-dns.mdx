@@ -1,0 +1,157 @@
+---
+title: DHCP und DNS
+description: Automatische IP-Konfiguration mit DHCP (DORA, Lease, Reservierung, Relay) und Namensauflösung mit DNS (Hierarchie, Record-Typen, Caching, Diagnose).
+area: netzwerk
+topics: [dhcp, dns]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 25
+sources:
+  - title: RFC 2131 – Dynamic Host Configuration Protocol
+    url: https://www.rfc-editor.org/rfc/rfc2131
+  - title: RFC 1034 – Domain Names, Concepts and Facilities
+    url: https://www.rfc-editor.org/rfc/rfc1034
+  - title: RFC 1035 – Domain Names, Implementation and Specification
+    url: https://www.rfc-editor.org/rfc/rfc1035
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Damit ein neuer Arbeitsplatz „einfach funktioniert“, braucht er vier Angaben: IP-Adresse, Subnetzmaske, Default Gateway und DNS-Server. **DHCP** verteilt diese Konfiguration automatisch. **DNS** übersetzt anschließend Namen wie `intranet.firma.de` in IP-Adressen. Fällt einer der beiden Dienste aus, wirkt es für Anwender so, als sei „das Netz kaputt“ – deshalb gehören beide zu den wichtigsten Diensten im Support.
+
+## Grundlagen
+
+### Was DHCP verteilt
+
+| Angabe | Beispiel | DHCP-Option |
+|---|---|---|
+| IP-Adresse und Subnetzmaske | 192.168.1.57 / 255.255.255.0 | Adresse bzw. Option 1 |
+| Default Gateway | 192.168.1.1 | Option 3 (Router) |
+| DNS-Server | 192.168.1.10 | Option 6 |
+| Domänenname | firma.local | Option 15 |
+| Gültigkeitsdauer (Lease) | 8 Stunden | Option 51 |
+
+Der Administrator legt dafür auf dem DHCP-Server einen **Bereich** (Scope) fest, z. B. 192.168.1.100 bis 192.168.1.200, und kann Adressen **ausschließen** (für statisch konfigurierte Geräte) oder per MAC-Adresse fest **reservieren**.
+
+### Was DNS leistet
+
+Menschen merken sich Namen, Rechner arbeiten mit Adressen. DNS ist ein weltweit **verteiltes, hierarchisches** Verzeichnis. Statt einer zentralen Liste ist jeder Teil des Namensraums für sich zuständig.
+
+## Ausführliche Erklärung
+
+### Der DHCP-Ablauf: DORA
+
+<Figure caption="DORA: Discover, Offer, Request, Acknowledge. Client nutzt UDP-Port 68, Server UDP-Port 67.">
+<svg viewBox="0 0 640 260" width="640" role="img" aria-label="Sequenzdiagramm des DHCP-Ablaufs zwischen Client und Server">
+  <style>{`.l{stroke:var(--border-strong);stroke-width:2} .t{fill:var(--text);font:600 13px var(--font-sans)} .s{fill:var(--text-muted);font:12px var(--font-sans)} .a{stroke:var(--accent);stroke-width:2;marker-end:url(#ar)} .b{stroke:var(--amber);stroke-width:2;marker-end:url(#ab)}`}</style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--accent)"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--amber)"/></marker>
+  </defs>
+  <text x="110" y="24" class="t" text-anchor="middle">Client</text>
+  <text x="530" y="24" class="t" text-anchor="middle">DHCP-Server</text>
+  <line x1="110" y1="34" x2="110" y2="250" class="l"/>
+  <line x1="530" y1="34" x2="530" y2="250" class="l"/>
+  <line x1="112" y1="70" x2="526" y2="70" class="a"/>
+  <text x="320" y="62" class="s" text-anchor="middle">1. DHCPDISCOVER (Broadcast) – „Gibt es einen DHCP-Server?“</text>
+  <line x1="528" y1="120" x2="114" y2="120" class="b"/>
+  <text x="320" y="112" class="s" text-anchor="middle">2. DHCPOFFER – „Du kannst 192.168.1.57 haben“</text>
+  <line x1="112" y1="170" x2="526" y2="170" class="a"/>
+  <text x="320" y="162" class="s" text-anchor="middle">3. DHCPREQUEST (Broadcast) – „Ich nehme das Angebot“</text>
+  <line x1="528" y1="220" x2="114" y2="220" class="b"/>
+  <text x="320" y="212" class="s" text-anchor="middle">4. DHCPACK – „Bestätigt, Lease 8 Stunden“</text>
+</svg>
+</Figure>
+
+1. **Discover:** Der Client hat noch keine Adresse und sendet einen Broadcast.
+2. **Offer:** Ein oder mehrere Server bieten eine Adresse samt Optionen an.
+3. **Request:** Der Client wählt ein Angebot und fordert es an – wieder als Broadcast, damit auch andere Server erfahren, dass ihr Angebot abgelehnt wurde.
+4. **Acknowledge:** Der Server bestätigt. Erst jetzt nutzt der Client die Adresse.
+
+### Lease und Verlängerung
+
+Die Adresse wird nur **geliehen**. Nach der Hälfte der Lease-Zeit (T1) versucht der Client, sie beim selben Server zu verlängern; gelingt das nicht, fragt er bei 87,5 % (T2) jeden erreichbaren Server. Läuft die Lease ab, muss er die Adresse aufgeben. Unter Windows: `ipconfig /release` gibt die Adresse ab, `ipconfig /renew` startet die Anfrage neu, `ipconfig /all` zeigt Lease-Daten und DHCP-Server.
+
+### DHCP über Netzgrenzen: Relay
+
+Weil Discover ein Broadcast ist, erreicht er keinen Server in einem anderen Subnetz. Ein **DHCP-Relay-Agent** (meist auf dem Router konfiguriert) nimmt die Broadcasts entgegen und leitet sie gezielt an den zentralen DHCP-Server weiter.
+
+<Callout type="merke">
+Antwortet kein DHCP-Server, vergibt Windows sich selbst eine **APIPA-Adresse** aus 169.254.0.0/16. Damit ist nur Kommunikation mit anderen APIPA-Geräten im selben Segment möglich – ein klares Diagnosesignal für ein DHCP-Problem.
+</Callout>
+
+### Die DNS-Hierarchie
+
+Ein vollständiger Domainname (FQDN) wird von rechts nach links gelesen: `www.beispiel.de.`
+
+- `.` – die **Root**-Ebene (der abschließende Punkt wird meist weggelassen)
+- `de` – **Top-Level-Domain** (TLD)
+- `beispiel` – **Second-Level-Domain**
+- `www` – Hostname bzw. Subdomain
+
+### Ablauf einer Namensauflösung
+
+1. Der Client prüft seinen eigenen Cache und die `hosts`-Datei.
+2. Er fragt seinen konfigurierten DNS-Server (Resolver) **rekursiv**: „Liefere mir bitte die fertige Antwort.“
+3. Kennt der Resolver die Antwort nicht aus dem Cache, fragt er **iterativ**: zuerst einen Root-Server (Verweis auf die `.de`-Server), dann den TLD-Server (Verweis auf den zuständigen Nameserver von `beispiel.de`), schließlich den **autoritativen** Nameserver, der die Antwort liefert.
+4. Der Resolver speichert die Antwort für die Dauer ihrer **TTL** und gibt sie an den Client zurück.
+
+DNS nutzt **Port 53**, für normale Anfragen meist UDP, bei großen Antworten und Zonentransfers TCP.
+
+### Wichtige Record-Typen
+
+| Typ | Zweck | Beispiel |
+|---|---|---|
+| A | Name → IPv4-Adresse | www → 198.51.100.20 |
+| AAAA | Name → IPv6-Adresse | www → 2001:db8::20 |
+| CNAME | Alias auf einen anderen Namen | intranet → srv01.firma.de |
+| MX | Mailserver der Domain (mit Priorität) | 10 mail.firma.de |
+| NS | zuständige Nameserver der Zone | ns1.provider.de |
+| PTR | Rückwärtsauflösung: IP → Name | 20.100.51.198.in-addr.arpa → www |
+| TXT | Freitext, z. B. SPF-Einträge | v=spf1 … |
+| SOA | Verwaltungsangaben der Zone | Seriennummer, Zeiten |
+
+## Praxisbeispiel: Diagnose
+
+Ein Anwender kann `https://intranet` nicht öffnen, die Seite `https://198.51.100.20` aber schon. Damit ist klar: Netzwerk und Webserver funktionieren, die **Namensauflösung** nicht.
+
+```text
+C:\> nslookup intranet
+Server:   dc01.firma.local
+Address:  192.168.1.10
+*** dc01.firma.local wurde intranet nicht gefunden: Non-existent domain
+```
+
+Mögliche Ursachen: fehlender A-Record oder CNAME, falscher DNS-Server in der IP-Konfiguration (z. B. ein öffentlicher DNS statt des internen) oder ein veralteter Cacheeintrag. Nach einer Korrektur am Server hilft auf dem Client `ipconfig /flushdns`.
+
+## Prüfungsrelevanz
+
+DNS und DHCP sind im Prüfungskatalog ausdrücklich bei den Netzwerkprotokollen und bei der Netzwerkanbindung (IP-Konfiguration, DHCP) genannt. Beliebt sind der DORA-Ablauf, die Zuordnung von Record-Typen, Diagnose mit `ipconfig` und `nslookup` sowie Szenarien mit APIPA-Adressen. Den DORA-Ablauf und eine DNS-Auflösung kannst du im [IT-Labor](/labor/dns-dhcp) Schritt für Schritt verfolgen.
+
+## Typische Prüfungsfragen
+
+- Beschreiben Sie die vier Schritte, mit denen ein Client per DHCP eine Adresse erhält.
+- Ein PC zeigt die Adresse 169.254.33.7. Erläutern Sie die Ursache und zwei Prüfschritte.
+- Welcher DNS-Record wird für den Mailserver einer Domain benötigt?
+- Erklären Sie den Unterschied zwischen rekursiver und iterativer DNS-Anfrage.
+- Warum benötigt ein DHCP-Server in einem anderen Subnetz einen Relay-Agenten?
+
+## Häufige Fehler
+
+- **DHCP-Reservierung mit statischer Konfiguration verwechseln:** Bei der Reservierung bleibt der Client auf DHCP, erhält aber immer dieselbe Adresse.
+- **Ports verwechseln:** DHCP 67 (Server) und 68 (Client), DNS 53.
+- **A und AAAA vertauschen:** AAAA ist IPv6.
+- **CNAME auf eine IP-Adresse zeigen lassen** – ein CNAME verweist immer auf einen Namen.
+- **„DNS vergibt IP-Adressen“** – das macht DHCP.
+
+## Zusammenfassung
+
+- DHCP verteilt IP-Adresse, Maske, Gateway und DNS-Server automatisch: Discover, Offer, Request, Acknowledge.
+- Adressen sind geliehen (Lease) und werden ab 50 % der Laufzeit verlängert.
+- Ohne DHCP-Antwort entsteht eine APIPA-Adresse 169.254.x.x.
+- DNS löst Namen hierarchisch auf (Root → TLD → autoritativer Server) und cached Antworten für die TTL.
+- Wichtige Records: A, AAAA, CNAME, MX, NS, PTR.

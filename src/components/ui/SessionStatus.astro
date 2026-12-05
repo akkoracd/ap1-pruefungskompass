@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  status: string;
+  analyzed?: boolean;
+}
+const { status, analyzed = false } = Astro.props;
+---
+
+{
+  analyzed ? (
+    <span class="badge badge-green"><Icon name="chart-column" size={13} /> Metadaten ausgewertet</span>
+  ) : status === 'nicht-enthalten' ? (
+    <span class="badge" title="Die Prüfung hat stattgefunden, das Original ist urheberrechtlich geschützt"><Icon name="file-lock-2" size={13} /> Original nicht enthalten</span>
+  ) : (
+    <span class="badge badge-amber">Keine AP1</span>
+  )
+}

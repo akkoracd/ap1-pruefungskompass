@@ -1,0 +1,126 @@
+---
+title: Incident Management, Support-Level und SLA
+description: ITIL-Grundbegriffe Incident, Problem, Change und Service Request, Priorisierung, Support-Level, Ticketsysteme und SLAs mit Verfügbarkeitsberechnung.
+area: service
+topics: [incident-management, sla, support, ticketsystem, itil, problem-management, change-management, service-request]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: AXELOS / PeopleCert – ITIL 4 Foundation (Begriffe Incident, Problem, Change, Service Request)
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Im IT-Support gehen täglich Meldungen ein: Drucker druckt nicht, neues Passwort nötig, Server langsam, Software soll installiert werden. Damit nichts verloren geht und das Wichtigste zuerst bearbeitet wird, arbeiten IT-Abteilungen und Dienstleister nach festgelegten **Prozessen**. Das verbreitetste Rahmenwerk dafür ist **ITIL**. Was der Kunde konkret erwarten darf, regelt das **Service Level Agreement (SLA)**.
+
+## Grundlagen
+
+### Vier Begriffe, die man sauber trennen muss
+
+| Begriff | Bedeutung | Beispiel |
+|---|---|---|
+| **Incident (Störung)** | ungeplante Unterbrechung oder Qualitätsminderung eines Services | „Outlook startet nicht.“ |
+| **Problem** | (unbekannte) **Ursache** eines oder mehrerer Incidents | Ein fehlerhaftes Update lässt Outlook bei 40 Nutzern abstürzen. |
+| **Service Request** | Standardanfrage, keine Störung | neues Passwort, Softwareinstallation aus dem Katalog, neuer Monitor |
+| **Change** | geplante Änderung an der IT-Infrastruktur | Umstellung auf eine neue Office-Version |
+
+<Callout type="merke">
+**Incident Management** will den Service so **schnell wie möglich wiederherstellen** – notfalls mit einem Workaround. **Problem Management** sucht die **Ursache** und beseitigt sie dauerhaft, damit der Incident nicht wiederkommt.
+</Callout>
+
+### Support-Level
+
+- **1st Level Support (Service Desk):** zentrale Anlaufstelle (Single Point of Contact). Nimmt Meldungen an, erfasst Tickets, löst Standardfälle (Passwort, bekannte Fehler) und leitet weiter.
+- **2nd Level Support:** Fachspezialisten für komplexere Fälle (z. B. Netzwerk- oder Serveradministration), oft mit Vor-Ort-Einsatz.
+- **3rd Level Support:** Hersteller, Entwickler oder externe Experten, z. B. für Softwarefehler.
+
+Die Weitergabe an eine höhere Fachstufe heißt **funktionale Eskalation**. Die Einbindung von Vorgesetzten (z. B. bei drohender SLA-Verletzung) heißt **hierarchische Eskalation**.
+
+## Ausführliche Erklärung
+
+### Der Ablauf eines Incidents
+
+1. **Erfassung** im Ticketsystem (Wer? Was? Seit wann? Welches Gerät? Fehlermeldung?)
+2. **Klassifizierung und Priorisierung**
+3. **Erstdiagnose** im 1st Level, ggf. Lösung über die Wissensdatenbank
+4. **Eskalation** an 2nd/3rd Level, falls nötig
+5. **Lösung und Wiederherstellung**
+6. **Abschluss** – nach Rückmeldung des Anwenders, mit Dokumentation der Lösung
+
+### Priorität = Auswirkung × Dringlichkeit
+
+- **Auswirkung (Impact):** Wie viele Personen oder wie wichtige Prozesse sind betroffen?
+- **Dringlichkeit (Urgency):** Wie schnell entsteht Schaden bzw. wie schnell wird die Lösung gebraucht?
+
+| Auswirkung ↓ / Dringlichkeit → | hoch | mittel | niedrig |
+|---|---|---|---|
+| **hoch** (ganze Abteilung, Kernprozess) | 1 – kritisch | 2 – hoch | 3 – mittel |
+| **mittel** (Gruppe von Nutzern) | 2 – hoch | 3 – mittel | 4 – niedrig |
+| **niedrig** (einzelner Nutzer) | 3 – mittel | 4 – niedrig | 5 – sehr niedrig |
+
+Beispiel: Der Kassenserver eines Ladens fällt am Samstagvormittag aus → hohe Auswirkung, hohe Dringlichkeit → **Priorität 1**. Ein einzelner Mitarbeiter wünscht ein anderes Hintergrundbild → Service Request mit niedriger Priorität.
+
+### Ticketsysteme
+
+Ein Ticketsystem (z. B. OTRS/Znuny, Jira Service Management, Zammad) sorgt dafür, dass jede Anfrage **nachvollziehbar** bearbeitet wird: eindeutige Ticketnummer, Status (neu, in Bearbeitung, wartend, gelöst, geschlossen), Zuständigkeit, Priorität, Zeitstempel und Verlauf. Aus den Daten lassen sich Kennzahlen gewinnen (z. B. durchschnittliche Lösungszeit, Erstlösungsquote) und SLA-Verletzungen erkennen. Eine **Wissensdatenbank** hält Lösungen für wiederkehrende Fehler fest.
+
+### Service Level Agreement
+
+Ein SLA ist eine Vereinbarung zwischen Dienstleister und Kunde über **messbare** Leistungsziele. Typische Inhalte:
+
+- Leistungsbeschreibung (welche Services sind enthalten?)
+- **Servicezeiten** (z. B. Mo–Fr 8–18 Uhr oder 24/7)
+- **Reaktionszeit** (bis wann beginnt die Bearbeitung?) und **Lösungs- bzw. Wiederherstellungszeit**, meist je Priorität
+- **Verfügbarkeit** in Prozent
+- Ansprechpartner, Eskalationswege, Berichtswesen (Reporting)
+- Folgen bei Nichteinhaltung (z. B. Gutschriften, Vertragsstrafen)
+
+Vor dem SLA formuliert der Kunde seine Anforderungen als **Service Level Requirements (SLR)**. Interne Vereinbarungen zwischen Abteilungen eines Dienstleisters heißen **Operational Level Agreements (OLA)**.
+
+### Verfügbarkeit berechnen
+
+Verfügbarkeit = (vereinbarte Servicezeit − Ausfallzeit) / vereinbarte Servicezeit · 100 %
+
+**Beispiel 1:** 99,9 % Verfügbarkeit bei 24/7-Betrieb über ein Jahr (8760 h): erlaubte Ausfallzeit = 0,1 % · 8760 h = **8,76 h** pro Jahr.
+
+**Beispiel 2:** Servicezeit Mo–Fr 8–18 Uhr = 50 h pro Woche. In einer Woche fällt der Dienst 45 Minuten aus. Verfügbarkeit = (50 h − 0,75 h) / 50 h = **98,5 %**. Bei vereinbarten 99 % (erlaubt: 0,5 h) ist das SLA verletzt.
+
+<Callout type="pruefung">
+Achte darauf, **auf welchen Zeitraum** sich die Verfügbarkeit bezieht (Woche, Monat, Jahr) und ob die gesamte Zeit (24/7) oder nur die vereinbarte Servicezeit zählt. Ausfälle außerhalb der Servicezeit zählen in der Regel nicht.
+</Callout>
+
+## Praxisbeispiel
+
+Montag, 8:10 Uhr: Fünf Mitarbeitende der Buchhaltung melden, dass die Finanzsoftware nicht startet. Der Service Desk erfasst ein Ticket, verknüpft die fünf Meldungen und stuft es als **Priorität 2** ein (Auswirkung mittel – eine Abteilung; Dringlichkeit hoch – Monatsabschluss). Ein bekannter Workaround aus der Wissensdatenbank (Start über die Terminalserver-Version) stellt den Betrieb um 8:40 Uhr wieder her – der Incident ist damit gelöst. Parallel wird ein **Problem** angelegt: Die Ursache ist ein am Wochenende verteiltes Update. Die dauerhafte Lösung (Update-Rücknahme bzw. Hersteller-Patch) wird als **Change** geplant, getestet und freigegeben.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt Kundenkommunikation, Fehler- und Störungsmanagement, Supportanfragen, Bearbeitungsstatus (Ticketsystem) sowie SLA als Vertragsbestandteil. Typische Aufgaben: Begriffe abgrenzen, Prioritäten begründen, Support-Level beschreiben, Verfügbarkeiten berechnen und SLA-Inhalte nennen.
+
+## Typische Prüfungsfragen
+
+- Grenzen Sie Incident und Problem voneinander ab.
+- Ordnen Sie die Meldungen „Passwort vergessen“, „Server ausgefallen“, „Monitor gewünscht“ einer Kategorie und Priorität zu.
+- Berechnen Sie die zulässige Ausfallzeit bei 99,5 % Verfügbarkeit und einer Servicezeit von 60 Stunden pro Woche.
+- Nennen Sie vier Inhalte eines SLA.
+- Beschreiben Sie die Aufgaben des 1st Level Supports.
+
+## Häufige Fehler
+
+- **Incident und Problem gleichsetzen.**
+- **Jede Anfrage als Störung behandeln** – ein Passwortreset ist ein Service Request.
+- **Priorität nur nach Lautstärke des Anrufers** vergeben statt nach Auswirkung und Dringlichkeit.
+- **Reaktionszeit mit Lösungszeit verwechseln.**
+- **Verfügbarkeit auf 24/7 rechnen**, obwohl nur Servicezeiten vereinbart sind.
+
+## Zusammenfassung
+
+- Incident = Störung (schnell beheben), Problem = Ursache (dauerhaft beseitigen), Service Request = Standardanfrage, Change = geplante Änderung.
+- Priorität ergibt sich aus Auswirkung und Dringlichkeit.
+- 1st Level (Service Desk), 2nd Level (Spezialisten), 3rd Level (Hersteller/Entwickler); funktionale und hierarchische Eskalation.
+- SLA: Servicezeiten, Reaktions- und Lösungszeiten, Verfügbarkeit, Reporting, Sanktionen.
+- Verfügbarkeit = (Servicezeit − Ausfallzeit) / Servicezeit.

@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+---
+
+<BaseLayout
+  title="Über das Projekt"
+  description={`${site.name}: Ziele, Qualitätsregeln, Quellen, verwendete Open-Source-Lizenzen und Hinweise zum Urheberrecht.`}
+  breadcrumbs={[{ label: 'Über das Projekt', href: '/ueber' }]}
+>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Über das Projekt</p>
+      <h1>Ein kostenloses Lernsystem für die AP1</h1>
+      <p class="lead">
+        Ziel ist, dass sich Auszubildende der IT-Berufe ohne kostenpflichtige Zusatzmaterialien vollständig auf Teil 1 der Abschlussprüfung vorbereiten können.
+      </p>
+    </header>
+
+    <section>
+      <h2>Qualitätsregeln</h2>
+      <ul>
+        <li><strong>Keine erfundenen Originalprüfungen.</strong> Jede Aufgabe auf dieser Website ist selbst erstellt und trägt den Hinweis „Eigene Übungsaufgabe“.</li>
+        <li><strong>Keine erfundenen Statistiken.</strong> Die Themengewichtung wird nur aus tatsächlich erfassten Prüfungsdaten berechnet und nennt immer ihre Datenbasis.</li>
+        <li><strong>Nachvollziehbare Lösungen.</strong> Jede Aufgabe hat eine Musterlösung mit Rechen- bzw. Begründungsweg. Rechenlogik (Subnetting, Notenschlüssel, Statistik) ist mit automatisierten Tests abgesichert.</li>
+        <li><strong>Quellenangaben.</strong> Offizielle Angaben (Prüfungsdauer, Gewichtung, Notenschlüssel, Rechtsgrundlagen) sind mit Quellen belegt. Lernkapitel tragen einen Prüfstatus und ein Datum.</li>
+        <li><strong>Kennzeichnung von Unsicherheiten.</strong> Wo Angaben regional abweichen können (z. B. eigene Aufgabensätze in Baden-Württemberg), steht das dabei.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Unabhängigkeit</h2>
+      <p>
+        Dieses Projekt ist kein Angebot der Industrie- und Handelskammern, der DIHK oder der ZPA Nord-West. „IHK“ wird ausschließlich beschreibend verwendet.
+        Originalprüfungen und der offizielle Prüfungskatalog sind urheberrechtlich geschützt und beim u-form Verlag erhältlich.
+      </p>
+    </section>
+
+    <section id="quellen">
+      <h2>Quellen und Lizenzen</h2>
+      <h3>Offizielle Grundlagen</h3>
+      <ul>
+        <li><a href="https://www.gesetze-im-internet.de/fiausbv/" rel="noopener">Fachinformatiker-Ausbildungsverordnung (FIAusbV) vom 28. Februar 2020</a></li>
+        <li>Informationen der IHKs zu Prüfungsaufbau und Notenschlüssel (siehe <a href="/ap1">AP1-Übersicht</a>)</li>
+        <li><a href="https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html" rel="noopener">BSI IT-Grundschutz</a></li>
+      </ul>
+      <h3>Externe, nicht-amtliche Quellen</h3>
+      <ul>
+        <li>
+          IT-Berufe-Podcast (Stefan Macke): <a href="https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/moegliche-themen-von-teil-1-der-gestreckten-abschlusspruefung-gap-in-den-it-berufen/" rel="noopener">Mögliche Themen von Teil 1 der GAP</a> – genutzt zur Prüfung des Themenkatalogs auf Lücken; Text nicht übernommen.
+        </li>
+        <li>
+          IT-Berufe-Podcast: <a href="https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/themen-der-schriftlichen-ihk-pruefungen-der-it-berufe/#ap1_themen_punkte" rel="noopener">Themen der schriftlichen IHK-Prüfungen – AP1</a> – Häufigkeiten und Punktsummen im <a href="/ap1/themen-radar">Themen-Radar</a>, unverändert übernommen und als externe Auswertung gekennzeichnet. Prüfungsaufgaben wurden nicht übernommen.
+        </li>
+      </ul>
+      <h3>Verwendete Open-Source-Software</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Komponente</th><th>Zweck</th><th>Lizenz</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://astro.build" rel="noopener">Astro</a></td><td>Statische Website, Content Collections</td><td>MIT</td></tr>
+            <tr><td><a href="https://lucide.dev" rel="noopener">Lucide</a></td><td>Icons</td><td>ISC</td></tr>
+            <tr><td><a href="https://github.com/IBM/plex" rel="noopener">IBM Plex Sans, Serif, Mono</a> (über Fontsource)</td><td>Schriften, lokal eingebunden</td><td>SIL Open Font License 1.1</td></tr>
+            <tr><td><a href="https://zod.dev" rel="noopener">Zod</a></td><td>Validierung der Inhaltsdaten</td><td>MIT</td></tr>
+            <tr><td><a href="https://marked.js.org" rel="noopener">marked</a></td><td>Markdown in Aufgaben</td><td>MIT</td></tr>
+            <tr><td><a href="https://vitest.dev" rel="noopener">Vitest</a></td><td>Automatisierte Tests</td><td>MIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Schriften werden lokal ausgeliefert – es werden keine Daten an Google Fonts oder andere Drittanbieter übertragen.</p>
+    </section>
+
+    <section>
+      <h2>Datenschutz</h2>
+      <p>
+        Die Website setzt keine Cookies, nutzt kein Tracking und lädt keine externen Ressourcen. Lernfortschritt und Einstellungen werden ausschließlich im
+        localStorage deines Browsers gespeichert und können auf der Seite <a href="/fortschritt">Lernfortschritt</a> exportiert oder gelöscht werden.
+      </p>
+    </section>
+
+    <section>
+      <h2>Fehler melden</h2>
+      <p>
+        Fachliche Fehler sind das Wichtigste, was gemeldet werden kann. Bitte nenne die URL, die betroffene Stelle und – wenn möglich – eine Quelle. Der
+        Meldeweg (z. B. ein Issue-Tracker) wird mit der Veröffentlichung ergänzt.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 48rem;
+  }
+  section {
+    margin-bottom: var(--space-7);
+  }
+  ul {
+    padding-left: 1.2rem;
+  }
+  li {
+    margin-bottom: 0.4rem;
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+</style>

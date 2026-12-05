@@ -1,0 +1,128 @@
+---
+title: Geräteklassen, Schnittstellen und Peripherie
+description: Desktop, Notebook, Thin Client und Server unterscheiden, USB, Thunderbolt, HDMI und DisplayPort mit Daisy Chaining einordnen sowie Drucker, Scanner und RFID auswählen.
+area: hardware
+topics: [schnittstellen, peripherie, drucker-scanner, server-client]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 25
+sources:
+  - title: USB Implementers Forum – USB Data Performance Language Usage Guidelines
+    url: https://www.usb.org/
+  - title: VESA – DisplayPort Standard (Multi-Stream Transport)
+    url: https://vesa.org/displayport-developer/
+  - title: HDMI Licensing Administrator – HDMI 2.1b Specification Overview
+    url: https://www.hdmi.org/
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Ein Architekturbüro richtet neue Arbeitsplätze ein: Die Zeichnerinnen brauchen zwei große Monitore, die Projektleiter ein leichtes Notebook mit einem einzigen Kabel zur Dockingstation, am Empfang genügt ein günstiges Gerät, das zentral verwaltet wird. Dazu ein Drucker für Pläne und einer für Etiketten. Die passende **Geräteklasse**, die richtigen **Schnittstellen** und die passende **Peripherie** auszuwählen und zu begründen, ist laut externer Auswertung im Cluster Hardware ein Dauerthema der AP1 (z. B. Monitoranschlüsse, USB, Daisy Chaining, Peripherieanschlüsse, Geräteklassen).
+
+## Grundlagen
+
+### Geräteklassen
+
+| Klasse | Merkmale | Typischer Einsatz |
+|---|---|---|
+| **Desktop-PC** | leistungsfähig, erweiterbar, günstig je Leistung, ortsgebunden | Büro, Sachbearbeitung |
+| **Workstation** | starke CPU/GPU, viel RAM, ECC-Speicher, zertifizierte Treiber | CAD, Videoschnitt, Simulation |
+| **Notebook** | mobil, Akku, weniger erweiterbar, teurer je Leistung | Außendienst, Homeoffice |
+| **Tablet / Convertible** | Touch, sehr mobil, eingeschränkte Software | Präsentation, Außendienst, Lager |
+| **Thin Client** | wenig eigene Leistung, Anwendungen laufen auf einem Server (Terminalserver, VDI); zentral verwaltet, sparsam, langlebig | Empfang, Callcenter, Schulungsräume |
+| **Fat Client** | vollwertiger Rechner mit lokal installierten Programmen | Standardarbeitsplatz |
+| **Server** | Dauerbetrieb, redundante Netzteile und Lüfter, Fernwartung (BMC/IPMI), Bauform Tower, **Rack (19 Zoll, Höhe in HE)** oder Blade | Dateien, Datenbanken, Virtualisierung |
+
+### Schnittstellen im Überblick
+
+| Schnittstelle | Datenrate (brutto, max.) | Besonderheit |
+|---|---|---|
+| **USB 2.0** | 480 Mbit/s | Tastatur, Maus, einfache Geräte |
+| **USB 3.2 Gen 1** (früher USB 3.0) | 5 Gbit/s | externe Festplatten |
+| **USB 3.2 Gen 2** | 10 Gbit/s | schnelle SSDs |
+| **USB 3.2 Gen 2x2** | 20 Gbit/s | nur über USB-C |
+| **USB4** | 20 / 40 Gbit/s (Version 2.0: 80 Gbit/s) | Bild, Daten, Strom über USB-C |
+| **Thunderbolt 3 / 4** | 40 Gbit/s | USB-C-Stecker, Daisy Chaining, eGPU, Docks |
+| **HDMI 2.0 / 2.1** | 18 / 48 Gbit/s | TV, Beamer, Monitore; **kein Daisy Chaining** |
+| **DisplayPort 1.2 / 1.4 / 2.1** | 21,6 / 32,4 / bis 80 Gbit/s | **MST** ermöglicht mehrere Monitore an einem Anschluss |
+| **DVI** | digital (DVI-D), teils analog (DVI-I) | ältere Monitore |
+| **VGA** | analog | veraltet, Bildqualität sinkt mit Kabellänge |
+
+<Callout type="merke">
+**USB-C ist eine Steckerform, keine Geschwindigkeit.** Hinter einer USB-C-Buchse kann USB 2.0 mit 480 Mbit/s stecken – oder Thunderbolt mit 40 Gbit/s, Bildausgabe und Stromversorgung per **USB Power Delivery** (bis 100 W, mit Extended Power Range bis 240 W). Entscheidend sind Spezifikation und Kennzeichnung von Anschluss **und** Kabel.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Daisy Chaining
+
+Beim **Daisy Chaining** werden Geräte **hintereinander** an einen einzigen Anschluss des Rechners gehängt: Rechner → Monitor 1 → Monitor 2. Möglich ist das mit **DisplayPort ab Version 1.2 (Multi-Stream Transport, MST)** und mit **Thunderbolt** (bis zu sechs Geräte in Reihe). Voraussetzungen: Der erste Monitor braucht einen **DisplayPort-Ausgang** (DP-Out), Grafikkarte und Treiber müssen MST unterstützen, und die Bandbreite muss für alle Monitore zusammen reichen. HDMI kennt kein Daisy Chaining.
+
+<Figure caption="Daisy Chaining: ein Kabel vom Notebook zum ersten Monitor, von dessen DP-Ausgang weiter zum zweiten Monitor.">
+<svg viewBox="0 0 640 140" width="640" role="img" aria-label="Notebook verbunden per USB-C oder DisplayPort mit Monitor 1, dieser per DP-Out mit Monitor 2">
+  <style>{`.d{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .m{fill:var(--amber);font:11px var(--font-mono);text-anchor:middle} .l{stroke:var(--amber);stroke-width:2.5}`}</style>
+  <rect x="20" y="60" width="120" height="60" rx="6" class="d"/><text x="80" y="95" class="t">Notebook</text>
+  <rect x="250" y="20" width="140" height="90" rx="6" class="d"/><text x="320" y="70" class="t">Monitor 1</text>
+  <rect x="490" y="20" width="140" height="90" rx="6" class="d"/><text x="560" y="70" class="t">Monitor 2</text>
+  <path d="M140 90H250M390 65H490" class="l"/>
+  <text x="195" y="82" class="m">DP / USB-C (DP Alt)</text><text x="440" y="57" class="m">DP-Out → DP-In</text>
+</svg>
+</Figure>
+
+### Monitoranschlüsse auswählen
+
+- **Auflösung und Bildwiederholrate** bestimmen die nötige Bandbreite: 4K mit 60 Hz braucht mindestens HDMI 2.0 oder DisplayPort 1.2.
+- **Kabellänge** und **Adapter**: Aktive Adapter wandeln Signale um (z. B. DisplayPort → HDMI); passiv geht das nur, wenn der Ausgang „DP++“ unterstützt.
+- **Ein-Kabel-Lösung**: Monitor mit USB-C/Thunderbolt-Eingang liefert Bild, USB-Hub, Netzwerk und Ladestrom für das Notebook.
+- **Kopierschutz** (HDCP) kann bei alten Adaptern zu schwarzem Bild führen.
+
+### Drucker und Scanner
+
+| Drucktechnik | Prinzip | Stärken | Schwächen |
+|---|---|---|---|
+| **Laser** | Toner wird elektrostatisch übertragen und eingebrannt | schnell, günstige Seitenkosten bei viel Text, wischfest | Feinstaub, Anschaffung, Aufwärmzeit |
+| **Tintenstrahl** | Tintentropfen werden aufs Papier gespritzt | Fotos, Farbe, günstig in der Anschaffung | teure Tinte, Eintrocknen bei seltener Nutzung |
+| **Thermo** | Wärme schwärzt Spezialpapier (Thermodirekt) bzw. überträgt Farbe von einem Band (Thermotransfer) | Etiketten, Kassenbons, leise, wartungsarm | Thermodirektdruck verblasst |
+| **Nadel (Matrix)** | Nadeln schlagen durch ein Farbband | Durchschläge (Mehrfachformulare) | laut, langsam |
+
+Wichtige Kennzahlen: Druckgeschwindigkeit (Seiten pro Minute), Auflösung (dpi), **Kosten pro Seite**, Monatsvolumen (Duty Cycle), Duplex, Netzwerk und Sicherheitsfunktionen (Druck erst nach Anmeldung am Gerät – „Follow-me-Printing“). Bei Scannern zählen Auflösung, Farbtiefe, automatischer Einzug (ADF), Duplex und OCR.
+
+### Barcode, QR-Code und RFID
+
+- **Barcode / QR-Code** werden optisch gelesen, brauchen Sichtkontakt, sind billig gedruckt (Aufbau und Fehlerkorrektur im Kapitel [Zeichencodierung](/lernen/zeichencodierung-kompression-dateiformate)).
+- **RFID** (Radio Frequency Identification) liest Transponder per Funk: **ohne Sichtkontakt**, mehrere gleichzeitig (Pulkerfassung), passive Tags ohne Batterie. Einsatz: Inventur, Zutrittskarten, Lager. **NFC** ist eine RFID-Variante für sehr kurze Distanzen (wenige Zentimeter), z. B. kontaktloses Bezahlen.
+
+## Praxisbeispiel
+
+Das Architekturbüro bekommt: Workstations mit Grafikkarte und zwei 27-Zoll-4K-Monitoren per DisplayPort-Daisy-Chain für die Zeichnerinnen; Notebooks mit Thunderbolt-Dock für die Projektleiter (ein Kabel für Bild, Netzwerk, USB und Laden); Thin Clients am Empfang; einen Großformat-Tintenstrahldrucker für Pläne und einen Thermotransfer-Etikettendrucker für das Planarchiv. RFID-Tags an den Plänen erleichtern die Inventur.
+
+## Prüfungsrelevanz
+
+Laut [Themen-Radar](/ap1/themen-radar) ist Hardware der punktstärkste Cluster der AP1. Monitoranschlüsse, Daisy Chaining, USB, Peripherieanschlüsse, Geräteklassen und RFID kamen jeweils vor. Gefragt wird meist eine begründete Auswahl für ein Szenario.
+
+## Typische Prüfungsfragen
+
+- Nennen Sie zwei Schnittstellen, über die zwei Monitore an einem Anschluss betrieben werden können.
+- Erläutern Sie den Begriff Daisy Chaining.
+- Beurteilen Sie, ob ein Thin Client für den Empfang geeignet ist.
+- Vergleichen Sie Laser- und Tintenstrahldrucker für das beschriebene Druckaufkommen.
+- Nennen Sie zwei Vorteile von RFID gegenüber Barcodes.
+
+## Häufige Fehler
+
+- **USB-C mit einer Geschwindigkeit** gleichsetzen.
+- **HDMI für Daisy Chaining** vorschlagen.
+- **Bit und Byte** verwechseln: 10 Gbit/s sind höchstens 1,25 GB/s.
+- **Thin Client als „langsamen PC“** abtun, ohne die zentrale Verwaltung zu nennen.
+- **Druckerkosten nur nach Anschaffungspreis** beurteilen.
+
+## Zusammenfassung
+
+- Geräteklasse nach Einsatz wählen: Desktop, Workstation, Notebook, Tablet, Thin Client, Server.
+- USB-C ist eine Steckerform; Datenrate hängt von USB-Version oder Thunderbolt ab.
+- Daisy Chaining mit DisplayPort MST (ab 1.2) oder Thunderbolt – nicht mit HDMI.
+- Drucker nach Druckbild, Volumen und Seitenkosten auswählen; RFID liest ohne Sichtkontakt.

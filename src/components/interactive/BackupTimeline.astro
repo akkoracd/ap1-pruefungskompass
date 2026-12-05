@@ -1,0 +1,209 @@
+---
+/**
+ * Vergleich Vollsicherung / differenziell / inkrementell.
+ * Annahmen (frei wählbar im Text): Sonntag Vollsicherung 500 GB, an jedem Werktag
+ * ändern sich 20 GB neue Daten (jeweils andere Dateien).
+ */
+const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr'];
+---
+
+<div class="bk" data-days={JSON.stringify(days)}>
+  <div class="bk-controls">
+    <div class="seg" role="radiogroup" aria-label="Sicherungsstrategie">
+      <button type="button" role="radio" aria-checked="true" data-strat="inc">Inkrementell</button>
+      <button type="button" role="radio" aria-checked="false" data-strat="diff">Differenziell</button>
+      <button type="button" role="radio" aria-checked="false" data-strat="full">Täglich voll</button>
+    </div>
+    <label class="fail">
+      Ausfall am Morgen von:
+      <select data-in="fail">
+        <option value="2">Dienstag</option>
+        <option value="3">Mittwoch</option>
+        <option value="4">Donnerstag</option>
+        <option value="5">Freitag</option>
+        <option value="6" selected>Samstag</option>
+      </select>
+    </label>
+  </div>
+  <div class="bk-row" data-out="row"></div>
+  <div class="bk-stats">
+    <div><span class="k">Benötigte Sicherungen</span><span class="v" data-out="need"></span></div>
+    <div><span class="k">Gesicherte Datenmenge So–Fr</span><span class="v mono" data-out="vol"></span></div>
+    <div><span class="k">Wiederherstellung liest</span><span class="v mono" data-out="restore"></span></div>
+  </div>
+  <p class="bk-text" data-out="text"></p>
+  <p class="faint small">Annahme: Vollsicherung 500 GB; an jedem Werktag kommen 20 GB geänderte Daten hinzu.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.bk').forEach((root) => {
+    const days = JSON.parse(root.dataset.days!) as string[];
+    const FULL = 500;
+    const DELTA = 20;
+    let strat: 'inc' | 'diff' | 'full' = 'inc';
+    const sel = root.querySelector<HTMLSelectElement>('[data-in=fail]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out=${k}]`)!;
+    const TEXT = {
+      inc: 'Inkrementell sichert nur, was seit der LETZTEN Sicherung (egal welcher Art) geändert wurde. Jede Sicherung ist klein und schnell – zur Wiederherstellung braucht man aber die Vollsicherung und ALLE inkrementellen Sicherungen danach. Fehlt ein Glied der Kette, sind spätere Stände unvollständig.',
+      diff: 'Differenziell sichert alles, was seit der letzten VOLLSICHERUNG geändert wurde. Die Sicherungen wachsen von Tag zu Tag – dafür braucht die Wiederherstellung nur zwei Sicherungen: die Vollsicherung und die letzte differenzielle.',
+      full: 'Eine tägliche Vollsicherung ist am einfachsten wiederherzustellen (eine Sicherung genügt), benötigt aber den meisten Speicherplatz und die längste Sicherungszeit.',
+    };
+    function render() {
+      const failDay = Number(sel.value); // Index des Tages, an dessen Morgen der Ausfall passiert
+      const sizes = days.map((_, i) => (i === 0 || strat === 'full' ? FULL + (strat === 'full' ? i * DELTA : 0) : strat === 'inc' ? DELTA : i * DELTA));
+      const last = Math.min(failDay - 1, days.length - 1);
+      let needed: number[];
+      if (strat === 'full') needed = [last];
+      else if (strat === 'diff') needed = last === 0 ? [0] : [0, last];
+      else needed = Array.from({ length: last + 1 }, (_, i) => i);
+      const max = Math.max(...sizes);
+      out('row').innerHTML = days
+        .map((d, i) => {
+          const type = i === 0 || strat === 'full' ? 'Voll' : strat === 'inc' ? 'Inkr.' : 'Diff.';
+          const used = i <= last;
+          return `<div class="day ${needed.includes(i) ? 'need' : ''} ${used ? '' : 'future'}">
+              <div class="bar-wrap"><div class="bar ${type === 'Voll' ? 'full' : ''}" style="height:${Math.max(8, (sizes[i] / max) * 100)}%"></div></div>
+              <span class="dname">${d}</span><span class="dtype">${type}</span><span class="dsize mono">${sizes[i]} GB</span>
+            </div>`;
+        })
+        .join('');
+      out('need').textContent = needed.map((i) => days[i]).join(' + ');
+      out('vol').textContent = `${sizes.reduce((a, b) => a + b, 0).toLocaleString('de-DE')} GB`;
+      out('restore').textContent = `${needed.reduce((s, i) => s + sizes[i], 0).toLocaleString('de-DE')} GB`;
+      out('text').textContent = TEXT[strat];
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-strat]').forEach((b) =>
+      b.addEventListener('click', () => {
+        strat = b.dataset.strat as typeof strat;
+        root.querySelectorAll('[data-strat]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        render();
+      }),
+    );
+    sel.addEventListener('change', render);
+    render();
+  });
+</script>
+
+<style>
+  .bk {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-6) 0;
+  }
+  .bk-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-5);
+  }
+  .seg {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .seg button {
+    font: inherit;
+    font-size: 0.82rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg button[aria-checked='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .fail {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .fail select {
+    width: auto;
+  }
+  .bk-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+  }
+  .bk-row :global(.day) {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+  }
+  .bk-row :global(.day.need) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .bk-row :global(.day.future) {
+    opacity: 0.35;
+  }
+  .bk-row :global(.bar-wrap) {
+    height: 110px;
+    width: 60%;
+    display: flex;
+    align-items: flex-end;
+  }
+  .bk-row :global(.bar) {
+    width: 100%;
+    background: color-mix(in srgb, var(--blue) 45%, var(--surface));
+    border-radius: 4px 4px 0 0;
+    transition: height 0.35s var(--ease);
+  }
+  .bk-row :global(.bar.full) {
+    background: color-mix(in srgb, var(--accent) 55%, var(--surface));
+  }
+  .bk-row :global(.dname) {
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .bk-row :global(.dtype),
+  .bk-row :global(.dsize) {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+  .bk-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: var(--space-4);
+  }
+  .bk-stats > div {
+    background: var(--surface);
+    padding: 0.6rem 0.8rem;
+    display: grid;
+  }
+  .k {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .bk-text {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  .small {
+    font-size: 0.75rem;
+    margin: 0;
+  }
+</style>

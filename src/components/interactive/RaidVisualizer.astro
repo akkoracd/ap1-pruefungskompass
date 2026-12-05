@@ -1,0 +1,305 @@
+---
+/**
+ * RAID-Visualisierung: Blockverteilung, Nutzkapazität und Ausfallsimulation.
+ * Klick auf eine Platte simuliert deren Ausfall.
+ */
+interface Props {
+  level?: '0' | '1' | '5' | '6' | '10';
+  disks?: number;
+}
+const { level = '5', disks = 4 } = Astro.props;
+---
+
+<div class="raid" data-level={level} data-disks={disks}>
+  <div class="raid-controls">
+    <div class="field">
+      <label>RAID-Level</label>
+      <div class="seg" role="radiogroup" aria-label="RAID-Level">
+        {['0', '1', '5', '6', '10'].map((l) => <button type="button" role="radio" data-level-btn={l} aria-checked={l === level ? 'true' : 'false'}>RAID {l}</button>)}
+      </div>
+    </div>
+    <div class="field">
+      <label>Anzahl Platten: <span class="mono" data-out="n"></span></label>
+      <div class="stepper">
+        <button type="button" class="btn" data-act="minus" aria-label="Eine Platte weniger">−</button>
+        <button type="button" class="btn" data-act="plus" aria-label="Eine Platte mehr">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="raid-size">Kapazität je Platte</label>
+      <select id="raid-size" data-in="size">
+        <option value="1">1 TB</option>
+        <option value="2">2 TB</option>
+        <option value="4" selected>4 TB</option>
+        <option value="8">8 TB</option>
+        <option value="16">16 TB</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="disks" data-out="disks" aria-label="Plattenverbund – Platte anklicken, um einen Ausfall zu simulieren"></div>
+  <p class="hint">Tipp: Klicke auf eine Platte, um ihren Ausfall zu simulieren.</p>
+
+  <div class="raid-stats">
+    <div><span class="k">Nutzkapazität</span><span class="v mono" data-out="cap"></span></div>
+    <div><span class="k">Speichereffizienz</span><span class="v mono" data-out="eff"></span></div>
+    <div><span class="k">Garantierte Ausfalltoleranz</span><span class="v" data-out="tol"></span></div>
+    <div><span class="k">Status</span><span class="v" data-out="status"></span></div>
+  </div>
+  <p class="raid-text" data-out="text"></p>
+</div>
+
+<script>
+  type Level = '0' | '1' | '5' | '6' | '10';
+  const MIN: Record<Level, number> = { '0': 2, '1': 2, '5': 3, '6': 4, '10': 4 };
+  const TEXT: Record<Level, string> = {
+    '0': 'Striping: Blöcke werden reihum auf alle Platten verteilt. Schnell und volle Kapazität, aber keine Redundanz – fällt eine Platte aus, sind alle Daten verloren.',
+    '1': 'Mirroring: Jede Platte enthält eine vollständige Kopie. Hohe Ausfallsicherheit, aber nur die Kapazität einer Platte ist nutzbar.',
+    '5': 'Striping mit verteilter Parität: Pro Zeile wird ein Paritätsblock (p) berechnet (XOR), der reihum auf den Platten liegt. Eine beliebige Platte darf ausfallen; aus den restlichen Blöcken wird der fehlende rekonstruiert.',
+    '6': 'Wie RAID 5, aber mit zwei unabhängigen Paritätsblöcken (p und q) pro Zeile. Zwei beliebige Platten dürfen gleichzeitig ausfallen.',
+    '10': 'Kombination aus RAID 1 und RAID 0: Plattenpaare werden gespiegelt, über die Paare wird gestriped. Pro Spiegelpaar darf eine Platte ausfallen.',
+  };
+
+  function setup(root: HTMLElement) {
+    let level = root.dataset.level as Level;
+    let n = Number(root.dataset.disks);
+    let failed = new Set<number>();
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out=${k}]`)!;
+    const sizeSel = root.querySelector<HTMLSelectElement>('[data-in=size]')!;
+
+    const normalize = () => {
+      n = Math.max(MIN[level], Math.min(8, n));
+      if (level === '1') n = Math.min(n, 4);
+      if (level === '10' && n % 2) n++;
+      failed = new Set([...failed].filter((d) => d < n));
+    };
+
+    function layout(): string[][] {
+      const rows = 4;
+      const disks: string[][] = Array.from({ length: n }, () => []);
+      const letters = 'ABCD';
+      for (let r = 0; r < rows; r++) {
+        const L = letters[r];
+        if (level === '0') for (let d = 0; d < n; d++) disks[d].push(`${L}${d + 1}`);
+        if (level === '1') for (let d = 0; d < n; d++) disks[d].push(`${L}`);
+        if (level === '5') {
+          const p = (n - 1 - r + n * 4) % n;
+          let k = 1;
+          for (let d = 0; d < n; d++) disks[d].push(d === p ? `${L}p` : `${L}${k++}`);
+        }
+        if (level === '6') {
+          const p = (n - 1 - r + n * 4) % n;
+          const q = (p + 1) % n;
+          let k = 1;
+          for (let d = 0; d < n; d++) disks[d].push(d === p ? `${L}p` : d === q ? `${L}q` : `${L}${k++}`);
+        }
+        if (level === '10') for (let d = 0; d < n; d++) disks[d].push(`${L}${Math.floor(d / 2) + 1}`);
+      }
+      return disks;
+    }
+
+    function dataLost(): boolean {
+      const f = failed.size;
+      if (level === '0') return f > 0;
+      if (level === '1') return f >= n;
+      if (level === '5') return f > 1;
+      if (level === '6') return f > 2;
+      for (let i = 0; i < n; i += 2) if (failed.has(i) && failed.has(i + 1)) return true;
+      return false;
+    }
+
+    function render() {
+      normalize();
+      const size = Number(sizeSel.value);
+      const usable = { '0': n * size, '1': size, '5': (n - 1) * size, '6': (n - 2) * size, '10': (n * size) / 2 }[level];
+      out('n').textContent = String(n);
+      root.querySelectorAll<HTMLButtonElement>('[data-level-btn]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.levelBtn === level)));
+      const lay = layout();
+      out('disks').innerHTML = lay
+        .map(
+          (blocks, d) => `
+          <button type="button" class="disk ${failed.has(d) ? 'failed' : ''} ${level === '10' ? (d % 2 ? 'pair-end' : 'pair-start') : ''}" data-disk="${d}" aria-pressed="${failed.has(d)}" aria-label="Platte ${d + 1}${failed.has(d) ? ', ausgefallen' : ''}">
+            <span class="disk-name mono">HDD ${d + 1}</span>
+            ${blocks.map((b) => `<span class="blk ${/p$|q$/.test(b) ? 'par' : ''}">${b}</span>`).join('')}
+            <span class="disk-size mono">${size} TB</span>
+          </button>`,
+        )
+        .join('');
+      out('disks').querySelectorAll<HTMLButtonElement>('.disk').forEach((el) =>
+        el.addEventListener('click', () => {
+          const d = Number(el.dataset.disk);
+          failed.has(d) ? failed.delete(d) : failed.add(d);
+          render();
+        }),
+      );
+      out('cap').textContent = `${usable.toLocaleString('de-DE')} TB von ${(n * size).toLocaleString('de-DE')} TB`;
+      out('eff').textContent = `${Math.round((usable / (n * size)) * 100)} %`;
+      out('tol').textContent = { '0': 'keine', '1': `${n - 1} Platte(n)`, '5': '1 Platte', '6': '2 Platten', '10': '1 Platte (bis zu 1 je Spiegelpaar)' }[level];
+      const lost = dataLost();
+      const st = out('status');
+      st.textContent = failed.size === 0 ? 'alle Platten in Ordnung' : lost ? 'Datenverlust' : `degradiert – Daten noch verfügbar (${failed.size} ausgefallen)`;
+      st.className = 'v ' + (failed.size === 0 ? 'ok' : lost ? 'bad' : 'warn');
+      out('text').textContent = TEXT[level];
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-level-btn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        level = b.dataset.levelBtn as Level;
+        failed.clear();
+        render();
+      }),
+    );
+    root.querySelector('[data-act=plus]')!.addEventListener('click', () => {
+      n += level === '10' ? 2 : 1;
+      render();
+    });
+    root.querySelector('[data-act=minus]')!.addEventListener('click', () => {
+      n -= level === '10' ? 2 : 1;
+      render();
+    });
+    sizeSel.addEventListener('change', render);
+    render();
+  }
+  document.querySelectorAll<HTMLElement>('.raid').forEach(setup);
+</script>
+
+<style>
+  .raid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-6) 0;
+  }
+  .raid-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    align-items: end;
+  }
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .seg button {
+    font: inherit;
+    font-size: 0.82rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.4rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg button[aria-checked='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .stepper {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .stepper .btn {
+    padding: 0.55rem 0.9rem;
+  }
+  .disks {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+  .disks :global(.disk) {
+    flex: 1 0 5.5rem;
+    max-width: 8rem;
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.6rem;
+    font: inherit;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-sunken);
+    color: var(--text);
+    cursor: pointer;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .disks :global(.disk:hover) {
+    border-color: var(--accent);
+  }
+  .disks :global(.pair-start) {
+    margin-left: 0.5rem;
+  }
+  .disks :global(.pair-start:first-child) {
+    margin-left: 0;
+  }
+  .disks :global(.disk.failed) {
+    opacity: 0.45;
+    border-color: var(--red);
+    background: repeating-linear-gradient(-45deg, var(--red-soft), var(--red-soft) 6px, transparent 6px, transparent 12px);
+  }
+  .disks :global(.disk-name),
+  .disks :global(.disk-size) {
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    text-align: center;
+  }
+  .disks :global(.blk) {
+    display: block;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.35rem 0;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--blue) 20%, var(--surface));
+  }
+  .disks :global(.blk.par) {
+    background: color-mix(in srgb, var(--amber) 22%, var(--surface));
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    margin: var(--space-2) 0 var(--space-4);
+  }
+  .raid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .raid-stats > div {
+    background: var(--surface);
+    padding: 0.6rem 0.8rem;
+    display: grid;
+  }
+  .k {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .v {
+    font-size: 0.95rem;
+  }
+  .v.ok {
+    color: var(--green);
+  }
+  .v.warn {
+    color: var(--amber);
+  }
+  .v.bad {
+    color: var(--red);
+  }
+  .raid-text {
+    margin: var(--space-4) 0 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+</style>

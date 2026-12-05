@@ -1,0 +1,145 @@
+---
+title: Angebotsvergleich, Nutzwertanalyse und Umsatzsteuer
+description: Angebote quantitativ (Bezugspreiskalkulation mit Rabatt, Skonto, Bezugskosten) und qualitativ (Nutzwertanalyse) vergleichen – inklusive Brutto-Netto-Rechnung.
+area: wirtschaft
+topics: [nutzwertanalyse, angebotsvergleich, brutto-netto, kostenrechnung]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: Umsatzsteuergesetz (UStG) § 12 – Steuersätze
+    url: https://www.gesetze-im-internet.de/ustg_1980/__12.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Bevor ein IT-Arbeitsplatz eingerichtet wird, muss die Hardware beschafft werden – und dafür braucht es eine begründete Entscheidung zwischen mehreren Angeboten. Der **quantitative Angebotsvergleich** ermittelt, welches Angebot unter dem Strich am wenigsten kostet. Die **Nutzwertanalyse** bezieht zusätzlich Kriterien ein, die sich nicht in Euro ausdrücken lassen: Service, Ergonomie, Akkulaufzeit, Nachhaltigkeit. Beide Verfahren gehören zum Kern der AP1, denn der Prüfungsbereich verlangt ausdrücklich, Hard- und Software auszuwählen und ihre Beschaffung einzuleiten.
+
+## Grundlagen
+
+### Netto, Brutto, Umsatzsteuer
+
+Unternehmen rechnen untereinander meist mit **Nettopreisen**. Auf den Nettopreis kommt die Umsatzsteuer (umgangssprachlich Mehrwertsteuer). Der Regelsteuersatz beträgt in Deutschland **19 %**, der ermäßigte Satz 7 % (z. B. für viele Lebensmittel und Bücher; für IT-Hardware und Dienstleistungen gilt der Regelsatz).
+
+- Brutto = Netto · 1,19
+- Netto = Brutto / 1,19
+- Umsatzsteuer = Netto · 0,19 = Brutto − Netto
+
+**Beispiel:** Ein Monitor kostet 249,00 € netto → Brutto = 249 · 1,19 = **296,31 €**, Umsatzsteuer 47,31 €.
+
+<Callout type="achtung">
+Den Nettopreis aus dem Bruttopreis erhält man **nicht**, indem man 19 % abzieht. 595 € − 19 % = 481,95 € ist falsch. Richtig: 595 € / 1,19 = **500 €**. Die 19 % beziehen sich auf den Netto-, nicht auf den Bruttopreis.
+</Callout>
+
+### Bezugspreiskalkulation
+
+Der Listenpreis ist selten der Preis, den man tatsächlich bezahlt. Der Weg zum **Bezugspreis** (Einstandspreis):
+
+| Schritt | Rechnung |
+|---|---|
+| Listeneinkaufspreis | Ausgangspreis des Lieferanten |
+| − Liefererrabatt | Prozent vom Listenpreis |
+| = Zieleinkaufspreis | |
+| − Liefererskonto | Prozent vom Zieleinkaufspreis, bei Zahlung innerhalb der Skontofrist |
+| = Bareinkaufspreis | |
+| + Bezugskosten | Versand, Verpackung, Transportversicherung |
+| = **Bezugspreis** | Grundlage des quantitativen Vergleichs |
+
+<Callout type="merke">
+**Rabatt** ist ein Preisnachlass (Mengenrabatt, Treuerabatt), **Skonto** ein Nachlass für schnelle Zahlung („2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage netto“). Die Reihenfolge ist immer: erst Rabatt, dann Skonto, dann Bezugskosten.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Quantitativer Angebotsvergleich – Beispiel
+
+Ein Unternehmen braucht 10 Notebooks. Drei Angebote liegen vor (alle Preise netto):
+
+| | Angebot A | Angebot B | Angebot C |
+|---|---|---|---|
+| Listenpreis je Stück | 899,00 € | 849,00 € | 929,00 € |
+| Rabatt | 10 % | – | 15 % |
+| Skonto | 2 % | 3 % | – |
+| Versand | 49,00 € pauschal | frei | frei |
+
+Rechnung für 10 Stück:
+
+| | A | B | C |
+|---|---|---|---|
+| Listenpreis gesamt | 8 990,00 € | 8 490,00 € | 9 290,00 € |
+| − Rabatt | 899,00 € | 0,00 € | 1 393,50 € |
+| = Zieleinkaufspreis | 8 091,00 € | 8 490,00 € | 7 896,50 € |
+| − Skonto | 161,82 € | 254,70 € | 0,00 € |
+| = Bareinkaufspreis | 7 929,18 € | 8 235,30 € | 7 896,50 € |
+| + Bezugskosten | 49,00 € | 0,00 € | 0,00 € |
+| = **Bezugspreis** | **7 978,18 €** | **8 235,30 €** | **7 896,50 €** |
+
+Quantitativ ist **Angebot C** am günstigsten – obwohl es den höchsten Listenpreis hat. Brutto kostet es 7 896,50 € · 1,19 = 9 396,84 €.
+
+### Qualitativer Vergleich: die Nutzwertanalyse
+
+Der günstigste Preis ist nicht automatisch die beste Wahl. Die Nutzwertanalyse macht auch „weiche“ Kriterien vergleichbar:
+
+1. **K.-o.-Kriterien** prüfen: Angebote, die Mindestanforderungen nicht erfüllen (z. B. kein TPM-Chip, zu wenig RAM), scheiden sofort aus.
+2. **Bewertungskriterien** festlegen.
+3. **Gewichtung** festlegen – die Gewichte summieren sich zu 100 %.
+4. Jedes Angebot je Kriterium auf einer **Punkteskala** bewerten (z. B. 1 bis 10).
+5. **Gewichtete Punkte** = Gewicht · Punkte, je Angebot aufsummieren → **Nutzwert**.
+6. Das Angebot mit dem höchsten Nutzwert wird empfohlen – mit Begründung.
+
+| Kriterium | Gewicht | A Punkte | A gewichtet | B Punkte | B gewichtet | C Punkte | C gewichtet |
+|---|---|---|---|---|---|---|---|
+| Preis | 40 % | 8 | 3,20 | 6 | 2,40 | 9 | 3,60 |
+| Akkulaufzeit | 20 % | 7 | 1,40 | 9 | 1,80 | 5 | 1,00 |
+| Service / Garantie | 25 % | 9 | 2,25 | 6 | 1,50 | 7 | 1,75 |
+| Gewicht | 15 % | 6 | 0,90 | 8 | 1,20 | 7 | 1,05 |
+| **Nutzwert** | **100 %** | | **7,75** | | **6,90** | | **7,40** |
+
+Angebot **A** erreicht den höchsten Nutzwert, obwohl C billiger ist: A punktet beim stark gewichteten Service (Vor-Ort-Garantie). Die Entscheidung hängt also wesentlich von der Gewichtung ab – diese muss vorab mit dem Kunden abgestimmt und begründet werden.
+
+<Callout type="pruefung">
+Prüfe in der Prüfung immer, ob die **Gewichte 100 %** ergeben, und rechne die gewichteten Punkte zeilenweise aus. Viele Aufgaben verlangen anschließend eine **Begründung** der Entscheidung in ganzen Sätzen – dafür gibt es eigene Punkte.
+</Callout>
+
+### Stärken und Grenzen der Nutzwertanalyse
+
+- **Stärken:** macht qualitative Kriterien vergleichbar, Entscheidung wird transparent und nachvollziehbar dokumentiert.
+- **Grenzen:** Gewichtung und Punktvergabe sind subjektiv; scheinbare Genauigkeit (7,40 vs. 7,75) kann täuschen. Bei knappen Ergebnissen lohnt eine Sensitivitätsbetrachtung: Ändert sich das Ergebnis, wenn man die Gewichtung leicht verschiebt?
+
+### Weitere Kostenbetrachtungen
+
+Für eine vollständige Entscheidung zählen nicht nur die Anschaffungskosten. Laufende Kosten (Strom, Wartung, Verbrauchsmaterial, Lizenzen) fließen in die **Total Cost of Ownership (TCO)** ein. Bei Geräten mit unterschiedlichen fixen und variablen Kosten (z. B. Drucker mit Kaufpreis und Kosten je Seite) hilft die **kritische Menge**: Ab welcher Seitenzahl ist das teurere Gerät günstiger? Siehe dazu die [Formelsammlung](/formelsammlung#kritische-menge).
+
+## Praxisbeispiel
+
+Ein Kunde möchte die 10 Notebooks „so günstig wie möglich“. Im Beratungsgespräch stellt sich heraus, dass die Mitarbeitenden viel im Außendienst sind und ein Ausfall Kundentermine kostet. Eine reine Preisentscheidung (Angebot C) würde diesen Bedarf ignorieren. Die Nutzwertanalyse mit hoher Gewichtung von Service und Akkulaufzeit macht den Zielkonflikt sichtbar und liefert eine dokumentierte Empfehlung (Angebot A), die der Kunde nachvollziehen kann. Der Mehrpreis von 81,68 € netto gegenüber C ist im Verhältnis gering.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt unter „Wirtschaftlichkeit von IT-Systemen“ ausdrücklich den qualitativen und quantitativen Angebotsvergleich sowie die Nutzwertanalyse, außerdem Anschaffungs- und Betriebskosten. Diese Aufgaben kommen in nahezu jedem Beschaffungsszenario vor und bringen mit Rechnung plus Begründung viele Punkte.
+
+## Typische Prüfungsfragen
+
+- Ermitteln Sie für drei Angebote den Bezugspreis und geben Sie das günstigste an.
+- Berechnen Sie den Bruttopreis und die enthaltene Umsatzsteuer.
+- Führen Sie eine Nutzwertanalyse mit den vorgegebenen Kriterien durch und begründen Sie Ihre Empfehlung.
+- Nennen Sie zwei qualitative Kriterien für die Auswahl eines Lieferanten.
+- Erläutern Sie einen Nachteil der Nutzwertanalyse.
+
+## Häufige Fehler
+
+- **Skonto vom Listenpreis** statt vom Zieleinkaufspreis berechnen.
+- **Netto durch Abziehen von 19 %** aus dem Bruttopreis ermitteln.
+- **Gewichte ergeben nicht 100 %.**
+- **Bezugskosten vergessen** oder vor dem Rabatt addieren.
+- **Nur rechnen, nicht begründen** – die Empfehlung muss in Sätzen erklärt werden.
+
+## Zusammenfassung
+
+- Brutto = Netto · 1,19; Netto = Brutto / 1,19.
+- Bezugspreis: Listenpreis − Rabatt − Skonto + Bezugskosten.
+- Nutzwertanalyse: K.-o.-Kriterien, gewichtete Kriterien (Summe 100 %), Punkte, Summe der gewichteten Punkte.
+- Quantitativ günstigstes und qualitativ bestes Angebot können verschieden sein – die Entscheidung wird begründet.

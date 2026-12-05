@@ -1,0 +1,14 @@
+{
+  "id": "uebungspruefung-3",
+  "track": "ap1",
+  "title": "Übungsprüfung 3 – Hotel",
+  "description": "Ein Hotel modernisiert Rezeption und Verwaltung: Kosten vergleichen und abschreiben, Arbeitsplätze und Host auswählen, das Netz per VLSM aufteilen, WLAN und Firewall planen, Datenschutzrollen klären und das Personal einweisen.",
+  "durationMinutes": 90,
+  "situation": "Die **Hotel Seeblick GmbH** (fiktiv) betreibt ein Haus mit 85 Zimmern, eine Rezeption mit Schichtbetrieb rund um die Uhr und eine kleine Verwaltung. Die IT ist veraltet: drei alte Server, langsame Rezeptions-PCs, ein unverschlüsseltes Gäste-WLAN und ein gemeinsames Rezeptionskonto.\n\nIhr Ausbildungsbetrieb, die **Küstennetz IT GmbH** (fiktiv), erhält den Auftrag, die IT zu modernisieren.\n\nAlle Firmen, Personen und Zahlen sind frei erfunden.",
+  "sections": [
+    { "title": "Beraten und wirtschaftlich entscheiden", "tasks": ["s3-vier-seiten-rezeption", "s3-kritische-menge-drucker", "s3-leasing-oder-kauf", "s3-abschreibung-server", "s3-tco-bestandteile"] },
+    { "title": "Arbeitsplätze und Server auswählen", "tasks": ["s3-hardware-rezeption", "s3-backup-dauer", "s3-monitore-amortisation", "s3-virtualisierung-hotel", "s3-raid-systemlaufwerk"] },
+    { "title": "Netzwerk und WLAN planen", "tasks": ["s3-vlsm-hotelnetz", "s3-wlan-konzept", "s3-firewall-gaeste", "s3-poe-access-points"] },
+    { "title": "Datenschutz, Zugänge und Übergabe", "tasks": ["s3-dsgvo-grundsaetze-gaeste", "s3-datenschutz-rollen", "s3-sammelkonto-rezeption", "s3-cal-hotel", "s3-einweisung-rezeption"] }
+  ]
+}

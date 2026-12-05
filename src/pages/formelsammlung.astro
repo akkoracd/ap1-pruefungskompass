@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formulas, topicById } from '../lib/data';
+const groups = [...new Set(formulas.map((f) => f.group))];
+---
+
+<BaseLayout
+  title="Formelsammlung AP1 – Berechnungen für IT-Berufe"
+  description="Alle Formeln für AP1-Rechenaufgaben: elektrische Leistung, Stromkosten, Übertragungsdauer, Subnetting, RAID, Umsatzsteuer, Nutzwertanalyse, Netzplan – jeweils mit Rechenbeispiel."
+  breadcrumbs={[{ label: 'Formelsammlung', href: '/formelsammlung' }]}
+>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Nachschlagen</p>
+      <h1>Formelsammlung</h1>
+      <p class="lead">Die Rechenwege, die in der AP1 immer wieder gebraucht werden – jeweils mit einem nachgerechneten Beispiel.</p>
+    </header>
+    <nav class="toc" aria-label="Gruppen">{groups.map((g) => <a href={`#${g.toLowerCase().replace(/[^a-zäöü]+/g, '-')}`}>{g}</a>)}</nav>
+    {
+      groups.map((g) => (
+        <section class="group" id={g.toLowerCase().replace(/[^a-zäöü]+/g, '-')}>
+          <h2>{g}</h2>
+          {formulas
+            .filter((f) => f.group === g)
+            .map((f) => (
+              <article class="formula" id={f.id}>
+                <h3>{f.title}</h3>
+                <p class="eq mono">{f.formula}</p>
+                <dl>
+                  {f.variables.map((v) => (
+                    <>
+                      <dt class="mono">{v.symbol}</dt>
+                      <dd>{v.meaning}</dd>
+                    </>
+                  ))}
+                </dl>
+                <p class="example">
+                  <strong>Beispiel:</strong> {f.example}
+                </p>
+                {f.topic && (
+                  <a class="topic-link" href={`/themen#${f.topic}`}>
+                    Thema: {topicById(f.topic)?.title}
+                  </a>
+                )}
+              </article>
+            ))}
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 52rem;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: var(--space-6);
+  }
+  .toc a {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .group {
+    margin-bottom: var(--space-7);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+  .formula h3 {
+    font-size: var(--step-1);
+  }
+  .eq {
+    font-size: 1.05rem;
+    color: var(--accent);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.9rem;
+    overflow-x: auto;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    font-size: 0.9rem;
+  }
+  dt {
+    color: var(--text);
+  }
+  dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .example {
+    font-size: 0.92rem;
+    margin: var(--space-4) 0 var(--space-2);
+  }
+  .topic-link {
+    font-size: 0.8rem;
+  }
+</style>

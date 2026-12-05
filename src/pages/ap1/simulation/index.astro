@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { simulations, tasks, topicById, areaById } from '../../../lib/data';
+
+const sims = simulations.filter((s) => s.track === 'ap1');
+const info = sims.map((s) => {
+  const ids = s.sections.flatMap((x) => x.tasks);
+  const ts = ids.map((id) => tasks.find((t) => t.id === id)!);
+  const areas = [...new Set(ts.flatMap((t) => t.topics.map((x) => topicById(x)!.area)))];
+  return { s, count: ts.length, areas };
+});
+---
+
+<BaseLayout
+  title="AP1 Prüfungssimulation – Übungsprüfungen mit Bewertung"
+  description="Realistische AP1-Übungsprüfungen mit 90 Minuten, 100 Punkten, IHK-Notenschlüssel, Musterlösungen und Schwächenanalyse. Alle Aufgaben selbst erstellt."
+  breadcrumbs={[
+    { label: 'AP1', href: '/ap1' },
+    { label: 'Prüfungssimulation', href: '/ap1/simulation' },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Prüfungssimulation</p>
+      <h1>AP1 unter Prüfungsbedingungen üben</h1>
+      <p class="lead">
+        Jede Simulation umfasst 100 Punkte und 90 Minuten Bearbeitungszeit. Am Ende erhältst du Punkte, Prozent, eine Note nach dem IHK-Notenschlüssel,
+        alle Musterlösungen und eine Auswertung deiner schwächsten Themen.
+      </p>
+    </header>
+
+    <div class="notice">
+      <Icon name="info" />
+      <div>
+        <p>
+          <strong>Eigene Übungsprüfungen – keine Original-IHK-Aufgaben.</strong> Aufbau und Niveau orientieren sich an der Prüfungsform „Einrichten eines
+          IT-gestützten Arbeitsplatzes“ (offene, praxisbezogene Aufgaben zu einer betrieblichen Ausgangssituation). Unternehmen, Zahlen und Szenarien sind frei erfunden.
+          Freitextantworten bewertest du anhand der Musterlösung selbst; die Note ist daher eine Orientierung.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      {
+        info.map(({ s, count, areas }) => (
+          <a class="card sim-card" href={`/ap1/simulation/${s.id}`}>
+            <h2>{s.title}</h2>
+            <p>{s.description}</p>
+            <ul class="sim-meta">
+              <li><Icon name="timer" size={15} /> {s.durationMinutes} Minuten</li>
+              <li><Icon name="trophy" size={15} /> 100 Punkte</li>
+              <li><Icon name="list-checks" size={15} /> {count} Teilaufgaben in {s.sections.length} Aufgaben</li>
+            </ul>
+            <div class="chip-row">
+              {areas.map((a) => (
+                <span class="badge">{areaById(a)?.navTitle}</span>
+              ))}
+            </div>
+            <span class="start">
+              Simulation öffnen <Icon name="arrow-right" size={15} />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <section class="history" aria-labelledby="h-title">
+      <h2 id="h-title">Deine bisherigen Ergebnisse</h2>
+      <div id="sim-history"><p class="muted">Noch keine Simulation abgeschlossen.</p></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { localProgressStore } from '../../../lib/progress';
+  const d = localProgressStore.load();
+  const box = document.getElementById('sim-history')!;
+  if (d.simulations.length) {
+    const rows = [...d.simulations]
+      .reverse()
+      .slice(0, 15)
+      .map(
+        (s) =>
+          `<tr><td>${new Date(s.at).toLocaleString('de-DE')}</td><td>${s.simulationId}</td><td class="mono">${s.score.toLocaleString('de-DE')} / ${s.max}</td><td class="mono">${s.points100.toLocaleString('de-DE')} %</td><td class="mono">${s.note}</td></tr>`,
+      )
+      .join('');
+    box.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Simulation</th><th>Punkte</th><th>Prozent</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+</script>
+
+<style>
+  .sim-card {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .sim-card h2 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .sim-meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .sim-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .history {
+    margin-top: var(--space-7);
+  }
+</style>

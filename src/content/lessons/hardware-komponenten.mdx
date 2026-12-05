@@ -1,0 +1,131 @@
+---
+title: Hardwarekomponenten auswählen – CPU, RAM, SSD, Mainboard, UEFI
+description: Prozessor, Arbeitsspeicher, HDD/SATA-SSD/NVMe, Mainboard-Formfaktoren, Grafik sowie BIOS/UEFI, Secure Boot und TPM – mit Anforderungsprofilen für typische Arbeitsplätze.
+area: hardware
+topics: [cpu, ram-rom, hdd-ssd, mainboard, bios-uefi, grafikkarte]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 5
+sources:
+  - title: Microsoft – Systemanforderungen für Windows 11 (UEFI, Secure Boot, TPM 2.0)
+    url: https://www.microsoft.com/de-de/windows/windows-11-specifications
+  - title: JEDEC – DDR4- und DDR5-Speicherstandards
+    url: https://www.jedec.org
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Der Kern der AP1 lautet: Hard- und Software **auswählen** und die Beschaffung einleiten. Dazu musst du Datenblätter lesen, Kennwerte vergleichen und vor allem begründen können, **warum** eine Komponente zum Bedarf passt. Überdimensionierung kostet Geld und Energie, Unterdimensionierung kostet Arbeitszeit. Dieses Kapitel erklärt die wichtigsten Komponenten und ihre Kennwerte.
+
+## Grundlagen
+
+### Prozessor (CPU)
+
+| Kennwert | Bedeutung |
+|---|---|
+| **Kerne** | unabhängige Recheneinheiten; mehr Kerne = mehr parallele Aufgaben |
+| **Threads** | durch SMT („Hyper-Threading“) kann ein Kern zwei Threads gleichzeitig bearbeiten |
+| **Takt** (GHz) | Arbeitsgeschwindigkeit; Basistakt und kurzzeitiger Boost-Takt. Nur innerhalb derselben Architektur vergleichbar |
+| **Cache** (L1–L3) | sehr schneller Zwischenspeicher auf dem Chip |
+| **TDP / Leistungsaufnahme** (W) | Anhaltspunkt für Wärmeentwicklung und Energiebedarf |
+| **Architektur / Befehlssatz** | x86-64 (Intel, AMD) oder ARM (z. B. Apple, viele Notebooks und Smartphones) |
+| **integrierte Grafik** | reicht für Office und Videos, nicht für anspruchsvolles 3D |
+
+### Arbeitsspeicher (RAM) und ROM
+
+- **RAM** ist flüchtig: Inhalte gehen beim Ausschalten verloren. Er hält laufende Programme und Daten.
+- **ROM bzw. Flash-Speicher** ist nichtflüchtig, z. B. für die Firmware (UEFI).
+- **DDR4** und **DDR5** sind nicht kompatibel – Mainboard und Speicher müssen zusammenpassen. Notebooks nutzen kleinere **SO-DIMM**-Module oder fest verlöteten Speicher.
+- **Dual Channel:** Zwei gleiche Module in den richtigen Steckplätzen verdoppeln die Speicherbandbreite gegenüber einem Modul.
+- **ECC-RAM** erkennt und korrigiert Bitfehler – Standard in Servern.
+
+### Massenspeicher
+
+| | HDD | SATA-SSD | NVMe-SSD (M.2, PCIe) |
+|---|---|---|---|
+| Technik | rotierende Magnetscheiben | Flash-Speicher | Flash-Speicher, direkt über PCIe angebunden |
+| Typische Lesegeschwindigkeit | ca. 100–280 MB/s | bis ca. 550 MB/s (Grenze von SATA III, 6 Gbit/s) | ca. 3.500 MB/s (PCIe 3.0) bis 7.000 MB/s (PCIe 4.0) und mehr |
+| Zugriffszeit | Millisekunden | Mikrosekunden | Mikrosekunden |
+| Stoßempfindlichkeit / Geräusch | empfindlich, hörbar | robust, lautlos | robust, lautlos |
+| Preis pro TB | niedrig | mittel | mittel bis hoch |
+| Einsatz | große Datenmengen, Archiv, NAS | Aufrüstung älterer Geräte | Systemlaufwerk, Arbeitsplätze, Server |
+
+Bei SSDs gibt der Hersteller eine Haltbarkeit in **TBW** (Terabytes Written) an – relevant bei Servern mit vielen Schreibvorgängen.
+
+## Ausführliche Erklärung
+
+### Mainboard
+
+- **Formfaktor:** ATX (groß, viele Steckplätze), Micro-ATX, Mini-ITX (sehr kompakt). Gehäuse und Mainboard müssen zusammenpassen.
+- **Sockel:** bestimmt, welche CPU passt (herstellerspezifisch).
+- **Chipsatz:** legt u. a. Anzahl der Schnittstellen und Erweiterungsmöglichkeiten fest.
+- **Steckplätze:** RAM-Slots, PCIe-Slots (Grafik-, Netzwerkkarten), M.2-Slots (NVMe-SSDs), SATA-Anschlüsse.
+
+### BIOS, UEFI, Secure Boot und TPM
+
+| | BIOS (Legacy) | UEFI |
+|---|---|---|
+| Partitionsschema | MBR (bis 2 TiB, max. 4 primäre Partitionen) | GPT (sehr große Datenträger, viele Partitionen) |
+| Oberfläche | Textmodus | oft grafisch, Mausbedienung |
+| Sicherheit | – | **Secure Boot**: startet nur signierte Bootloader |
+| Netzwerk | eingeschränkt | Netzwerkfunktionen, z. B. für Bereitstellung |
+
+Das **TPM** (Trusted Platform Module) ist ein Sicherheitschip (oder eine Firmware-Funktion), der Schlüssel sicher speichert – etwa für die Festplattenverschlüsselung mit BitLocker. **Windows 11** setzt u. a. UEFI mit Secure-Boot-Fähigkeit und **TPM 2.0** voraus.
+
+### Grafik
+
+- **Integrierte Grafik (iGPU):** in der CPU enthalten, sparsam – für Büro, Web, Videos ausreichend.
+- **Dedizierte Grafikkarte:** eigener Grafikprozessor mit eigenem Speicher (VRAM) – für CAD, 3D, Videoschnitt, KI-Anwendungen.
+- Wichtig für Arbeitsplätze mit mehreren Monitoren: Anzahl und Art der Ausgänge (DisplayPort, HDMI, USB-C).
+
+### Anforderungsprofile
+
+| Arbeitsplatz | CPU | RAM | Speicher | Grafik |
+|---|---|---|---|---|
+| Büro / Verwaltung | aktuelle Mittelklasse, 4–6 Kerne | 16 GB | 512 GB NVMe | integriert |
+| Buchhaltung mit vielen Tabellen / Terminalserver-Client | Mittelklasse | 16 GB | 512 GB NVMe | integriert, 2 Monitore |
+| CAD / Grafik / Video | leistungsstark, viele Kerne, hoher Takt | 32–64 GB | 1–2 TB NVMe | dedizierte Workstation-Grafik |
+| Softwareentwicklung mit VMs | viele Kerne | 32 GB+ | 1 TB NVMe | integriert oder einfach dediziert |
+| Server | Server-CPU, viele Kerne | ECC-RAM, großzügig | SSDs im RAID, ggf. HDDs für Daten | – |
+
+<Callout type="pruefung">
+Diese Werte sind **Richtwerte**, keine Norm. In der Prüfung zählt die **Begründung aus dem Bedarf**: „Weil Frau X mit großen Excel-Dateien und parallel zwei Monitoren arbeitet, ist 16 GB RAM sinnvoll; eine dedizierte Grafikkarte ist nicht erforderlich.“
+</Callout>
+
+### Weitere Auswahlkriterien
+
+Neben der Leistung zählen: Garantie und Vor-Ort-Service, Energieverbrauch (Green IT, Energielabel), Ergonomie (Monitor, Tastatur), Lautstärke, Erweiterbarkeit, Verfügbarkeit von Treibern, Kompatibilität mit vorhandener Software und Peripherie, Sicherheitsfunktionen (TPM, Fingerabdruckleser), Gesamtkosten über die Nutzungsdauer (TCO).
+
+## Praxisbeispiel
+
+Ein Kunde möchte einen älteren Büro-PC (HDD, 8 GB RAM) aufrüsten, weil „alles so langsam ist“. Der Taskmanager zeigt: Datenträgerauslastung dauerhaft 100 %, RAM zu 90 % belegt, CPU bei 20 %. Empfehlung: **SSD statt HDD** (größter Effekt beim Start und bei Programmen) und **RAM auf 16 GB** (zweites, baugleiches Modul für Dual Channel). Ein neuer Prozessor ist nicht nötig. Vor dem Kauf prüfen: Mainboard unterstützt das RAM-Modul (DDR-Generation, maximale Kapazität), Anschluss für die SSD vorhanden (SATA oder M.2). Ist das Gerät für Windows 11 nicht geeignet (kein TPM 2.0), ist ein Neukauf wirtschaftlicher.
+
+## Prüfungsrelevanz
+
+Unter „Marktgängige IT-Systeme“ und „Leistungsfähigkeit von IT-Systemen“ nennt der Prüfungskatalog Hardwarekomponenten mit ihren Kenngrößen (CPU, RAM, Speicher, Mainboard, Schnittstellen) sowie BIOS/UEFI. Typisch: Datenblätter vergleichen, eine Komponente für ein Profil begründet auswählen, Aufrüstung empfehlen, HDD/SSD vergleichen. Im [IT-Labor](/labor/hardware) kannst du die Bauteile eines Mainboards anklicken und im Suchspiel üben.
+
+## Typische Prüfungsfragen
+
+- Vergleichen Sie HDD und NVMe-SSD anhand von drei Kriterien.
+- Erläutern Sie den Unterschied zwischen Kernen und Threads.
+- Warum ist ECC-RAM in Servern sinnvoll?
+- Nennen Sie zwei Vorteile von UEFI gegenüber BIOS.
+- Wählen Sie für ein gegebenes Anforderungsprofil eine passende Ausstattung und begründen Sie.
+
+## Häufige Fehler
+
+- **Taktfrequenz allein** als Leistungsmaß verwenden.
+- **DDR4-Module in DDR5-Mainboards** vorschlagen.
+- **SATA-SSD und NVMe** gleichsetzen.
+- **Ohne Begründung aus dem Bedarf** die teuerste Komponente wählen.
+
+## Zusammenfassung
+
+- CPU: Kerne, Threads, Takt, Cache, TDP; nur gleiche Architektur über den Takt vergleichen.
+- RAM flüchtig, DDR4/DDR5 inkompatibel, Dual Channel, ECC für Server.
+- HDD (günstig, langsam), SATA-SSD (bis ca. 550 MB/s), NVMe (mehrere GB/s).
+- UEFI mit GPT und Secure Boot; TPM 2.0 für Verschlüsselung und Windows 11.
+- Auswahl immer aus dem Anforderungsprofil begründen.

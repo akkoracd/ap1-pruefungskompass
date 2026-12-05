@@ -1,0 +1,705 @@
+[
+  {
+    "id": "osi-geraete-protokolle",
+    "title": "Geräte und Protokolle den OSI-Schichten zuordnen",
+    "topics": [
+      "osi-modell",
+      "netzwerkgeraete"
+    ],
+    "points": 6,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Begriff die OSI-Schicht zu, auf der er hauptsächlich arbeitet bzw. definiert ist.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Hub",
+        "right": "Schicht 1 – Bitübertragung"
+      },
+      {
+        "left": "Switch",
+        "right": "Schicht 2 – Sicherung"
+      },
+      {
+        "left": "Router",
+        "right": "Schicht 3 – Vermittlung"
+      },
+      {
+        "left": "IP",
+        "right": "Schicht 3 – Vermittlung"
+      },
+      {
+        "left": "UDP",
+        "right": "Schicht 4 – Transport"
+      },
+      {
+        "left": "HTTP",
+        "right": "Schicht 7 – Anwendung"
+      }
+    ],
+    "explanation": "Ein Hub verteilt nur elektrische Signale (Schicht 1). Ein Switch entscheidet anhand von MAC-Adressen (Schicht 2), ein Router anhand von IP-Adressen (Schicht 3). IP ist das Protokoll der Vermittlungsschicht, UDP (wie TCP) gehört zur Transportschicht, HTTP ist ein Anwendungsprotokoll."
+  },
+  {
+    "id": "osi-pdu",
+    "title": "Dateneinheiten der Schichten",
+    "topics": [
+      "osi-modell"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Dateneinheiten (PDUs) den OSI-Schichten zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Frame",
+        "right": "Schicht 2"
+      },
+      {
+        "left": "Paket",
+        "right": "Schicht 3"
+      },
+      {
+        "left": "Segment",
+        "right": "Schicht 4"
+      }
+    ],
+    "explanation": "Bei der Kapselung entsteht auf Schicht 4 ein Segment (bei UDP: Datagramm), auf Schicht 3 durch den IP-Header ein Paket und auf Schicht 2 durch Ethernet-Header und Trailer ein Frame. Auf Schicht 1 werden Bits übertragen."
+  },
+  {
+    "id": "tcpip-modell-zuordnung",
+    "title": "Schichten des TCP/IP-Modells",
+    "topics": [
+      "tcp-ip-modell",
+      "osi-modell"
+    ],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Schicht des TCP/IP-Modells entspricht den OSI-Schichten 5 bis 7?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Netzzugangsschicht"
+      },
+      {
+        "id": "b",
+        "text": "Internetschicht"
+      },
+      {
+        "id": "c",
+        "text": "Transportschicht"
+      },
+      {
+        "id": "d",
+        "text": "Anwendungsschicht"
+      }
+    ],
+    "correct": "d",
+    "explanation": "Das TCP/IP-Modell fasst die OSI-Schichten 5 (Sitzung), 6 (Darstellung) und 7 (Anwendung) zur Anwendungsschicht zusammen. Transport = OSI 4, Internet = OSI 3, Netzzugang = OSI 1 und 2."
+  },
+  {
+    "id": "kapselung-erlaeutern",
+    "title": "Kapselung erläutern",
+    "topics": [
+      "osi-modell"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Erläutern Sie den Begriff **Kapselung** am Beispiel einer HTTP-Anfrage, die ein Client an einen Webserver sendet.",
+    "type": "text",
+    "modelAnswer": "Beim Senden durchlaufen die Daten die Schichten von oben nach unten; jede Schicht fügt ihre Steuerinformationen hinzu. Die HTTP-Anfrage (Schicht 7) erhält auf der Transportschicht einen TCP-Header mit Quell- und Zielport (443) und wird zum Segment. Die Vermittlungsschicht ergänzt den IP-Header mit Quell- und Ziel-IP (Paket). Die Sicherungsschicht fügt Ethernet-Header mit MAC-Adressen und den FCS-Trailer hinzu (Frame), der auf Schicht 1 als Bits übertragen wird. Der Empfänger entfernt die Header in umgekehrter Reihenfolge (Entkapselung).",
+    "criteria": [
+      {
+        "text": "Prinzip: jede Schicht fügt Header (Steuerinformationen) hinzu, von oben nach unten",
+        "points": 1,
+        "keywords": [
+          "header",
+          "steuerinformation",
+          "kopf",
+          "jede schicht"
+        ]
+      },
+      {
+        "text": "TCP-Header mit Ports auf Schicht 4 genannt",
+        "points": 1,
+        "keywords": [
+          "tcp",
+          "port",
+          "segment",
+          "schicht 4",
+          "transportschicht"
+        ]
+      },
+      {
+        "text": "IP-Header (Schicht 3) und Ethernet-Header/Trailer (Schicht 2) genannt",
+        "points": 1,
+        "keywords": [
+          "ip-header",
+          "ip header",
+          "schicht 3",
+          "ethernet",
+          "frame",
+          "mac"
+        ]
+      },
+      {
+        "text": "Entkapselung beim Empfänger in umgekehrter Reihenfolge erwähnt",
+        "points": 1,
+        "keywords": [
+          "entkaps",
+          "umgekehrt",
+          "empfaenger",
+          "entfernt"
+        ]
+      }
+    ],
+    "explanation": "Volle Punktzahl gibt es für das Prinzip plus das konkrete Beispiel mit mindestens drei Schichten. Fachbegriffe Segment, Paket, Frame erhöhen die Qualität der Antwort.",
+    "expected": [
+      "Jede Schicht fügt beim Senden von oben nach unten Steuerinformationen (Header) hinzu",
+      "Schicht 4: TCP-Header mit Ports (Segment)",
+      "Schicht 3: IP-Header (Paket), Schicht 2: Ethernet-Header und -Trailer (Frame)",
+      "Empfänger entfernt die Header in umgekehrter Reihenfolge (Entkapselung)"
+    ],
+    "typicalErrors": [
+      "Schichten in falscher Reihenfolge durchlaufen",
+      "Ports der Vermittlungsschicht zuordnen (richtig: Transportschicht)",
+      "Die Entkapselung beim Empfänger vergessen"
+    ]
+  },
+  {
+    "id": "arp-gateway",
+    "title": "ARP bei Zielen außerhalb des Netzes",
+    "topics": [
+      "arp",
+      "default-gateway"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "scenario": "PC A (192.168.1.10/24, Gateway 192.168.1.1) möchte ein Paket an 198.51.100.20 senden. Sein ARP-Cache ist leer.",
+    "prompt": "Welche ARP-Anfrage sendet PC A?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Eine ARP-Anfrage nach der MAC-Adresse von 198.51.100.20 als Broadcast"
+      },
+      {
+        "id": "b",
+        "text": "Eine ARP-Anfrage nach der MAC-Adresse von 192.168.1.1 als Broadcast"
+      },
+      {
+        "id": "c",
+        "text": "Eine ARP-Anfrage nach der MAC-Adresse von 192.168.1.1 als Unicast an den Router"
+      },
+      {
+        "id": "d",
+        "text": "Keine – ARP wird nur bei IPv6 verwendet"
+      }
+    ],
+    "correct": "b",
+    "explanation": "Das Ziel liegt außerhalb von 192.168.1.0/24, also muss das Paket an das Default Gateway. Der Frame braucht dessen MAC-Adresse. Die ARP-Anfrage geht als Broadcast ins lokale Netz; nur der Router antwortet per Unicast. Nach der MAC-Adresse eines Ziels im Internet kann ARP nicht fragen, weil Router keine Broadcasts weiterleiten. IPv6 nutzt statt ARP Neighbor Discovery."
+  },
+  {
+    "id": "switch-vs-router",
+    "title": "Switch und Router unterscheiden",
+    "topics": [
+      "switching",
+      "routing",
+      "netzwerkgeraete"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "unterscheiden",
+    "prompt": "Unterscheiden Sie Switch und Router anhand von **zwei** Merkmalen.",
+    "type": "text",
+    "modelAnswer": "- **OSI-Schicht:** Ein Switch arbeitet auf Schicht 2, ein Router auf Schicht 3.\n- **Weiterleitungskriterium:** Der Switch leitet Frames anhand der Ziel-MAC-Adresse und seiner MAC-Tabelle weiter, der Router Pakete anhand der Ziel-IP-Adresse und seiner Routingtabelle.\n- **Einsatz:** Ein Switch verbindet Geräte innerhalb eines Netzes, ein Router verbindet verschiedene Netze (z. B. LAN und Internet) und trennt Broadcastdomänen.",
+    "criteria": [
+      {
+        "text": "Erstes korrektes Unterscheidungsmerkmal mit beiden Seiten (Switch und Router)",
+        "points": 2,
+        "keywords": [
+          "schicht 2",
+          "schicht 3",
+          "layer",
+          "osi"
+        ]
+      },
+      {
+        "text": "Zweites korrektes Unterscheidungsmerkmal mit beiden Seiten",
+        "points": 2,
+        "keywords": [
+          "mac",
+          "routingtabelle",
+          "routing-tabelle",
+          "ip-adresse",
+          "netz",
+          "broadcast"
+        ]
+      }
+    ],
+    "explanation": "Ein Merkmal zählt nur vollständig, wenn es für beide Geräte beschrieben ist („Der Switch nutzt MAC-Adressen“ allein ist nur die halbe Antwort).",
+    "expected": [
+      "Zwei Merkmale, jeweils für Switch und Router: OSI-Schicht, Weiterleitungskriterium (MAC-Tabelle vs. Routingtabelle), Einsatz (innerhalb eines Netzes vs. zwischen Netzen), Broadcast-Domäne"
+    ],
+    "typicalErrors": [
+      "Nur eine Seite beschreiben („Router arbeitet mit IP-Adressen“) ohne Gegenstück",
+      "Switch und Hub gleichsetzen",
+      "Merkmale nennen, die nicht unterscheiden (z. B. „beide haben Ports“)"
+    ]
+  },
+  {
+    "id": "nat-pat-aussagen",
+    "title": "Aussagen zu NAT und PAT",
+    "topics": [
+      "nat-pat"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Welche Aussagen zu NAT bzw. PAT in einem Büronetz mit einer öffentlichen IPv4-Adresse sind richtig?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "PAT ermöglicht es vielen internen Geräten, gleichzeitig über eine öffentliche IP-Adresse ins Internet zu gehen."
+      },
+      {
+        "id": "b",
+        "text": "Der Router unterscheidet die Verbindungen anhand von übersetzten Portnummern in seiner NAT-Tabelle."
+      },
+      {
+        "id": "c",
+        "text": "NAT ersetzt eine Firewall vollständig."
+      },
+      {
+        "id": "d",
+        "text": "Für einen internen Webserver, der aus dem Internet erreichbar sein soll, wird eine Portweiterleitung benötigt."
+      },
+      {
+        "id": "e",
+        "text": "Durch NAT ändert sich die Ziel-MAC-Adresse nicht mehr."
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "PAT übersetzt private Quell-IP und Quellport auf die öffentliche IP und einen eindeutigen Port; Antworten werden über die NAT-Tabelle zurückgeordnet. Eingehende Verbindungen brauchen eine Portweiterleitung. NAT ist kein Ersatz für eine Firewall. MAC-Adressen ändern sich weiterhin an jedem Router-Hop – das hat mit NAT nichts zu tun."
+  },
+  {
+    "id": "routingtabelle-lesen",
+    "title": "Routingtabelle auswerten",
+    "topics": [
+      "routing"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Ein Router hat folgende Routingtabelle:\n\n| Zielnetz | Next Hop | Schnittstelle |\n|---|---|---|\n| 192.168.1.0/24 | direkt | LAN |\n| 10.20.0.0/16 | 192.168.1.254 | LAN |\n| 10.20.30.0/24 | 192.168.1.253 | LAN |\n| 0.0.0.0/0 | 203.0.113.1 | WAN |",
+    "prompt": "An welchen Next Hop leitet der Router jeweils ein Paket mit der angegebenen Zieladresse weiter? Tragen Sie bei direkter Zustellung „direkt“ ein.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "Ziel 10.20.30.7",
+        "kind": "text",
+        "answer": "192.168.1.253"
+      },
+      {
+        "id": "b",
+        "label": "Ziel 10.20.5.9",
+        "kind": "text",
+        "answer": "192.168.1.254"
+      },
+      {
+        "id": "c",
+        "label": "Ziel 8.8.8.8",
+        "kind": "text",
+        "answer": "203.0.113.1"
+      },
+      {
+        "id": "d",
+        "label": "Ziel 192.168.1.40",
+        "kind": "text",
+        "answer": [
+          "direkt",
+          "direkt verbunden",
+          "direkte Zustellung",
+          "lokal"
+        ]
+      }
+    ],
+    "explanation": "Passen mehrere Einträge, gewinnt der mit dem **längsten Präfix** (spezifischste Route).\n\n- 10.20.30.7 passt auf /16 und /24 → /24 gewinnt → 192.168.1.253\n- 10.20.5.9 passt nur auf 10.20.0.0/16 → 192.168.1.254\n- 8.8.8.8 passt nur auf die Default Route → 203.0.113.1\n- 192.168.1.40 liegt im direkt angeschlossenen Netz → direkte Zustellung"
+  },
+  {
+    "id": "ipv6-kuerzen",
+    "title": "IPv6-Adresse kürzen",
+    "topics": [
+      "ipv6"
+    ],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "kürzen",
+    "prompt": "Kürzen Sie die Adresse `fe80:0000:0000:0000:0204:61ff:fe9d:f156` so weit wie möglich.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "Gekürzte Adresse",
+        "kind": "text",
+        "answer": "fe80::204:61ff:fe9d:f156",
+        "placeholder": "z. B. 2001:db8::1"
+      }
+    ],
+    "explanation": "Führende Nullen weglassen: `fe80:0:0:0:204:61ff:fe9d:f156`. Die drei Null-Blöcke werden durch `::` ersetzt: **fe80::204:61ff:fe9d:f156**."
+  },
+  {
+    "id": "ipv6-expandieren",
+    "title": "IPv6-Adresse vollständig ausschreiben",
+    "topics": [
+      "ipv6"
+    ],
+    "points": 2,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ausschreiben",
+    "prompt": "Schreiben Sie die Adresse `2001:db8::8:800:200c:417a` vollständig mit acht vierstelligen Blöcken aus.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "Vollständige Adresse",
+        "kind": "text",
+        "answer": "2001:0db8:0000:0000:0008:0800:200c:417a"
+      }
+    ],
+    "explanation": "Vorhanden sind sechs Blöcke (2001, db8, 8, 800, 200c, 417a). Es fehlen also zwei Blöcke, die `::` ersetzt. Jeden Block auf vier Ziffern auffüllen: **2001:0db8:0000:0000:0008:0800:200c:417a**."
+  },
+  {
+    "id": "ipv6-adresstypen",
+    "title": "IPv6-Adresstypen erkennen",
+    "topics": [
+      "ipv6"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jeder Adresse ihren Typ zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "`fe80::1c2:3ff:fe4d:5e6f`",
+        "right": "Link-Local"
+      },
+      {
+        "left": "`fd12:3456:789a::10`",
+        "right": "Unique Local"
+      },
+      {
+        "left": "`ff02::1`",
+        "right": "Multicast"
+      },
+      {
+        "left": "`::1`",
+        "right": "Loopback"
+      },
+      {
+        "left": "`2a01:4f8:c17:2b1::5`",
+        "right": "Global Unicast"
+      }
+    ],
+    "explanation": "fe80::/10 = Link-Local, fc00::/7 (praktisch fd00::/8) = Unique Local, ff00::/8 = Multicast (ff02::1 = alle Knoten im Segment), ::1 = Loopback, 2000::/3 = Global Unicast."
+  },
+  {
+    "id": "ipv6-subnetze-56",
+    "title": "IPv6-Subnetze aus einem Präfix",
+    "topics": [
+      "ipv6",
+      "netzwerkplanung"
+    ],
+    "points": 2,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Ein Provider stellt einem Unternehmen das Präfix `2001:db8:4a00:ab00::/56` zur Verfügung. Wie viele /64-Subnetze kann das Unternehmen bilden?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "Anzahl /64-Subnetze",
+        "kind": "number",
+        "answer": 256,
+        "tolerance": 0
+      }
+    ],
+    "explanation": "Zwischen /56 und /64 liegen 64 − 56 = 8 Bit. 2⁸ = **256** Subnetze."
+  },
+  {
+    "id": "dhcp-dora-reihenfolge",
+    "title": "DHCP-Ablauf ordnen",
+    "topics": [
+      "dhcp"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "ordnen",
+    "prompt": "Ordnen Sie den Schritten die richtige DHCP-Nachricht zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "1. Schritt",
+        "right": "DHCPDISCOVER"
+      },
+      {
+        "left": "2. Schritt",
+        "right": "DHCPOFFER"
+      },
+      {
+        "left": "3. Schritt",
+        "right": "DHCPREQUEST"
+      },
+      {
+        "left": "4. Schritt",
+        "right": "DHCPACK"
+      }
+    ],
+    "explanation": "DORA: Discover (Client sucht per Broadcast einen Server), Offer (Server bietet eine Adresse an), Request (Client fordert das gewählte Angebot an), Acknowledge (Server bestätigt). Erst nach dem ACK verwendet der Client die Adresse."
+  },
+  {
+    "id": "apipa-diagnose",
+    "title": "APIPA-Adresse deuten",
+    "topics": [
+      "dhcp",
+      "netzwerkdiagnose"
+    ],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "`ipconfig` zeigt bei einem neu eingerichteten Notebook die Adresse `169.254.83.12` mit der Maske `255.255.0.0`. Was bedeutet das?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Der DNS-Server ist nicht erreichbar."
+      },
+      {
+        "id": "b",
+        "text": "Das Notebook hat keine Antwort von einem DHCP-Server erhalten und sich selbst eine Link-Local-Adresse zugewiesen."
+      },
+      {
+        "id": "c",
+        "text": "Das Notebook hat eine öffentliche Adresse vom Provider erhalten."
+      },
+      {
+        "id": "d",
+        "text": "Die Netzwerkkarte ist defekt und sendet keine Signale."
+      }
+    ],
+    "correct": "b",
+    "explanation": "169.254.0.0/16 ist der APIPA- bzw. Link-Local-Bereich. Windows wählt eine solche Adresse, wenn kein DHCP-Server antwortet. Die Netzwerkkarte selbst funktioniert also. Prüfschritte: Kabel/WLAN-Verbindung und VLAN, Erreichbarkeit und Adressvorrat des DHCP-Servers, ggf. DHCP-Relay; danach `ipconfig /renew`."
+  },
+  {
+    "id": "dns-records-zuordnen",
+    "title": "DNS-Record-Typen",
+    "topics": [
+      "dns"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Zweck den passenden DNS-Record-Typ zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Name wird in eine IPv4-Adresse aufgelöst",
+        "right": "A"
+      },
+      {
+        "left": "Name wird in eine IPv6-Adresse aufgelöst",
+        "right": "AAAA"
+      },
+      {
+        "left": "Mailserver der Domain",
+        "right": "MX"
+      },
+      {
+        "left": "Alias, der auf einen anderen Namen verweist",
+        "right": "CNAME"
+      }
+    ],
+    "explanation": "A = IPv4, AAAA = IPv6, MX = Mail Exchanger mit Priorität, CNAME = Canonical Name (Alias). Weitere wichtige Typen: PTR für die Rückwärtsauflösung, NS für die zuständigen Nameserver."
+  },
+  {
+    "id": "ports-zuordnen",
+    "title": "Standardports zuordnen",
+    "topics": [
+      "ports-protokolle"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie den Diensten ihren Standardport zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "HTTPS",
+        "right": "443"
+      },
+      {
+        "left": "SSH",
+        "right": "22"
+      },
+      {
+        "left": "DNS",
+        "right": "53"
+      },
+      {
+        "left": "RDP",
+        "right": "3389"
+      },
+      {
+        "left": "SMB (Dateifreigaben)",
+        "right": "445"
+      }
+    ],
+    "explanation": "HTTPS 443/TCP, SSH 22/TCP, DNS 53 (UDP, bei großen Antworten TCP), RDP 3389/TCP, SMB 445/TCP."
+  },
+  {
+    "id": "tcp-udp-einsatz",
+    "title": "TCP oder UDP?",
+    "topics": [
+      "tcp-udp"
+    ],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Anwendungen bzw. Protokolle verwenden **typischerweise UDP**?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "DHCP"
+      },
+      {
+        "id": "b",
+        "text": "Sprachübertragung bei Voice over IP"
+      },
+      {
+        "id": "c",
+        "text": "SSH-Sitzung"
+      },
+      {
+        "id": "d",
+        "text": "DNS-Anfrage eines Clients"
+      },
+      {
+        "id": "e",
+        "text": "Dateidownload per HTTPS (HTTP/1.1)"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "UDP eignet sich, wenn Geschwindigkeit wichtiger ist als garantierte Zustellung oder wenn kurze Anfrage-Antwort-Muster vorliegen: DHCP, VoIP-Sprachdaten (RTP), DNS-Anfragen. SSH und klassisches HTTPS brauchen eine zuverlässige, geordnete Übertragung und nutzen TCP."
+  },
+  {
+    "id": "tcp-udp-vergleich",
+    "title": "TCP und UDP vergleichen",
+    "topics": [
+      "tcp-udp"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Erläutern Sie zwei Unterschiede zwischen TCP und UDP und nennen Sie für jedes Protokoll einen typischen Einsatzzweck.",
+    "type": "text",
+    "modelAnswer": "TCP ist **verbindungsorientiert** (Drei-Wege-Handshake), UDP verbindungslos. TCP sichert die Übertragung durch **Bestätigungen, erneutes Senden und Reihenfolgekontrolle**; UDP bietet keine Zustellgarantie, hat dafür weniger Overhead und geringere Verzögerung. Einsatz TCP: Webseiten (HTTPS), E-Mail, Dateiübertragung. Einsatz UDP: DNS-Anfragen, VoIP, Videostreaming.",
+    "criteria": [
+      {
+        "text": "Unterschied 1 korrekt (z. B. verbindungsorientiert vs. verbindungslos)",
+        "points": 1,
+        "keywords": [
+          "verbindungsorientiert",
+          "verbindungslos",
+          "handshake"
+        ]
+      },
+      {
+        "text": "Unterschied 2 korrekt (z. B. gesichert mit Bestätigungen vs. ohne Zustellgarantie / Overhead)",
+        "points": 1,
+        "keywords": [
+          "bestaetig",
+          "quittier",
+          "ack",
+          "reihenfolge",
+          "zustell",
+          "overhead",
+          "schneller"
+        ]
+      },
+      {
+        "text": "Passender Einsatzzweck für TCP",
+        "points": 1,
+        "keywords": [
+          "https",
+          "http",
+          "e-mail",
+          "smtp",
+          "dateiuebertragung",
+          "ftp",
+          "ssh",
+          "web"
+        ]
+      },
+      {
+        "text": "Passender Einsatzzweck für UDP",
+        "points": 1,
+        "keywords": [
+          "dns",
+          "voip",
+          "streaming",
+          "video",
+          "spiel",
+          "telefon",
+          "dhcp",
+          "ntp"
+        ]
+      }
+    ],
+    "explanation": "Achte darauf, Unterschiede immer für beide Protokolle zu formulieren.",
+    "expected": [
+      "Unterschied 1, z. B. verbindungsorientiert (Handshake) vs. verbindungslos",
+      "Unterschied 2, z. B. gesicherte Übertragung (Bestätigung, Wiederholung, Reihenfolge) vs. keine Zustellgarantie, weniger Overhead",
+      "Einsatz TCP (z. B. HTTPS, E-Mail, Dateiübertragung)",
+      "Einsatz UDP (z. B. DNS-Anfragen, VoIP, Streaming, Online-Spiele)"
+    ],
+    "typicalErrors": [
+      "UDP als „unsicher“ im Sinne von unverschlüsselt bezeichnen – gemeint ist die fehlende Zustellgarantie",
+      "Einsatzzwecke ohne Bezug zur Eigenschaft nennen",
+      "Nur Merkmale von TCP nennen"
+    ]
+  }
+]

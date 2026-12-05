@@ -1,0 +1,138 @@
+---
+title: Virtualisierung, Container und Cloud Computing
+description: Hypervisor Typ 1 und 2, virtuelle Maschinen, Snapshots, Container sowie Cloud-Servicemodelle (IaaS, PaaS, SaaS), Bereitstellungsmodelle und Verantwortung.
+area: hardware
+topics: [virtualisierung, cloud]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 40
+sources:
+  - title: NIST Special Publication 800-145 – The NIST Definition of Cloud Computing
+    url: https://csrc.nist.gov/pubs/sp/800/145/final
+  - title: BSI – Kriterienkatalog Cloud Computing C5
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Früher lief auf jedem Server genau ein Betriebssystem mit einer Anwendung – die Hardware war meist kaum ausgelastet. **Virtualisierung** lässt mehrere voneinander getrennte Systeme auf derselben Hardware laufen. **Cloud Computing** geht einen Schritt weiter: Rechenleistung, Speicher und Software werden über das Netz als Dienst gemietet. Für die AP1 musst du beides erklären, Modelle zuordnen und für ein Kundenszenario Vor- und Nachteile abwägen können.
+
+## Grundlagen
+
+### Virtualisierung
+
+Ein **Hypervisor** (Virtual Machine Monitor) teilt die physische Hardware (CPU, RAM, Speicher, Netzwerk) auf mehrere **virtuelle Maschinen (VMs)** auf. Jede VM hat ihr eigenes Betriebssystem und „glaubt“, eigene Hardware zu besitzen.
+
+| | Typ-1-Hypervisor (Bare Metal) | Typ-2-Hypervisor (Hosted) |
+|---|---|---|
+| Läuft auf | direkt auf der Hardware | als Programm auf einem Wirtsbetriebssystem |
+| Beispiele | VMware ESXi, Microsoft Hyper-V, Proxmox VE, KVM | VirtualBox, VMware Workstation |
+| Einsatz | Server, Rechenzentrum | Testumgebungen, Schulung, Entwicklung am PC |
+| Leistung | hoch, wenig Overhead | geringer, Wirtssystem verbraucht Ressourcen |
+
+### Vorteile der Virtualisierung
+
+- **bessere Auslastung** der Hardware → weniger Server, weniger Strom und Platz
+- **schnelle Bereitstellung** neuer Server aus Vorlagen
+- **Isolation:** Probleme in einer VM betreffen die anderen nicht
+- **Snapshots** vor Updates, einfache Tests
+- **Hochverfügbarkeit** und Live-Migration zwischen Hosts im Cluster
+- ältere Anwendungen auf neuer Hardware weiterbetreiben
+
+Nachteile: Fällt der Host aus, fallen **alle VMs** aus (Single Point of Failure, deshalb Cluster und Backup), Lizenzkosten, höhere Anforderungen an RAM und Speicher, Know-how.
+
+<Callout type="achtung" title="Snapshot ist kein Backup">
+Ein Snapshot hält den Zustand einer VM fest und speichert danach nur Änderungen. Er liegt auf demselben Speicher wie die VM – fällt dieser aus, ist auch der Snapshot weg. Lange aufbewahrte Snapshots wachsen außerdem und bremsen die VM. Snapshots sind für kurze Zeit (z. B. vor einem Update) gedacht, ein Backup ersetzen sie nicht.
+</Callout>
+
+### Container
+
+**Container** (z. B. Docker) virtualisieren nicht die Hardware, sondern das Betriebssystem: Alle Container auf einem Host teilen sich **denselben Kernel**, sind aber voneinander isoliert. Ein Container enthält nur die Anwendung mit ihren Bibliotheken.
+
+| | Virtuelle Maschine | Container |
+|---|---|---|
+| Enthält | vollständiges Betriebssystem | Anwendung + Bibliotheken |
+| Größe / Start | Gigabyte, Start in Minuten | Megabyte, Start in Sekunden |
+| Isolation | sehr stark (eigener Kernel) | etwas schwächer (gemeinsamer Kernel) |
+| Typischer Einsatz | unterschiedliche Betriebssysteme, klassische Server | Microservices, schnelle Bereitstellung, Entwicklung |
+
+## Ausführliche Erklärung
+
+### Was macht Cloud Computing aus?
+
+Nach der verbreiteten Definition des US-Standardisierungsinstituts NIST hat Cloud Computing fünf Merkmale:
+
+1. **Selbstbedienung nach Bedarf** – Ressourcen ohne menschliche Interaktion beim Anbieter buchen.
+2. **Breiter Netzwerkzugriff** – Nutzung über das Netz mit üblichen Endgeräten.
+3. **Ressourcen-Pooling** – viele Kunden teilen sich die Infrastruktur des Anbieters.
+4. **Schnelle Elastizität** – Ressourcen lassen sich kurzfristig hoch- und herunterskalieren.
+5. **Messbare Nutzung** – Abrechnung nach tatsächlichem Verbrauch (Pay-per-Use).
+
+### Servicemodelle
+
+| Modell | Der Anbieter stellt bereit | Der Kunde verwaltet | Beispiele |
+|---|---|---|---|
+| **IaaS** – Infrastructure as a Service | Rechenzentrum, Hardware, Virtualisierung, Netz | Betriebssystem, Middleware, Anwendungen, Daten | gemietete virtuelle Server, Cloud-Speicher |
+| **PaaS** – Platform as a Service | zusätzlich Betriebssystem und Laufzeitumgebung | eigene Anwendungen und Daten | Hosting-Plattformen für Webanwendungen, Datenbank als Dienst |
+| **SaaS** – Software as a Service | die komplette Anwendung | nur Nutzung, Konfiguration und Daten | Microsoft 365, webbasierte CRM- oder Buchhaltungssoftware |
+
+<Callout type="merke" title="Geteilte Verantwortung">
+Je weiter man von IaaS zu SaaS geht, desto mehr übernimmt der Anbieter. Die **Verantwortung für die eigenen Daten** und die **Zugangsverwaltung** (Benutzer, Rechte, MFA) bleibt aber immer beim Kunden – auch bei SaaS. Datensicherung ist ebenfalls zu klären: Nicht jeder SaaS-Anbieter sichert so, wie das Unternehmen es braucht.
+</Callout>
+
+### Bereitstellungsmodelle
+
+- **Public Cloud:** Infrastruktur eines Anbieters, von vielen Kunden genutzt.
+- **Private Cloud:** Cloud-Infrastruktur exklusiv für eine Organisation (im eigenen Rechenzentrum oder beim Dienstleister).
+- **Hybrid Cloud:** Kombination, z. B. sensible Daten in der Private Cloud, Lastspitzen in der Public Cloud.
+- **Community Cloud:** gemeinsam genutzt von Organisationen mit ähnlichen Anforderungen (z. B. Behörden).
+
+### Cloud: Vor- und Nachteile für Kunden
+
+| Vorteile | Nachteile / Risiken |
+|---|---|
+| keine hohen Anschaffungskosten, laufende statt einmalige Kosten | dauerhafte Kosten, über Jahre ggf. teurer |
+| schnell skalierbar | Abhängigkeit vom Anbieter (Vendor Lock-in) |
+| Wartung, Updates und Hardware beim Anbieter | Abhängigkeit von der Internetverbindung |
+| hohe Verfügbarkeit möglich (SLA) | Datenschutz: Speicherort, Auftragsverarbeitung, Übermittlung in Drittländer prüfen |
+| Zugriff von überall | weniger direkte Kontrolle |
+
+Bei personenbezogenen Daten ist ein Cloud-Anbieter in der Regel **Auftragsverarbeiter** – es braucht einen Vertrag nach Art. 28 DSGVO. Werden Daten außerhalb der EU verarbeitet, müssen die Voraussetzungen der DSGVO für Drittlandübermittlungen erfüllt sein.
+
+## Praxisbeispiel
+
+Ein Handwerksbetrieb hat drei alte physische Server (Domänencontroller, Fileserver, Warenwirtschaft), die zusammen im Schnitt zu 15 % ausgelastet sind. Vorschlag:
+
+- **Ein** neuer Server mit Typ-1-Hypervisor, darauf drei VMs; Backup der VMs täglich auf ein NAS und wöchentlich außer Haus.
+- E-Mail und Office werden als **SaaS** genutzt, damit entfällt der eigene Mailserver.
+- Ergebnis: weniger Stromverbrauch und Wartung, schnellere Wiederherstellung (VM-Backup), aber neue Abhängigkeit vom Internetzugang – daher Prüfung einer zweiten Leitung (z. B. LTE-Backup).
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt bei den marktgängigen IT-Systemen ausdrücklich Virtualisierung (Hypervisor, VMs, Container) und Cloud-Modelle. Typische Aufgaben: Modelle zuordnen, Typ-1 und Typ-2 unterscheiden, Vor- und Nachteile für ein Szenario begründen, Datenschutzaspekte der Cloud nennen.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Typ-1- und Typ-2-Hypervisor.
+- Ordnen Sie Microsoft 365, gemietete virtuelle Server und eine Webhosting-Plattform den Servicemodellen zu.
+- Nennen Sie je zwei Vor- und Nachteile einer Cloud-Lösung für einen Kunden.
+- Erläutern Sie den Unterschied zwischen VM und Container.
+- Warum ersetzt ein Snapshot keine Datensicherung?
+
+## Häufige Fehler
+
+- **IaaS und SaaS verwechseln** – bei SaaS verwaltet der Kunde keine Server.
+- **„In der Cloud ist alles automatisch gesichert“** annehmen.
+- **Container = VM** setzen.
+- **Snapshots als Backup** betrachten.
+
+## Zusammenfassung
+
+- Typ-1-Hypervisor direkt auf der Hardware, Typ-2 auf einem Wirtsbetriebssystem.
+- Virtualisierung: bessere Auslastung, Isolation, Snapshots, Hochverfügbarkeit; Host-Ausfall betrifft alle VMs.
+- Container teilen sich den Kernel, sind leichtgewichtig.
+- Cloud: Self-Service, Netzzugriff, Pooling, Elastizität, Messbarkeit.
+- IaaS → PaaS → SaaS: der Anbieter übernimmt immer mehr; Daten und Zugänge bleiben Kundensache.
+- Public, Private, Hybrid, Community Cloud; bei personenbezogenen Daten Auftragsverarbeitung beachten.

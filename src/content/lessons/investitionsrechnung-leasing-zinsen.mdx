@@ -1,0 +1,146 @@
+---
+title: Kauf, Leasing, Miete – Kostenvergleich, Amortisation und Zinsen
+description: Finanzierungsformen vergleichen, kritische Menge und Amortisationszeit berechnen, Zinsen, Abschreibung und Total Cost of Ownership verstehen.
+area: wirtschaft
+topics: [leasing-kauf, amortisation, zinsrechnung, tco, abschreibung, finanzierung]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 24
+sources:
+  - title: Einkommensteuergesetz (EStG), § 7 Absetzung für Abnutzung
+    url: https://www.gesetze-im-internet.de/estg/__7.html
+  - title: Bundesministerium der Finanzen – AfA-Tabelle für die allgemein verwendbaren Anlagegüter
+  - title: Wöhe, G.; Döring, U. – Einführung in die Allgemeine Betriebswirtschaftslehre. Vahlen
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Eine Arztpraxis braucht zehn neue Arbeitsplatzrechner und einen Server. Soll sie **kaufen**, **leasen**, **mieten** oder eine Lösung **pro Nutzung** bezahlen? Ab wann rechnet sich ein teureres, aber sparsameres Gerät? Und was kostet ein Kredit für die Anschaffung? Solche Entscheidungen beruhen auf wenigen Rechenverfahren, die in der AP1 regelmäßig gefragt sind: **Kostenvergleich**, **kritische Menge**, **Amortisationsrechnung** und **Zinsrechnung**.
+
+## Grundlagen
+
+### Finanzierungs- und Beschaffungsformen
+
+| Form | Eigentum | Typische Merkmale |
+|---|---|---|
+| **Kauf** (Eigenkapital oder Kredit) | Käufer | hohe Anfangsausgabe, Abschreibung über die Nutzungsdauer, freie Verfügung |
+| **Leasing** | bleibt beim Leasinggeber | feste Monatsraten über eine Grundmietzeit (oft 24–48 Monate), Kapital bleibt frei, planbare Kosten, Austausch am Ende möglich |
+| **Miete** | Vermieter | kurzfristig, kündbar, Wartung meist inklusive, auf Dauer am teuersten |
+| **Pay-per-Use** | Anbieter | Bezahlung nach Verbrauch (z. B. Seitenpreis beim Drucker, Cloud-Ressourcen) |
+
+### Fixe und variable Kosten
+
+- **Fixkosten** fallen unabhängig von der Nutzung an (Leasingrate, Wartungsvertrag).
+- **Variable Kosten** steigen mit der Menge (Kosten je gedruckter Seite, Strom).
+- **Gesamtkosten** = Fixkosten + variable Kosten je Einheit · Menge.
+
+### Zinsformel
+
+**Zinsen = Kapital · Zinssatz · Zeit**. Im kaufmännischen Rechnen hat ein Jahr 360 Tage und jeder Monat 30 Tage:
+
+- Jahre: Z = K · p/100 · t
+- Monate: Z = K · p/100 · m/12
+- Tage: Z = K · p/100 · d/360
+
+Beispiel: 20.000 € Kredit, 4,5 % p. a., 8 Monate → 20.000 · 0,045 · 8/12 = **600 €**.
+
+## Ausführliche Erklärung
+
+### Kostenvergleich: Kauf oder Leasing?
+
+Ein Server kostet 3.600 € im Kauf, dazu ein Wartungsvertrag über 300 € pro Jahr (25 € im Monat). Leasing kostet 115 € im Monat inklusive Wartung.
+
+| Nutzungsdauer | Kauf (3.600 € + 25 €/Monat) | Leasing (115 €/Monat) | günstiger |
+|---|---|---|---|
+| 12 Monate | 3.900 € | 1.380 € | Leasing |
+| 24 Monate | 4.200 € | 2.760 € | Leasing |
+| 36 Monate | 4.500 € | 4.140 € | Leasing |
+
+**Gleichstand** (Break-even): 3.600 + 25 · m = 115 · m → 3.600 = 90 · m → **m = 40 Monate**. Wird der Server länger als 40 Monate genutzt, ist der Kauf günstiger. Bei der üblichen Nutzungsdauer von drei Jahren spricht der reine Preis also für Leasing – hinzu kommen Liquidität (kein Kapital gebunden) und der planbare Austausch.
+
+### Kritische Menge
+
+Zwei Druckerangebote:
+
+| | Angebot A | Angebot B |
+|---|---|---|
+| Fixkosten pro Jahr | 1.200 € | 600 € |
+| Kosten je Seite | 0,012 € | 0,020 € |
+
+Gleichsetzen: 1.200 + 0,012 · x = 600 + 0,020 · x → 600 = 0,008 · x → **x = 75.000 Seiten**. Unter 75.000 Seiten im Jahr ist B günstiger, darüber A.
+
+<Figure caption="Kostengeraden der beiden Druckerangebote. Am Schnittpunkt (75.000 Seiten) sind beide gleich teuer.">
+<svg viewBox="0 0 640 260" width="640" role="img" aria-label="Diagramm: Gerade A startet bei 1200 Euro und steigt flacher, Gerade B startet bei 600 Euro und steigt steiler. Sie schneiden sich bei 75000 Seiten und 2100 Euro.">
+  <style>{`.ax{stroke:var(--border-strong);stroke-width:1.5} .a{stroke:var(--accent);stroke-width:2.5} .b{stroke:var(--amber);stroke-width:2.5} .t{fill:var(--text-muted);font:12px var(--font-sans)} .la{fill:var(--accent);font:600 13px var(--font-sans)} .lb{fill:var(--amber);font:600 13px var(--font-sans)}`}</style>
+  <path d="M60 220H610M60 220V20" class="ax"/>
+  <text x="10" y="24" class="t">€</text><text x="560" y="245" class="t">Seiten/Jahr</text>
+  <path d="M60 160L600 70" class="a"/><path d="M60 190L600 40" class="b"/>
+  <circle cx="330" cy="115" r="5" fill="var(--text)"/><path d="M330 115V220" stroke="var(--text-faint)" stroke-dasharray="4 4"/>
+  <text x="300" y="238" class="t">75.000</text><text x="318" y="100" class="t" text-anchor="end">2.100 €</text>
+  <text x="608" y="75" class="la">A</text><text x="608" y="44" class="lb">B</text>
+  <text x="12" y="164" class="t">1.200</text><text x="20" y="194" class="t">600</text>
+</svg>
+</Figure>
+
+### Amortisationsrechnung
+
+Die **statische Amortisationszeit** gibt an, nach welcher Zeit die Investition durch Einsparungen oder Mehrerlöse zurückgeflossen ist:
+
+**Amortisationszeit = Investition ÷ jährlicher Rückfluss**
+
+Beispiel: Ein Dokumentenmanagementsystem kostet 12.000 €. Es spart jährlich 4.000 € Papier- und Arbeitskosten, verursacht aber 800 € Wartung. Rückfluss: 3.200 € pro Jahr → 12.000 ÷ 3.200 = **3,75 Jahre** (3 Jahre und 9 Monate).
+
+Sind die Rückflüsse **nicht gleich hoch**, addiert man sie Jahr für Jahr (Kumulationsmethode): Investition 10.000 €, Rückflüsse 3.000 €, 4.000 €, 4.000 €. Nach zwei Jahren sind 7.000 € zurück, es fehlen 3.000 € von 4.000 € im dritten Jahr → 2 + 3.000/4.000 = **2,75 Jahre**.
+
+<Callout type="merke">
+Eine Investition ist nach der Amortisationsrechnung vorteilhaft, wenn die Amortisationszeit **kürzer als die Nutzungsdauer** ist. Die statische Rechnung berücksichtigt keine Zinsen und nichts, was nach der Amortisation passiert – sie ist eine Risikobetrachtung („Wie schnell ist mein Geld zurück?“), keine vollständige Rentabilitätsrechnung.
+</Callout>
+
+### Abschreibung (AfA)
+
+Gekaufte Geräte verlieren an Wert. Die **lineare Abschreibung** verteilt die Anschaffungskosten gleichmäßig auf die Nutzungsdauer: Ein Notebook für 1.500 € netto bei drei Jahren Nutzung → 500 € pro Jahr. Steuerlich gelten Sonderregeln: Geringwertige Wirtschaftsgüter bis 800 € netto dürfen sofort abgeschrieben werden (§ 6 Abs. 2 EStG), und für Computerhardware und Software ist seit 2021 eine Nutzungsdauer von einem Jahr zulässig (BMF-Schreiben vom 26.02.2021).
+
+### Total Cost of Ownership (TCO)
+
+Der Kaufpreis ist oft nur ein kleiner Teil der Kosten. Die **TCO** betrachtet alle Kosten über die gesamte Nutzung: Anschaffung, Einrichtung, Lizenzen, Wartung, Support, Energie, Schulung, Entsorgung. Beispiel Notebook über drei Jahre: 1.100 € Kauf + 3 · (150 € Software + 200 € Support + 20 € Strom) = **2.210 €** – doppelt so viel wie der Kaufpreis.
+
+### Effektiver Zins des Skontos
+
+Zum Vergleich mit Kreditzinsen: 2 % Skonto bei 20 Tagen früherer Zahlung entsprechen etwa 2 ÷ 98 · 360 ÷ 20 ≈ 36,7 % pro Jahr. Mehr dazu im Kapitel [Kalkulation](/lernen/kalkulation-und-stundensatz).
+
+## Praxisbeispiel
+
+Die Arztpraxis entscheidet sich für Leasing der Arbeitsplätze (36 Monate, danach Austausch – Hardware ist dann ohnehin veraltet) und für den Kauf des Servers mit Wartungsvertrag, weil er nach Plan fünf Jahre läuft und damit über dem Break-even von 40 Monaten liegt. Für den Drucker wählt sie das Pay-per-Use-Modell, weil sie deutlich unter der kritischen Menge druckt.
+
+## Prüfungsrelevanz
+
+Leasing war laut [Themen-Radar](/ap1/themen-radar) in zwei Prüfungen mit zusammen 19 Punkten vertreten, Amortisations- und Zinsrechnung ebenfalls mehrfach. Typisch sind ein Kostenvergleich in Tabellenform, das Berechnen des Gleichstands und die Begründung einer Entscheidung mit Vor- und Nachteilen.
+
+## Typische Prüfungsfragen
+
+- Vergleichen Sie Kauf und Leasing über 36 Monate.
+- Ab welcher Nutzungsdauer lohnt sich der Kauf?
+- Berechnen Sie die kritische Menge der beiden Angebote.
+- Ermitteln Sie die Amortisationszeit der Investition.
+- Nennen Sie zwei Vorteile des Leasings gegenüber dem Kauf.
+- Berechnen Sie die Zinsen für einen Kredit über 8 Monate.
+
+## Häufige Fehler
+
+- **Laufende Kosten vergessen** – Wartung, Strom und Lizenzen gehören zu jedem Vergleich.
+- **Bruttorückfluss statt Nettorückfluss** in der Amortisation verwenden (Einsparung minus laufende Kosten).
+- **Monate und Jahre mischen** – vor dem Gleichsetzen alle Größen auf dieselbe Zeiteinheit bringen.
+- **Zinszeit nicht anteilig** rechnen (8 Monate sind 8/12 Jahr).
+- **Leasing als „Kauf auf Raten“** bezeichnen – beim Leasing geht das Eigentum nicht über.
+
+## Zusammenfassung
+
+- Kauf: Eigentum, Kapitalbindung, Abschreibung. Leasing: Ratenzahlung, kein Eigentum, planbar. Miete: flexibel, teuer. Pay-per-Use: zahlt nach Verbrauch.
+- Gleichstand bzw. kritische Menge: Kostenfunktionen gleichsetzen und nach der Menge auflösen.
+- Amortisationszeit = Investition ÷ jährlicher Rückfluss; muss kürzer als die Nutzungsdauer sein.
+- Zinsen = Kapital · Zinssatz · Zeit (360 Tage, 30 Tage je Monat).
+- TCO umfasst alle Kosten über die Nutzungsdauer, nicht nur den Kaufpreis.

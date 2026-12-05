@@ -1,0 +1,967 @@
+[
+  {
+    "id": "apipa-ursache",
+    "title": "Adresse 169.254.x.x",
+    "topics": ["netzwerkdiagnose", "dhcp"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "`ipconfig` zeigt bei einem Windows-Client die IPv4-Adresse 169.254.31.7 mit der Maske 255.255.0.0 und kein Standardgateway. Was ist die wahrscheinlichste Ursache?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Der DNS-Server ist ausgefallen." },
+      { "id": "b", "text": "Der Client hat keine Antwort von einem DHCP-Server erhalten und sich selbst eine APIPA-Adresse gegeben." },
+      { "id": "c", "text": "Die Adresse ist eine normale private Adresse nach RFC 1918." },
+      { "id": "d", "text": "Der Router hat die Adresse per NAT übersetzt." }
+    ],
+    "correct": "b",
+    "explanation": "169.254.0.0/16 ist der Bereich für **APIPA / Link-Local** (RFC 3927). Ursachen: DHCP-Server aus, Pool erschöpft, Kabel/WLAN getrennt, falsches VLAN oder fehlendes DHCP-Relay. Private Adressen nach RFC 1918 sind 10/8, 172.16/12 und 192.168/16."
+  },
+  {
+    "id": "diagnose-dns-fehler",
+    "title": "Fehlerbild deuten",
+    "topics": ["netzwerkdiagnose", "fehlerdiagnose", "dns"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "`ping 192.168.1.1` (Gateway) und `ping 9.9.9.9` sind erfolgreich. `ping www.example.org` meldet „Ping-Anforderung konnte Host nicht finden“. Wo liegt der Fehler am wahrscheinlichsten?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Das Netzwerkkabel ist defekt." },
+      { "id": "b", "text": "Das Standardgateway ist falsch eingetragen." },
+      { "id": "c", "text": "Die Namensauflösung (DNS) funktioniert nicht." },
+      { "id": "d", "text": "Die Firewall des Webservers blockiert ICMP." }
+    ],
+    "correct": "c",
+    "explanation": "Kabel, IP-Konfiguration, Gateway und Internetverbindung funktionieren – sonst wäre 9.9.9.9 nicht erreichbar. Nur der **Name** kann nicht aufgelöst werden. Nächster Schritt: DNS-Server in `ipconfig /all` prüfen und mit `nslookup` testen."
+  },
+  {
+    "id": "diagnosebefehle",
+    "title": "Diagnosebefehle zuordnen",
+    "topics": ["netzwerkdiagnose", "kommandozeile"],
+    "points": 5, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Zweck den passenden Windows-Befehl zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Eigene IP-Konfiguration einschließlich DNS-Server und MAC-Adresse anzeigen", "right": "ipconfig /all" },
+      { "left": "Weg der Pakete über die Router zum Ziel ermitteln", "right": "tracert" },
+      { "left": "Prüfen, welche IP-Adresse der DNS-Server für einen Namen liefert", "right": "nslookup" },
+      { "left": "Zuordnung von IP- zu MAC-Adressen im lokalen Netz anzeigen", "right": "arp -a" },
+      { "left": "Neue Adresse vom DHCP-Server anfordern", "right": "ipconfig /renew" }
+    ],
+    "explanation": "Linux-Entsprechungen: `ip addr`, `traceroute`, `nslookup`/`dig`, `ip neigh`, `dhclient`."
+  },
+  {
+    "id": "gateway-im-subnetz",
+    "title": "Statische Konfiguration prüfen",
+    "topics": ["netzwerkdiagnose", "default-gateway", "subnetting"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "prüfen",
+    "scenario": "Ein Netzwerkdrucker wurde so eingerichtet: IP-Adresse 192.168.20.77, Präfix /26, Standardgateway 192.168.20.1. Er ist aus anderen Netzen nicht erreichbar.",
+    "prompt": "Ermitteln Sie Netz- und Broadcastadresse und beurteilen Sie das Gateway.",
+    "type": "fields",
+    "fields": [
+      { "id": "netz", "label": "Netzadresse", "kind": "ip", "answer": "192.168.20.64", "points": 1.5 },
+      { "id": "bc", "label": "Broadcastadresse", "kind": "ip", "answer": "192.168.20.127", "points": 1.5 },
+      { "id": "gw", "label": "Liegt das Gateway im selben Subnetz? (ja/nein)", "kind": "text", "answer": ["nein", "Nein"], "points": 1 }
+    ],
+    "explanation": "/26 → Blockgröße 64. 77 liegt im Block 64–127 → Netz **192.168.20.64**, Broadcast **192.168.20.127**. Das Gateway .1 liegt im Netz .0/26, also **nicht** im selben Subnetz – der Drucker kann Antworten in andere Netze nicht zustellen. Lösung: Gateway aus 192.168.20.65–126 (z. B. .65) oder Präfix korrigieren."
+  },
+  {
+    "id": "ttl-hops",
+    "title": "TTL auswerten",
+    "topics": ["netzwerkdiagnose"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "ermitteln",
+    "prompt": "Ein Windows-Server (Start-TTL 128) antwortet auf `ping` mit TTL=116. Über wie viele Router ist die Antwort gelaufen?",
+    "type": "fields",
+    "fields": [ { "id": "hops", "label": "Anzahl Router", "kind": "number", "answer": 12 } ],
+    "explanation": "Jeder Router verringert die TTL um 1: 128 − 116 = **12**. Typische Startwerte: Windows 128, Linux 64."
+  },
+  {
+    "id": "diagnose-vorgehen",
+    "title": "Systematische Fehlersuche beschreiben",
+    "topics": ["fehlerdiagnose", "netzwerkdiagnose"],
+    "points": 5, "difficulty": 2, "origin": "eigen", "operator": "beschreiben",
+    "scenario": "Ein Mitarbeiter meldet: „Ich komme nicht ins Internet.“ Andere Arbeitsplätze im Raum funktionieren.",
+    "prompt": "Beschreiben Sie Ihr Vorgehen bei der Fehlersuche in sinnvoller Reihenfolge mit den passenden Befehlen.",
+    "type": "text",
+    "modelAnswer": "1. **Physische Verbindung** prüfen: Kabel gesteckt, Link-LED, WLAN verbunden.\n2. **IP-Konfiguration** mit `ipconfig /all` prüfen: gültige Adresse (keine 169.254.x.x), passende Maske, Gateway und DNS-Server.\n3. **Gateway anpingen** (`ping 192.168.1.1`), um das lokale Netz zu prüfen.\n4. **Externe IP-Adresse anpingen** (`ping 9.9.9.9`), um den Weg ins Internet zu prüfen; bei Fehlern `tracert`.\n5. **Namensauflösung** testen (`nslookup www.example.org`); ggf. DNS-Cache mit `ipconfig /flushdns` leeren.\n\nDa andere Plätze funktionieren, liegt der Fehler vermutlich am Client selbst (Kabel, Konfiguration, Treiber).",
+    "expected": [
+      "Reihenfolge von unten nach oben (physisch → IP → Gateway → Internet → DNS)",
+      "ipconfig zur Prüfung der Konfiguration, APIPA erkennen",
+      "ping auf Gateway und auf eine externe IP-Adresse",
+      "nslookup oder Ping auf einen Namen für DNS",
+      "Schluss: Fehler eher am Client, weil andere Plätze funktionieren"
+    ],
+    "criteria": [
+      { "text": "Physische Verbindung zuerst geprüft", "points": 1, "keywords": ["kabel", "link", "led", "physisch"] },
+      { "text": "IP-Konfiguration mit ipconfig geprüft", "points": 1, "keywords": ["ipconfig"] },
+      { "text": "Gateway und externe Adresse mit ping getestet", "points": 1.5, "keywords": ["ping", "gateway"] },
+      { "text": "Namensauflösung getestet", "points": 1, "keywords": ["nslookup", "dns"] },
+      { "text": "Sinnvolle Schlussfolgerung zum Fehlerort", "points": 0.5, "keywords": ["client", "andere", "arbeitsplatz"] }
+    ],
+    "typicalErrors": [
+      "Mit dem DNS beginnen, bevor die IP-Konfiguration geprüft ist",
+      "Nur „PC neu starten“ als Maßnahme nennen",
+      "Befehle ohne Zweck aufzählen",
+      "Den Hinweis ignorieren, dass andere Arbeitsplätze funktionieren"
+    ],
+    "explanation": "Die Reihenfolge folgt dem OSI-Modell von unten nach oben. Jeder erfolgreiche Schritt schließt eine Fehlerquelle aus."
+  },
+  {
+    "id": "endpoint-massnahmen",
+    "title": "Notebooks im Außendienst absichern",
+    "topics": ["endpoint-security"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Maßnahmen schützen Kundendaten auf Außendienst-Notebooks wirksam, falls ein Gerät verloren geht oder gestohlen wird?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Festplattenverschlüsselung mit TPM und PIN (z. B. BitLocker)" },
+      { "id": "b", "text": "Mobile Device Management mit Fernsperrung und Fernlöschung" },
+      { "id": "c", "text": "Ein besonders schneller Prozessor" },
+      { "id": "d", "text": "Anmeldung mit MFA und automatische Bildschirmsperre" },
+      { "id": "e", "text": "Speicherung der Kundendaten zentral statt lokal" },
+      { "id": "f", "text": "Ein zweiter Akku für längere Laufzeit" }
+    ],
+    "correct": ["a", "b", "d", "e"],
+    "explanation": "Gegen Verlust und Diebstahl helfen vor allem **Verschlüsselung**, **Fernsperrung/-löschung**, sichere **Anmeldung** und **Datensparsamkeit auf dem Gerät**. Prozessor und Akku haben keinen Sicherheitsbezug."
+  },
+  {
+    "id": "haertung-beispiel",
+    "title": "Was ist Härtung?",
+    "topics": ["endpoint-security", "security-by-design"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Maßnahme ist ein typisches Beispiel für die **Härtung** eines Servers?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Einbau eines zweiten Netzteils" },
+      { "id": "b", "text": "Deinstallation nicht benötigter Dienste und Schließen nicht benötigter Ports" },
+      { "id": "c", "text": "Tägliche Datensicherung auf ein NAS" },
+      { "id": "d", "text": "Aufrüsten des Arbeitsspeichers" }
+    ],
+    "correct": "b",
+    "explanation": "Härtung **verkleinert die Angriffsfläche**: Alles Unnötige wird entfernt oder deaktiviert, Standardkonten und -passwörter geändert, unsichere Protokolle abgeschaltet. Redundantes Netzteil und Backup erhöhen die Verfügbarkeit, sind aber keine Härtung."
+  },
+  {
+    "id": "security-by-default",
+    "title": "Security by Design und by Default",
+    "topics": ["security-by-design", "updates"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beispiele zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Ein Router wird ab Werk mit individuellem Startpasswort und deaktiviertem Fernzugriff ausgeliefert.", "right": "Security by Default" },
+      { "left": "Bei der Planung einer Software wird von Anfang an ein Rollen- und Rechtekonzept vorgesehen.", "right": "Security by Design" },
+      { "left": "Sicherheitsupdates werden zentral getestet und zeitnah verteilt.", "right": "Patch-Management" }
+    ],
+    "explanation": "**By Design**: Sicherheit als Teil der Planung und Entwicklung. **By Default**: sichere Werkseinstellungen. Das Datenschutz-Gegenstück regelt Art. 25 DSGVO."
+  },
+  {
+    "id": "logging-zentral",
+    "title": "Protokollierung begründen",
+    "topics": ["endpoint-security"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "erläutern",
+    "prompt": "Ein Unternehmen möchte Anmelde- und Sicherheitsereignisse aller Server protokollieren. Erläutern Sie, warum die Protokolle zentral gespeichert werden sollten und was dabei zusätzlich zu beachten ist.",
+    "type": "text",
+    "modelAnswer": "Werden Protokolle nur **lokal** gespeichert, kann ein Angreifer, der einen Server übernommen hat, seine Spuren löschen. Auf einem **zentralen** Log-Server bzw. in einem SIEM bleiben sie erhalten und lassen sich **systemübergreifend auswerten** (z. B. viele fehlgeschlagene Anmeldungen auf mehreren Servern).\n\nZu beachten: Die **Uhrzeit** aller Systeme muss per NTP synchron sein, die Protokolle müssen **regelmäßig ausgewertet** werden (Alarme), und weil sie **personenbezogene Daten** enthalten, sind Zweck, Zugriffsrechte und **Löschfristen** festzulegen; ggf. ist der Betriebsrat zu beteiligen.",
+    "expected": [
+      "Manipulationsschutz: Angreifer kann zentrale Protokolle nicht einfach löschen",
+      "Systemübergreifende Auswertung und Korrelation",
+      "Zeitsynchronisation (NTP)",
+      "Datenschutz: Zweck, Zugriff, Löschfristen"
+    ],
+    "criteria": [
+      { "text": "Schutz vor Löschen/Manipulation durch Angreifer", "points": 1.5, "keywords": ["loesch", "spuren", "manipul", "angreifer"] },
+      { "text": "Zentrale bzw. systemübergreifende Auswertung", "points": 1, "keywords": ["auswert", "siem", "uebergreifend", "korrel"] },
+      { "text": "Zeitsynchronisation", "points": 0.5, "keywords": ["ntp", "uhrzeit", "zeit"] },
+      { "text": "Datenschutz bei Protokolldaten", "points": 1, "keywords": ["datenschutz", "personenbezogen", "loeschfrist", "betriebsrat"] }
+    ],
+    "typicalErrors": [
+      "Nur „zur Sicherheit“ schreiben, ohne den Manipulationsschutz zu nennen",
+      "Den Datenschutz bei Protokolldaten vergessen",
+      "Nicht erwähnen, dass Protokolle auch ausgewertet werden müssen"
+    ],
+    "explanation": "Protokolle sind nur nützlich, wenn sie vollständig, unverändert, zeitlich zuordenbar und ausgewertet sind – und datenschutzkonform."
+  },
+  {
+    "id": "ps-vergleich",
+    "title": "Vergleich in PowerShell",
+    "topics": ["powershell"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Zeile prüft in PowerShell korrekt, ob `$anzahl` größer als 10 ist?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "`if ($anzahl > 10) { … }`" },
+      { "id": "b", "text": "`if ($anzahl -gt 10) { … }`" },
+      { "id": "c", "text": "`if (anzahl -gt 10) { … }`" },
+      { "id": "d", "text": "`if ($anzahl => 10) { … }`" }
+    ],
+    "correct": "b",
+    "explanation": "PowerShell vergleicht mit **-gt** (greater than). `>` ist eine **Umleitung in eine Datei**; ohne `$` ist `anzahl` keine Variable."
+  },
+  {
+    "id": "ps-fehler-finden",
+    "title": "Fehler im PowerShell-Skript",
+    "topics": ["powershell"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "korrigieren",
+    "scenario": "```powershell\n$grenze = 20\n$dienste = Get-Service\nforeach ($d in $dienste) {\n    if ($d.Status = 'Stopped') {\n        Write-Output \"Gestoppt: $d.Name\"\n    }\n}\n```",
+    "prompt": "Das Skript soll alle gestoppten Dienste mit Namen ausgeben. Geben Sie die korrigierten Teile an.",
+    "type": "fields",
+    "fields": [
+      { "id": "op", "label": "richtiger Vergleichsoperator in Zeile 4", "kind": "text", "answer": ["-eq", "-ieq", "-like"], "points": 2 },
+      { "id": "str", "label": "richtige Schreibweise für den Namen in der Ausgabe", "kind": "text", "answer": ["$($d.Name)", "$($d.name)"], "points": 2 }
+    ],
+    "explanation": "`=` ist eine **Zuweisung**, kein Vergleich – richtig ist `-eq`. In Zeichenketten wird nur `$d` eingesetzt und „.Name“ als Text angehängt; Eigenschaften müssen in **`$( )`** stehen: `\"Gestoppt: $($d.Name)\"`. (Die Variable `$grenze` wird nicht benutzt, ist aber kein Fehler.)"
+  },
+  {
+    "id": "gpo-reihenfolge",
+    "title": "Welche Gruppenrichtlinie gewinnt?",
+    "topics": ["gruppenrichtlinien", "active-directory"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Die Domänenrichtlinie setzt die Bildschirmsperre auf 15 Minuten, ein GPO an der OU „Empfang“ auf 5 Minuten. Keine Richtlinie ist erzwungen. Welcher Wert gilt für einen Benutzer in der OU „Empfang“?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "15 Minuten, weil die Domänenrichtlinie Vorrang hat." },
+      { "id": "b", "text": "5 Minuten, weil die OU-Richtlinie zuletzt angewendet wird." },
+      { "id": "c", "text": "Der kleinere Wert gilt immer, egal wo er gesetzt ist." },
+      { "id": "d", "text": "Keiner – widersprüchliche Richtlinien werden ignoriert." }
+    ],
+    "correct": "b",
+    "explanation": "Verarbeitungsreihenfolge **LSDOU**: Lokal → Standort → Domäne → OU. Die zuletzt angewendete Richtlinie (die der OU) gewinnt – außer eine höhere ist als „Erzwungen“ markiert."
+  },
+  {
+    "id": "agdlp-gruppen",
+    "title": "Rechte über Gruppen",
+    "topics": ["gruppenverwaltung", "benutzerverwaltung", "active-directory"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Warum werden Dateirechte in einer Windows-Domäne über Gruppen und nicht direkt an Benutzerkonten vergeben?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Weil Benutzerkonten technisch keine Rechte erhalten können." },
+      { "id": "b", "text": "Weil sich Rechte bei Rollenwechseln durch Ändern der Gruppenmitgliedschaft zentral und nachvollziehbar anpassen lassen." },
+      { "id": "c", "text": "Weil Gruppen schneller auf den Server zugreifen." },
+      { "id": "d", "text": "Weil Gruppenrichtlinien nur mit Gruppen verknüpft werden können." }
+    ],
+    "correct": "b",
+    "explanation": "Mit **AGDLP** (Accounts → Global → Domain Local → Permissions) ändert man bei einem Abteilungswechsel nur Mitgliedschaften. Antwort d ist falsch: GPOs werden mit Standorten, Domänen oder **OUs** verknüpft."
+  },
+  {
+    "id": "ki-lernverfahren",
+    "title": "Lernverfahren zuordnen",
+    "topics": ["ki"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beispiele dem Lernverfahren zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Ein Modell lernt aus 10.000 Tickets, die bereits mit ihrer Kategorie versehen sind, neue Tickets einzuordnen.", "right": "überwachtes Lernen" },
+      { "left": "Ein Modell findet ohne Vorgaben Gruppen ähnlicher Geräte anhand ihres Netzwerkverkehrs.", "right": "unüberwachtes Lernen" },
+      { "left": "Ein Agent optimiert die Kühlung eines Rechenzentrums durch Belohnung für niedrigen Energieverbrauch.", "right": "bestärkendes Lernen" }
+    ],
+    "explanation": "Überwacht = Trainingsdaten **mit Label**; unüberwacht = **ohne Label** (Muster/Cluster finden); bestärkend = Lernen durch **Belohnung** von Aktionen."
+  },
+  {
+    "id": "ki-halluzination",
+    "title": "Halluzination",
+    "topics": ["ki"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Was versteht man bei großen Sprachmodellen unter einer **Halluzination**?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Das Modell verweigert die Antwort." },
+      { "id": "b", "text": "Das Modell erzeugt plausibel klingende, aber falsche oder erfundene Inhalte." },
+      { "id": "c", "text": "Das Modell gibt Trainingsdaten wörtlich wieder." },
+      { "id": "d", "text": "Das Modell antwortet sehr langsam." }
+    ],
+    "correct": "b",
+    "explanation": "Sprachmodelle berechnen wahrscheinliche Fortsetzungen, prüfen aber keine Fakten. Erfundene Quellen, Befehle oder Zahlen sind typisch – deshalb müssen Ergebnisse geprüft werden."
+  },
+  {
+    "id": "ki-risiken",
+    "title": "Risiken eines öffentlichen KI-Chatbots",
+    "topics": ["ki", "dsgvo"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Mitarbeitende nutzen einen kostenlosen öffentlichen KI-Chatbot. Welche Risiken bestehen?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Eingegebene Kundendaten können beim Anbieter gespeichert und ggf. zum Training verwendet werden." },
+      { "id": "b", "text": "Vorgeschlagene Befehle oder Konfigurationen können fehlerhaft sein und Systeme beschädigen." },
+      { "id": "c", "text": "Der Chatbot kann Dateien auf dem Firmenserver ohne Zugang direkt löschen." },
+      { "id": "d", "text": "Ohne Auftragsverarbeitungsvertrag ist die Eingabe personenbezogener Daten datenschutzrechtlich problematisch." },
+      { "id": "e", "text": "Ein Chatbot ist nach der KI-Verordnung grundsätzlich verboten." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Hauptrisiken sind **Datenabfluss**, **fehlerhafte Ergebnisse** und **fehlende Rechtsgrundlage**. Ohne Zugang kann ein Chatbot nichts auf Firmensystemen löschen; Chatbots sind nicht verboten, unterliegen aber einer **Transparenzpflicht**."
+  },
+  {
+    "id": "ki-ai-act",
+    "title": "Risikostufen der KI-Verordnung",
+    "topics": ["ki"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beispiele der Risikostufe nach der EU-KI-Verordnung zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Bewertung von Bürgern nach ihrem Sozialverhalten durch Behörden (Social Scoring)", "right": "unannehmbares Risiko – verboten" },
+      { "left": "KI-System zur Vorauswahl von Bewerbungen", "right": "hohes Risiko – strenge Anforderungen" },
+      { "left": "Chatbot im Kundenservice", "right": "begrenztes Risiko – Transparenzpflicht" },
+      { "left": "Spamfilter im Mailprogramm", "right": "minimales Risiko – keine besonderen Pflichten" }
+    ],
+    "explanation": "Die KI-Verordnung (EU) 2024/1689 regelt KI nach dem Risiko. Personalauswahl gehört zu den Hochrisiko-Bereichen; bei Chatbots müssen Nutzer erkennen können, dass sie mit einer KI sprechen."
+  },
+  {
+    "id": "ki-datenschutz-massnahmen",
+    "title": "KI datenschutzkonform einsetzen",
+    "topics": ["ki", "dsgvo"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "nennen",
+    "prompt": "Ein Unternehmen möchte einen KI-Assistenten für alle Mitarbeitenden einführen. Nennen Sie vier Maßnahmen für einen datenschutzkonformen und sicheren Einsatz.",
+    "type": "text",
+    "modelAnswer": "- Unternehmensangebot mit **Auftragsverarbeitungsvertrag** (Art. 28 DSGVO), möglichst mit Datenverarbeitung in der EU\n- **Training mit eigenen Eingaben abschalten** bzw. vertraglich ausschließen\n- **Richtlinie**: keine personenbezogenen Kundendaten, Kennwörter oder Geschäftsgeheimnisse eingeben\n- **Schulung** der Mitarbeitenden zu Halluzinationen und Datenschutz (KI-Kompetenz)\n- Ergebnisse vor der Verwendung **prüfen**; bei Entscheidungen über Personen entscheidet ein Mensch",
+    "expected": [
+      "Vertragliche Absicherung: Auftragsverarbeitungsvertrag, Anbieterwahl",
+      "Keine Nutzung der Eingaben zum Training",
+      "Organisatorische Regel, welche Daten eingegeben werden dürfen",
+      "Schulung / KI-Kompetenz",
+      "Menschliche Prüfung der Ergebnisse"
+    ],
+    "criteria": [
+      { "text": "Auftragsverarbeitungsvertrag bzw. geeigneter Anbieter", "points": 1, "keywords": ["auftragsverarbeitung", "avv", "vertrag", "anbieter"] },
+      { "text": "Keine Verwendung zum Training", "points": 1, "keywords": ["training"] },
+      { "text": "Richtlinie zu zulässigen Eingaben", "points": 1, "keywords": ["richtlinie", "keine personenbezogen", "kennwoert", "passwoert"] },
+      { "text": "Schulung oder menschliche Prüfung", "points": 1, "keywords": ["schulung", "pruefen", "kompetenz", "mensch"] }
+    ],
+    "typicalErrors": [
+      "Nur „auf Datenschutz achten“ schreiben, ohne konkrete Maßnahme",
+      "Technische und organisatorische Maßnahmen vermischen, ohne Bezug zum KI-Einsatz",
+      "Vier Mal dieselbe Maßnahme mit anderen Worten nennen"
+    ],
+    "explanation": "Wichtig ist die Kombination aus Vertrag, Technik, Regeln und Schulung – und das Bewusstsein, dass KI-Ergebnisse Entwürfe sind."
+  },
+  {
+    "id": "pdca-zuordnen",
+    "title": "PDCA-Zyklus",
+    "topics": ["qualitaetsmanagement"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Die Erstlösungsquote im Support soll steigen. Ordnen Sie die Schritte den Phasen des PDCA-Zyklus zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Ziel festlegen und eine Wissensdatenbank für häufige Fragen planen", "right": "Plan" },
+      { "left": "Die Wissensdatenbank zwei Monate im 1st-Level testen", "right": "Do" },
+      { "left": "Erstlösungsquote vorher und nachher vergleichen", "right": "Check" },
+      { "left": "Die Wissensdatenbank für alle Teams verbindlich einführen", "right": "Act" }
+    ],
+    "explanation": "PDCA (Deming-Kreis): **planen – im Kleinen umsetzen – prüfen – standardisieren/verbessern**. Danach beginnt der Zyklus von vorn."
+  },
+  {
+    "id": "teststufen-zuordnen",
+    "title": "Teststufen",
+    "topics": ["softwaretest"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen den Teststufen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Eine einzelne Funktion zur Berechnung des Rabatts wird isoliert getestet.", "right": "Komponententest" },
+      { "left": "Es wird geprüft, ob das Ticketsystem Daten korrekt an das Mailsystem übergibt.", "right": "Integrationstest" },
+      { "left": "Das Testteam prüft das gesamte System gegen das Pflichtenheft.", "right": "Systemtest" },
+      { "left": "Der Kunde prüft anhand der vereinbarten Kriterien, ob er die Leistung annimmt.", "right": "Abnahmetest" }
+    ],
+    "explanation": "Die Teststufen bauen aufeinander auf: Komponente → Zusammenspiel → Gesamtsystem → Abnahme durch den Auftraggeber."
+  },
+  {
+    "id": "grenzwerte-testen",
+    "title": "Grenzwertanalyse",
+    "topics": ["softwaretest", "softwarequalitaet"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Ein Eingabefeld akzeptiert eine Anzahl von **1 bis 50** Lizenzen. Welche Testwerte gehören zu einer vollständigen Grenzwertanalyse?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "1 und 50" },
+      { "id": "b", "text": "0, 1, 50 und 51" },
+      { "id": "c", "text": "25" },
+      { "id": "d", "text": "−100, 25 und 100" }
+    ],
+    "correct": "b",
+    "explanation": "Getestet werden die Grenzen selbst (**1, 50**) und die Werte direkt daneben (**0, 51**), denn Fehler wie `<` statt `<=` treten genau dort auf. 25 ist ein typischer **Repräsentant** der gültigen Äquivalenzklasse."
+  },
+  {
+    "id": "abnahme-folgen",
+    "title": "Rechtsfolgen der Abnahme",
+    "topics": ["abnahme", "vertragsarten"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Ein Systemhaus hat für einen Kunden ein Netzwerk installiert (Werkvertrag). Welche Folgen hat die Abnahme?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Die Vergütung wird fällig." },
+      { "id": "b", "text": "Die Verjährungsfrist für Mängelansprüche beginnt." },
+      { "id": "c", "text": "Der Kunde verliert jeden Anspruch auf Beseitigung von Mängeln." },
+      { "id": "d", "text": "Die Gefahr des zufälligen Untergangs geht auf den Kunden über." },
+      { "id": "e", "text": "Der Auftragnehmer muss nachweisen, dass später gemeldete Mängel nicht von ihm stammen." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "§ 640 und § 641 BGB: Mit der Abnahme werden die Vergütung fällig und die Gefahr übertragen, die Verjährung beginnt (§ 634a BGB), und die **Beweislast** für Mängel geht auf den **Besteller** über. Mängelansprüche bleiben bestehen; im Protokoll bekannte Mängel sollten vorbehalten werden."
+  },
+  {
+    "id": "rollout-strategie",
+    "title": "Rollout-Strategie wählen",
+    "topics": ["rollout"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Krankenhaus stellt sein Patientenverwaltungssystem um. Ein Ausfall wäre kritisch, und die Ergebnisse des neuen Systems sollen mit dem alten verglichen werden können. Welche Strategie passt am besten?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Big Bang an einem Wochenende" },
+      { "id": "b", "text": "Parallelbetrieb von altem und neuem System für eine Übergangszeit" },
+      { "id": "c", "text": "Umstellung ohne Test, um Zeit zu sparen" },
+      { "id": "d", "text": "Das alte System sofort abschalten und Daten später migrieren" }
+    ],
+    "correct": "b",
+    "explanation": "Der **Parallelbetrieb** bietet eine Rückfallmöglichkeit und erlaubt den Vergleich der Ergebnisse – bei kritischen Systemen ist der doppelte Aufwand gerechtfertigt."
+  },
+  {
+    "id": "blackbox-whitebox",
+    "title": "Black-Box oder White-Box?",
+    "topics": ["softwaretest"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussage beschreibt einen **Black-Box-Test**?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Testfälle werden aus dem Quellcode abgeleitet, damit jeder Zweig mindestens einmal durchlaufen wird." },
+      { "id": "b", "text": "Testfälle werden aus der Spezifikation abgeleitet; der Tester kennt den Code nicht." },
+      { "id": "c", "text": "Der Test wird nur im Dunkeln durchgeführt." },
+      { "id": "d", "text": "Der Compiler prüft den Code auf Syntaxfehler." }
+    ],
+    "correct": "b",
+    "explanation": "Black-Box: nur Eingaben und erwartete Ausgaben laut **Spezifikation** (Äquivalenzklassen, Grenzwerte). White-Box: Testfälle aus dem **Code** (Anweisungs-, Zweigüberdeckung) – das ist Antwort a."
+  },
+  {
+    "id": "lewin-phasen",
+    "title": "Phasen nach Lewin",
+    "topics": ["veraenderungsprozesse"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Maßnahmen bei der Einführung einer E-Akte den Phasen nach Lewin zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Die Leitung erklärt in einer Versammlung, warum die Papierakte nicht mehr ausreicht.", "right": "Unfreeze (Auftauen)" },
+      { "left": "Mitarbeitende werden geschult und arbeiten mit Unterstützung im neuen System.", "right": "Change (Verändern)" },
+      { "left": "Die Papierregistratur wird geschlossen, die Abläufe werden in der Dienstanweisung festgeschrieben.", "right": "Refreeze (Einfrieren)" }
+    ],
+    "explanation": "Ohne **Unfreeze** fehlt die Einsicht, ohne **Refreeze** kehren alte Gewohnheiten zurück."
+  },
+  {
+    "id": "widerstand-massnahmen",
+    "title": "Widerstände gegen ein neues System",
+    "topics": ["veraenderungsprozesse", "change-management"],
+    "points": 6, "difficulty": 2, "origin": "eigen", "operator": "erläutern",
+    "scenario": "Ein Handwerksbetrieb führt eine App zur mobilen Zeiterfassung und Auftragsdokumentation ein. Mehrere langjährige Monteure lehnen die App ab.",
+    "prompt": "Nennen Sie drei mögliche Ursachen für den Widerstand und je eine passende Maßnahme.",
+    "type": "text",
+    "modelAnswer": "| Ursache | Maßnahme |\n|---|---|\n| **Unsicherheit / Wissenslücken** im Umgang mit Smartphone-Apps | praktische Schulung in kleinen Gruppen, Kurzanleitung, Ansprechpartner |\n| **Angst vor Kontrolle** (Standort, Arbeitszeit werden erfasst) | offen informieren, welche Daten wozu erfasst werden; Betriebsrat einbeziehen, Betriebsvereinbarung |\n| **Mehraufwand** neben der eigentlichen Arbeit | Bedienung vereinfachen, Übergangszeit, Vorteile zeigen (kein Papier, schnellere Abrechnung) |\n| (auch: **fehlende Beteiligung**) | erfahrene Monteure als Key User früh einbinden |",
+    "expected": [
+      "Drei unterschiedliche Ursachen (z. B. Unsicherheit, Angst vor Kontrolle, Mehraufwand, fehlende Beteiligung, Kompetenzverlust)",
+      "Zu jeder Ursache eine passende, konkrete Maßnahme",
+      "Bezug zum Szenario (Monteure, App, Zeiterfassung)"
+    ],
+    "criteria": [
+      { "text": "Ursache 1 mit passender Maßnahme", "points": 2, "keywords": ["unsicher", "wissen", "schulung", "kompetenz"] },
+      { "text": "Ursache 2 mit passender Maßnahme", "points": 2, "keywords": ["kontrolle", "ueberwach", "betriebsrat", "informieren"] },
+      { "text": "Ursache 3 mit passender Maßnahme", "points": 2, "keywords": ["aufwand", "beteilig", "einbinden", "key user", "vorteil"] }
+    ],
+    "typicalErrors": [
+      "Ursachen nennen, aber keine Maßnahmen",
+      "Maßnahmen ohne Bezug zur genannten Ursache",
+      "Widerstand nur als „Unwillen“ oder „Faulheit“ beschreiben",
+      "Den Betriebsrat bei Leistungs- und Verhaltenskontrolle vergessen"
+    ],
+    "explanation": "Widerstand hat Gründe. Wer die Ursache benennt, findet die passende Maßnahme – meist Information, Beteiligung oder Schulung."
+  },
+  {
+    "id": "promotoren-zuordnen",
+    "title": "Promotoren im Veränderungsprozess",
+    "topics": ["veraenderungsprozesse"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Personen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Geschäftsführerin, die das Budget freigibt und die Einführung anordnet", "right": "Machtpromotor" },
+      { "left": "Administrator, der das neue System technisch am besten kennt", "right": "Fachpromotor" },
+      { "left": "Teamleiter, der zwischen IT und Fachabteilung vermittelt", "right": "Prozesspromotor" }
+    ],
+    "explanation": "Machtpromotoren bringen Entscheidungsbefugnis, Fachpromotoren Wissen, Prozesspromotoren Verbindung zwischen den Beteiligten ein."
+  },
+  {
+    "id": "itil-change-arten",
+    "title": "Change-Arten nach ITIL",
+    "topics": ["change-management"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Änderungen den Change-Arten zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Anlegen eines Benutzerkontos nach festem, vorab genehmigtem Ablauf", "right": "Standard-Change" },
+      { "left": "Migration des Mailservers in die Cloud, Bewertung durch das Change Advisory Board", "right": "normaler Change" },
+      { "left": "Sofortiges Schließen einer aktiv ausgenutzten Sicherheitslücke", "right": "Notfall-Change" }
+    ],
+    "explanation": "Standard-Changes sind risikoarm und vorab freigegeben, normale Changes werden einzeln bewertet und genehmigt, Notfall-Changes laufen beschleunigt – Dokumentation wird nachgeholt."
+  },
+  {
+    "id": "folienregeln",
+    "title": "Folie beurteilen",
+    "topics": ["praesentation"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Gestaltungsregeln für Präsentationsfolien sind sinnvoll?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Eine Kernaussage je Folie mit aussagekräftiger Überschrift" },
+      { "id": "b", "text": "Möglichst viel Text, damit das Publikum alles mitlesen kann" },
+      { "id": "c", "text": "Ausreichend große Schrift und hoher Kontrast" },
+      { "id": "d", "text": "Informationen nicht allein durch Farbe unterscheiden" },
+      { "id": "e", "text": "Jede Folie mit einer anderen Schriftart und Animation gestalten" }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Folien unterstützen den Vortrag: wenig Text, gute Lesbarkeit, einheitliches Layout. Farbe als einziges Unterscheidungsmerkmal benachteiligt Menschen mit Farbsehschwäche."
+  },
+  {
+    "id": "lernziel-formulieren",
+    "title": "Überprüfbares Lernziel",
+    "topics": ["einweisung"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welches Lernziel für eine Anwenderschulung ist überprüfbar formuliert?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die Teilnehmenden verstehen das neue Ticketsystem." },
+      { "id": "b", "text": "Die Teilnehmenden können ein Ticket mit Anhang anlegen und dessen Status abrufen." },
+      { "id": "c", "text": "Die Teilnehmenden finden das System gut." },
+      { "id": "d", "text": "Die Schulung dauert 60 Minuten." }
+    ],
+    "correct": "b",
+    "explanation": "Gute Lernziele beschreiben **beobachtbares Verhalten** („können … anlegen“). „Verstehen“ ist nicht direkt überprüfbar, d beschreibt die Organisation, kein Ziel."
+  },
+  {
+    "id": "email-wartung",
+    "title": "Kundenmail formulieren",
+    "topics": ["kundengespraech", "technisch-erklaeren", "praesentation"],
+    "points": 5, "difficulty": 2, "origin": "eigen", "operator": "formulieren",
+    "scenario": "Am Samstag, 14.03., zwischen 8 und 12 Uhr wird die Firewall der Kanzlei Kaya ausgetauscht. In dieser Zeit sind Internet, E-Mail und der Fernzugriff nicht verfügbar. Die Mitarbeitenden sollen am Freitag ihre Rechner herunterfahren.",
+    "prompt": "Formulieren Sie eine kurze E-Mail an Frau Kaya (Kanzleiinhaberin) mit Betreff.",
+    "type": "text",
+    "modelAnswer": "**Betreff:** Austausch der Firewall am Samstag, 14.03., 8–12 Uhr\n\nSehr geehrte Frau Kaya,\n\nam **Samstag, 14.03., zwischen 8 und 12 Uhr** tauschen wir die Firewall Ihrer Kanzlei aus. In dieser Zeit sind **Internet, E-Mail und der Fernzugriff nicht verfügbar**; eingehende E-Mails gehen nicht verloren.\n\nBitte bitten Sie Ihre Mitarbeitenden, **am Freitag nach Dienstschluss ihre Rechner herunterzufahren**.\n\nNach Abschluss melden wir uns bei Ihnen. Bei Fragen erreichen Sie uns unter 0241 123456.\n\nMit freundlichen Grüßen\nMax Müller\nIT-Service Nord GmbH",
+    "expected": [
+      "Aussagekräftiger Betreff mit Datum",
+      "Höfliche Anrede und Gruß mit Signatur",
+      "Was, wann, welche Auswirkungen (Internet, E-Mail, Fernzugriff)",
+      "Klare Handlungsaufforderung (Rechner am Freitag herunterfahren)",
+      "Kontaktmöglichkeit, verständlich ohne Fachjargon"
+    ],
+    "criteria": [
+      { "text": "Konkreter Betreff", "points": 1, "keywords": ["betreff"] },
+      { "text": "Termin und Zeitraum genannt", "points": 1, "keywords": ["14.03", "samstag"] },
+      { "text": "Auswirkungen verständlich beschrieben", "points": 1, "keywords": ["nicht verfuegbar", "nicht erreichbar", "ausfall", "e-mail"] },
+      { "text": "Handlungsaufforderung", "points": 1, "keywords": ["herunterfahren", "ausschalten", "bitte"] },
+      { "text": "Anrede, Gruß, Kontakt", "points": 1, "keywords": ["sehr geehrte", "freundlichen gruessen", "erreichen sie"] }
+    ],
+    "typicalErrors": [
+      "Allgemeiner Betreff wie „Info“ oder „Wartung“",
+      "Fachbegriffe ohne Erklärung (z. B. „UTM-Appliance wird getauscht, WAN down“)",
+      "Handlungsaufforderung vergessen",
+      "Zu umgangssprachlicher Ton gegenüber der Kundin"
+    ],
+    "explanation": "Kernaussage zuerst, dann Auswirkungen und was die Kundin tun soll. Technische Details interessieren hier nicht."
+  },
+  {
+    "id": "quellen-bewerten",
+    "title": "Quellen bewerten",
+    "topics": ["recherche"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Kriterien eignen sich, um die Zuverlässigkeit einer Internetquelle zu beurteilen?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Wer ist der Urheber (Hersteller, Behörde, anonym)?" },
+      { "id": "b", "text": "Wie aktuell ist der Inhalt, für welche Version gilt er?" },
+      { "id": "c", "text": "Wie weit oben steht die Seite in der Suchmaschine?" },
+      { "id": "d", "text": "Werden Belege bzw. Quellen angegeben?" },
+      { "id": "e", "text": "Wie ansprechend ist das Design der Seite?" }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Platzierung in Suchmaschinen und Design sagen nichts über die Richtigkeit. Weitere Kriterien: Zweck (informieren oder verkaufen?) und Übereinstimmung mit unabhängigen Quellen."
+  },
+  {
+    "id": "email-bcc",
+    "title": "Verteiler an Externe",
+    "topics": ["praesentation", "dsgvo"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Sie informieren 40 Kunden per E-Mail über ein Wartungsfenster. Wie tragen Sie die Empfänger ein?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Alle Adressen in das Feld „An“" },
+      { "id": "b", "text": "Alle Adressen in „CC“" },
+      { "id": "c", "text": "Alle Adressen in „BCC“, die eigene Adresse in „An“" },
+      { "id": "d", "text": "Die Hälfte in „An“, die andere Hälfte in „CC“" }
+    ],
+    "correct": "c",
+    "explanation": "In **BCC** sehen die Empfänger die anderen Adressen nicht. Offene Verteiler geben E-Mail-Adressen (personenbezogene Daten) an Dritte weiter – ein Datenschutzverstoß."
+  },
+  {
+    "id": "false-friends",
+    "title": "False Friends",
+    "topics": ["englisch"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die englischen Wörter der richtigen deutschen Bedeutung zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "eventually", "right": "schließlich" },
+      { "left": "actually", "right": "tatsächlich" },
+      { "left": "to become", "right": "werden" },
+      { "left": "sensible", "right": "vernünftig" }
+    ],
+    "explanation": "Diese Wörter sehen deutschen Wörtern ähnlich, bedeuten aber etwas anderes: *eventually* ≠ eventuell, *actually* ≠ aktuell, *become* ≠ bekommen, *sensible* ≠ sensibel."
+  },
+  {
+    "id": "datenblatt-englisch",
+    "title": "Englisches Datenblatt auswerten",
+    "topics": ["englisch", "raid", "nas-san"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "ermitteln",
+    "scenario": "> *The NAS supports up to four 3.5\" drives and RAID levels 0, 1, 5, 6 and 10. Power consumption is 28 W in operation and 9 W in HDD hibernation. The device ships with a 3-year limited warranty, which can be extended to 5 years.*",
+    "prompt": "Beantworten Sie die Fragen zum Datenblatt.",
+    "type": "fields",
+    "fields": [
+      { "id": "hdd", "label": "Maximale Anzahl Laufwerke", "kind": "number", "answer": 4, "points": 1 },
+      { "id": "w", "label": "Leistungsaufnahme im Betrieb", "kind": "number", "answer": 28, "unit": "W", "points": 1 },
+      { "id": "garantie", "label": "Maximale Garantiedauer nach Verlängerung", "kind": "number", "answer": 5, "unit": "Jahre", "points": 1 },
+      { "id": "raid", "label": "Höchster RAID-Level mit doppelter Parität, der unterstützt wird", "kind": "number", "answer": 6, "points": 1 }
+    ],
+    "explanation": "*up to four* = bis zu vier; *in operation* = im Betrieb; *can be extended to 5 years* = auf 5 Jahre verlängerbar. RAID 6 arbeitet mit **doppelter Parität** und toleriert den Ausfall von zwei Platten."
+  },
+  {
+    "id": "fehlermeldungen-englisch",
+    "title": "Fehlermeldungen verstehen",
+    "topics": ["englisch", "fehlerdiagnose"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Fehlermeldungen ihrer Bedeutung zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Access denied.", "right": "Zugriff verweigert – fehlende Berechtigung" },
+      { "left": "Request timed out.", "right": "Zeitüberschreitung – keine Antwort erhalten" },
+      { "left": "Disk quota exceeded.", "right": "Speicherkontingent überschritten" },
+      { "left": "Certificate has expired.", "right": "Zertifikat ist abgelaufen" }
+    ],
+    "explanation": "Fehlermeldungen sind oft der schnellste Hinweis auf die Ursache – genaues Lesen spart Zeit."
+  },
+  {
+    "id": "englisch-antwort",
+    "title": "Kurze Antwort auf Englisch",
+    "topics": ["englisch"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "formulieren",
+    "scenario": "Ein Kunde schreibt: *„Our printer in room 2.14 has stopped working since this morning. Can you help?“* Ein Techniker kann morgen um 9 Uhr vorbeikommen.",
+    "prompt": "Formulieren Sie eine kurze, höfliche Antwort auf Englisch.",
+    "type": "text",
+    "modelAnswer": "Dear Mr Miller,\n\nthank you for your message. We are sorry about the problem with the printer in room 2.14. Our technician will visit you **tomorrow at 9 a.m.** to check the device.\n\nIf you have any questions in the meantime, please do not hesitate to contact us.\n\nKind regards\nElif Arslan\nIT Support",
+    "expected": [
+      "Höfliche Anrede und Dank",
+      "Bezug auf das Problem (printer, room 2.14)",
+      "Konkreter Termin (tomorrow, 9 a.m.)",
+      "Grußformel"
+    ],
+    "criteria": [
+      { "text": "Anrede und Dank", "points": 1, "keywords": ["dear", "thank"] },
+      { "text": "Bezug auf das Problem", "points": 1, "keywords": ["printer", "2.14"] },
+      { "text": "Termin genannt", "points": 1, "keywords": ["tomorrow", "9 a.m", "9am", "9 o'clock"] },
+      { "text": "Grußformel", "points": 1, "keywords": ["regards", "sincerely"] }
+    ],
+    "typicalErrors": [
+      "Auf Deutsch antworten",
+      "Den Termin nicht nennen",
+      "Wörtliche Übersetzungen deutscher Wendungen („I become the printer“)"
+    ],
+    "explanation": "Kurz, höflich und konkret: Bezug, nächster Schritt, Termin, Gruß. Kleine Grammatikfehler sind weniger wichtig als eine verständliche Botschaft."
+  },
+  {
+    "id": "daisy-chaining",
+    "title": "Daisy Chaining",
+    "topics": ["schnittstellen"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Zwei Monitore sollen über **einen** Anschluss eines Notebooks hintereinander angeschlossen werden. Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Das ist mit DisplayPort ab Version 1.2 über Multi-Stream Transport (MST) möglich." },
+      { "id": "b", "text": "Das ist mit HDMI 2.1 über die Weiterleitung von Monitor zu Monitor möglich." },
+      { "id": "c", "text": "Der erste Monitor braucht dafür einen DisplayPort-Ausgang." },
+      { "id": "d", "text": "Thunderbolt unterstützt das Hintereinanderschalten von Geräten." },
+      { "id": "e", "text": "Jeder USB-C-Anschluss unterstützt automatisch zwei Monitore." }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Daisy Chaining funktioniert mit **DisplayPort MST** (DP-Out am ersten Monitor) und **Thunderbolt**. HDMI kennt das nicht. USB-C ist nur eine Steckerform – ob Bild übertragen wird, hängt von DisplayPort-Alt-Mode, USB4 oder Thunderbolt ab."
+  },
+  {
+    "id": "usb-c-stecker",
+    "title": "USB-C",
+    "topics": ["schnittstellen"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Welche Aussage zu USB-C ist richtig?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "USB-C bedeutet immer 40 Gbit/s." },
+      { "id": "b", "text": "USB-C ist eine Steckerform; Datenrate und Funktionen hängen von der Spezifikation des Anschlusses und des Kabels ab." },
+      { "id": "c", "text": "USB-C kann keinen Strom übertragen." },
+      { "id": "d", "text": "USB-C ist der Nachfolger von DisplayPort." }
+    ],
+    "correct": "b",
+    "explanation": "Hinter USB-C kann USB 2.0 (480 Mbit/s), USB 3.2, USB4 oder Thunderbolt stecken, mit oder ohne Bildausgabe und Power Delivery."
+  },
+  {
+    "id": "geraeteklassen-zuordnen",
+    "title": "Geräteklasse wählen",
+    "topics": ["server-client", "peripherie"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Einsatz die passende Geräteklasse zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Callcenter, Anwendungen laufen zentral auf einem Terminalserver", "right": "Thin Client" },
+      { "left": "3D-Konstruktion mit großen Baugruppen", "right": "Workstation" },
+      { "left": "Vertrieb, häufig beim Kunden vor Ort", "right": "Notebook" },
+      { "left": "Dateiablage und Virtualisierung im 19-Zoll-Schrank", "right": "Rack-Server" }
+    ],
+    "explanation": "Thin Clients sind zentral verwaltet und sparsam, Workstations bieten viel Rechen- und Grafikleistung, Notebooks Mobilität, Rack-Server Dauerbetrieb und Redundanz."
+  },
+  {
+    "id": "drucker-auswahl",
+    "title": "Drucktechnik zuordnen",
+    "topics": ["drucker-scanner", "peripherie"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Welche Drucktechnik passt?",
+    "type": "match",
+    "pairs": [
+      { "left": "Büro mit 5.000 Seiten Text pro Monat", "right": "Laserdrucker" },
+      { "left": "Fotodrucke in hoher Farbqualität", "right": "Tintenstrahldrucker" },
+      { "left": "Versandetiketten im Lager", "right": "Thermodrucker" },
+      { "left": "Lieferscheine mit Durchschlag", "right": "Nadeldrucker" }
+    ],
+    "explanation": "Laser: schnell und günstig je Seite bei viel Text. Tinte: Fotos und Farbe. Thermo: Etiketten und Bons. Nadel: Durchschläge, weil nur er mechanisch anschlägt."
+  },
+  {
+    "id": "rfid-vorteile",
+    "title": "RFID gegenüber Barcode",
+    "topics": ["peripherie", "zeichencodierung"],
+    "points": 2, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Vorteile bietet RFID gegenüber einem Barcode bei der Inventur?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Lesen ohne Sichtkontakt" },
+      { "id": "b", "text": "Mehrere Etiketten gleichzeitig erfassbar" },
+      { "id": "c", "text": "Etiketten sind immer billiger als gedruckte Barcodes" },
+      { "id": "d", "text": "Funktioniert ohne Lesegerät" }
+    ],
+    "correct": ["a", "b"],
+    "explanation": "RFID liest per Funk ohne Sichtkontakt und ermöglicht Pulkerfassung. Transponder sind teurer als gedruckte Codes, und ein Lesegerät ist immer nötig."
+  },
+  {
+    "id": "datenrate-umrechnen",
+    "title": "Datenrate und Übertragungszeit",
+    "topics": ["schnittstellen", "speichereinheiten"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Wie viele GB/s entsprechen 10 Gbit/s, und wie lange dauert die Übertragung von 50 GB über USB 3.2 Gen 1 (5 Gbit/s) theoretisch ohne Overhead?",
+    "type": "fields",
+    "fields": [
+      { "id": "gbs", "label": "10 Gbit/s entsprechen", "kind": "number", "answer": 1.25, "unit": "GB/s", "points": 1 },
+      { "id": "t", "label": "Übertragungszeit für 50 GB", "kind": "number", "answer": 80, "unit": "s", "points": 2 }
+    ],
+    "explanation": "1 Byte = 8 Bit: 10 ÷ 8 = **1,25 GB/s**. 50 GB = 400 Gbit; 400 ÷ 5 = **80 s**. In der Praxis dauert es wegen Protokoll-Overhead und Speichergeschwindigkeit länger."
+  },
+  {
+    "id": "ergonomie-anforderungen",
+    "title": "Ergonomischer Bildschirmarbeitsplatz",
+    "topics": ["ergonomie"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Anforderungen an einen Bildschirmarbeitsplatz sind richtig?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Die Blickrichtung verläuft parallel zum Fenster." },
+      { "id": "b", "text": "Der obere Bildschirmrand liegt auf oder leicht unter Augenhöhe." },
+      { "id": "c", "text": "Der Bildschirm steht direkt vor dem Fenster, damit es hell ist." },
+      { "id": "d", "text": "Tastatur und Bildschirm sind voneinander getrennt aufstellbar." },
+      { "id": "e", "text": "Der Bildschirm sollte möglichst stark spiegeln, damit die Farben brillant sind." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Vor dem Fenster blendet das Gegenlicht, mit dem Rücken zum Fenster entstehen Spiegelungen. Bildschirme sollen entspiegelt sein (ArbStättV Anhang Nr. 6)."
+  },
+  {
+    "id": "telearbeit-mobil",
+    "title": "Telearbeit oder mobiles Arbeiten?",
+    "topics": ["remotearbeit"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "unterscheiden",
+    "prompt": "Was kennzeichnet einen **Telearbeitsplatz** im Sinne der Arbeitsstättenverordnung?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Arbeit mit dem Notebook an wechselnden Orten, z. B. im Zug" },
+      { "id": "b", "text": "Ein vom Arbeitgeber fest eingerichteter Bildschirmarbeitsplatz im Privatbereich mit vereinbarter Arbeitszeit und Ausstattung" },
+      { "id": "c", "text": "Jeder Arbeitsplatz mit Internetzugang" },
+      { "id": "d", "text": "Ein Arbeitsplatz im Großraumbüro des Arbeitgebers" }
+    ],
+    "correct": "b",
+    "explanation": "§ 2 Abs. 7 ArbStättV definiert Telearbeitsplätze als **fest eingerichtete** Bildschirmarbeitsplätze im Privatbereich. Mobiles Arbeiten an wechselnden Orten (a) fällt nicht darunter."
+  },
+  {
+    "id": "remote-sicherheit",
+    "title": "Sicheres mobiles Arbeiten",
+    "topics": ["remotearbeit", "endpoint-security"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "nennen",
+    "prompt": "Eine Mitarbeiterin arbeitet regelmäßig im Zug und im Café. Nennen Sie vier Maßnahmen, um die Vertraulichkeit der Firmendaten zu schützen.",
+    "type": "text",
+    "modelAnswer": "- Verbindung nur über **VPN**, keine Nutzung offener WLANs ohne VPN\n- **Blickschutzfilter** auf dem Display gegen Mitlesen\n- **Bildschirmsperre** beim Verlassen des Platzes, automatische Sperre nach kurzer Inaktivität\n- **Festplattenverschlüsselung** für den Fall von Verlust oder Diebstahl\n- vertrauliche **Telefonate** nicht in der Öffentlichkeit führen",
+    "expected": [
+      "Verschlüsselte Verbindung (VPN)",
+      "Schutz vor Mitlesen (Blickschutzfilter, Sitzplatzwahl)",
+      "Bildschirmsperre",
+      "Geräteverschlüsselung",
+      "Verhalten: Telefonate, Ausdrucke"
+    ],
+    "criteria": [
+      { "text": "VPN bzw. sichere Verbindung", "points": 1, "keywords": ["vpn"] },
+      { "text": "Blickschutz", "points": 1, "keywords": ["blickschutz", "sichtschutz", "mitlesen"] },
+      { "text": "Bildschirmsperre", "points": 1, "keywords": ["sperre", "sperren"] },
+      { "text": "Verschlüsselung oder Verhaltensregel", "points": 1, "keywords": ["verschluessel", "telefon", "bitlocker"] }
+    ],
+    "typicalErrors": [
+      "Maßnahmen gegen Verfügbarkeit statt Vertraulichkeit nennen (z. B. Powerbank)",
+      "Nur „Virenschutz“ nennen",
+      "Vier Mal Varianten derselben Maßnahme aufzählen"
+    ],
+    "explanation": "Vertraulichkeit unterwegs ist durch Mitlesen, Mithören, unsichere Netze und Geräteverlust bedroht – zu jeder Bedrohung gehört eine Maßnahme."
+  },
+  {
+    "id": "green-it",
+    "title": "Nachhaltige IT",
+    "topics": ["nachhaltigkeit", "umweltschutz"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Maßnahmen tragen zu nachhaltiger IT bei?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Geräte mit langer Ersatzteilversorgung und Umweltzeichen (z. B. Blauer Engel) beschaffen" },
+      { "id": "b", "text": "Notebooks nach zwei Jahren grundsätzlich ersetzen" },
+      { "id": "c", "text": "Ältere Rechner mit SSD und mehr RAM aufrüsten statt sie zu ersetzen" },
+      { "id": "d", "text": "Altgeräte nach sicherer Datenlöschung an zertifizierte Entsorger oder Refurbisher geben" },
+      { "id": "e", "text": "Altgeräte über den Hausmüll entsorgen" }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Längere Nutzung, effiziente Beschaffung und fachgerechte Entsorgung (ElektroG) sind Kern von Green IT. Elektrogeräte gehören nicht in den Hausmüll; vor der Weitergabe müssen Daten sicher gelöscht werden (DIN 66399)."
+  },
+  {
+    "id": "kennzeichen-zuordnen",
+    "title": "Kennzeichen auf Geräten",
+    "topics": ["normen-kennzeichen", "umweltschutz"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Kennzeichen ihrer Bedeutung zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "CE", "right": "Hersteller erklärt die Einhaltung der EU-Anforderungen" },
+      { "left": "GS", "right": "Sicherheit von einer unabhängigen Prüfstelle geprüft" },
+      { "left": "Blauer Engel", "right": "Umweltzeichen für umweltfreundliche Produkte" },
+      { "left": "Durchgestrichene Mülltonne", "right": "Gerät darf nicht in den Hausmüll" }
+    ],
+    "explanation": "CE ist eine **Herstellererklärung**, kein Prüfsiegel. GS wird von einer unabhängigen Stelle vergeben. Die durchgestrichene Mülltonne kennzeichnet Elektrogeräte nach ElektroG."
+  },
+  {
+    "id": "zahlensysteme-umrechnen",
+    "title": "Zahlensysteme umrechnen",
+    "topics": ["zeichencodierung"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Rechnen Sie um.",
+    "type": "fields",
+    "fields": [
+      { "id": "bin", "label": "172 (dezimal) als Binärzahl (8 Stellen)", "kind": "text", "answer": ["10101100", "1010 1100"], "points": 1 },
+      { "id": "hex", "label": "172 (dezimal) als Hexadezimalzahl", "kind": "text", "answer": ["AC", "ac", "0xAC", "0xac"], "points": 1 },
+      { "id": "dez1", "label": "7E (hex) als Dezimalzahl", "kind": "number", "answer": 126, "points": 1 },
+      { "id": "dez2", "label": "110110 (binär) als Dezimalzahl", "kind": "number", "answer": 54, "points": 1 }
+    ],
+    "explanation": "172 = 128 + 32 + 8 + 4 → **1010 1100**. Je 4 Bit eine Hex-Ziffer: 1010 = A, 1100 = C → **AC**. 7E = 7 · 16 + 14 = **126**. 110110 = 32 + 16 + 4 + 2 = **54**."
+  },
+  {
+    "id": "bits-benoetigt",
+    "title": "Wie viele Bit werden benötigt?",
+    "topics": ["zeichencodierung"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Ein Lager vergibt jedem Artikel eine binäre Nummer. Wie viele Bit sind mindestens nötig?",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "für 5.000 Artikel", "kind": "number", "answer": 13, "unit": "Bit", "points": 1 },
+      { "id": "b", "label": "für 300 Artikel", "kind": "number", "answer": 9, "unit": "Bit", "points": 1 }
+    ],
+    "explanation": "Mit n Bit gibt es 2ⁿ Werte. 2¹² = 4.096 < 5.000 ≤ 2¹³ = 8.192 → **13 Bit**. 2⁸ = 256 < 300 ≤ 2⁹ = 512 → **9 Bit**."
+  },
+  {
+    "id": "utf8-bytes",
+    "title": "Speicherbedarf in UTF-8",
+    "topics": ["zeichencodierung"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Wie viele Byte belegt das Wort **„Grüße“** in UTF-8?",
+    "type": "fields",
+    "fields": [ { "id": "b", "label": "Byte", "kind": "number", "answer": 7 } ],
+    "explanation": "G, r und e sind ASCII-Zeichen (je **1 Byte**), ü und ß belegen in UTF-8 je **2 Byte**: 3 · 1 + 2 · 2 = **7 Byte**. In ISO 8859-1 wären es 5 Byte."
+  },
+  {
+    "id": "ean-pruefziffer",
+    "title": "EAN-Prüfziffer berechnen",
+    "topics": ["zeichencodierung"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "berechnen",
+    "prompt": "Berechnen Sie die Prüfziffer für die EAN-13 mit den ersten zwölf Ziffern **590123412345**. Die Ziffern werden von links abwechselnd mit 1 und 3 gewichtet.",
+    "type": "fields",
+    "fields": [
+      { "id": "summe", "label": "gewichtete Summe", "kind": "number", "answer": 83, "points": 1.5 },
+      { "id": "pz", "label": "Prüfziffer", "kind": "number", "answer": 7, "points": 1.5 }
+    ],
+    "explanation": "5·1 + 9·3 + 0·1 + 1·3 + 2·1 + 3·3 + 4·1 + 1·3 + 2·1 + 3·3 + 4·1 + 5·3 = 5 + 27 + 0 + 3 + 2 + 9 + 4 + 3 + 2 + 9 + 4 + 15 = **83**. Bis zum nächsten Vielfachen von 10 (90) fehlen **7** → EAN 5901234123457."
+  },
+  {
+    "id": "kompression-zuordnen",
+    "title": "Verlustfrei oder verlustbehaftet?",
+    "topics": ["multimedia-formate"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Formate zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "PNG", "right": "verlustfrei" },
+      { "left": "JPEG", "right": "verlustbehaftet" },
+      { "left": "FLAC", "right": "verlustfrei" },
+      { "left": "MP3", "right": "verlustbehaftet" }
+    ],
+    "explanation": "Verlustfrei: Original exakt wiederherstellbar (PNG, FLAC, ZIP). Verlustbehaftet: Informationen werden weggelassen (JPEG, MP3, H.264) – deutlich kleinere Dateien."
+  },
+  {
+    "id": "qr-code-aussagen",
+    "title": "QR-Code",
+    "topics": ["zeichencodierung"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche Aussagen zum QR-Code treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Er ist ein zweidimensionaler Code und kann deutlich mehr Daten speichern als ein EAN-Barcode." },
+      { "id": "b", "text": "Dank Fehlerkorrektur bleibt er auch teilweise beschädigt lesbar; Stufe H stellt bis zu etwa 30 % wieder her." },
+      { "id": "c", "text": "Er kann nur Zahlen speichern." },
+      { "id": "d", "text": "Die drei Positionsmarker ermöglichen das Lesen aus jedem Winkel." },
+      { "id": "e", "text": "Ein QR-Code ist sicher, weil man das Ziel vor dem Scannen erkennt." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "QR-Codes speichern Zahlen, Text und Binärdaten. Das Ziel ist ohne Scannen nicht erkennbar – manipulierte Codes können auf Phishing-Seiten führen."
+  },
+  {
+    "id": "grundschutz-standards",
+    "title": "BSI-Standards zuordnen",
+    "topics": ["it-grundschutz"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie den BSI-Standards ihren Inhalt zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "BSI-Standard 200-1", "right": "Managementsystem für Informationssicherheit (ISMS)" },
+      { "left": "BSI-Standard 200-2", "right": "IT-Grundschutz-Methodik" },
+      { "left": "BSI-Standard 200-3", "right": "Risikoanalyse bei erhöhtem Schutzbedarf" },
+      { "left": "BSI-Standard 200-4", "right": "Business Continuity Management" }
+    ],
+    "explanation": "Die Standards beschreiben das Vorgehen, das **IT-Grundschutz-Kompendium** liefert die Bausteine mit konkreten Anforderungen."
+  },
+  {
+    "id": "grundschutz-ablauf",
+    "title": "Ablauf der Standard-Absicherung",
+    "topics": ["it-grundschutz", "schutzbedarf"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "In welcher Reihenfolge laufen die Schritte der Standard-Absicherung nach BSI-Standard 200-2 ab?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Modellierung → Strukturanalyse → Schutzbedarfsfeststellung → IT-Grundschutz-Check" },
+      { "id": "b", "text": "Strukturanalyse → Schutzbedarfsfeststellung → Modellierung → IT-Grundschutz-Check → ggf. Risikoanalyse" },
+      { "id": "c", "text": "Risikoanalyse → Strukturanalyse → Umsetzung → Schutzbedarfsfeststellung" },
+      { "id": "d", "text": "IT-Grundschutz-Check → Modellierung → Strukturanalyse" }
+    ],
+    "correct": "b",
+    "explanation": "Erst erfassen, **was** es gibt (Strukturanalyse), dann **wie schutzbedürftig** es ist, dann passende **Bausteine** zuordnen (Modellierung) und im **Check** den Soll-Ist-Vergleich machen. Für erhöhten Schutzbedarf folgt eine Risikoanalyse nach 200-3."
+  }
+]

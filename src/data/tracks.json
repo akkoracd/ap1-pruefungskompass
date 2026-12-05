@@ -1,0 +1,45 @@
+{
+  "berufe": [
+    { "id": "fisi", "name": "Fachinformatiker/-in Systemintegration" },
+    { "id": "fiae", "name": "Fachinformatiker/-in Anwendungsentwicklung" },
+    { "id": "fidpa", "name": "Fachinformatiker/-in Daten- und Prozessanalyse" },
+    { "id": "fidv", "name": "Fachinformatiker/-in Digitale Vernetzung" },
+    { "id": "itse", "name": "IT-System-Elektroniker/-in" },
+    { "id": "kitsm", "name": "Kaufmann/-frau für IT-System-Management" },
+    { "id": "kdm", "name": "Kaufmann/-frau für Digitalisierungsmanagement" }
+  ],
+  "tracks": [
+    {
+      "id": "ap1",
+      "label": "AP1",
+      "name": "Abschlussprüfung Teil 1",
+      "pruefungsbereich": "Einrichten eines IT-gestützten Arbeitsplatzes",
+      "berufe": ["fisi", "fiae", "fidpa", "fidv", "itse", "kitsm", "kdm"],
+      "gemeinsam": true,
+      "dauerMinuten": 90,
+      "gewichtung": "20 % des Gesamtergebnisses",
+      "form": "schriftlich, ungebundene (offene) Aufgaben",
+      "zeitpunkt": "etwa nach 18 Monaten Ausbildung",
+      "seit": "Herbst 2021",
+      "active": true
+    },
+    {
+      "id": "ap2-fisi",
+      "label": "AP2 FISI",
+      "name": "Abschlussprüfung Teil 2 – Systemintegration",
+      "pruefungsbereich": "Konzeption und Administration von IT-Systemen; Analyse und Entwicklung von Netzwerken; Wirtschafts- und Sozialkunde",
+      "berufe": ["fisi"],
+      "gemeinsam": false,
+      "active": false
+    },
+    {
+      "id": "ap2-fiae",
+      "label": "AP2 FIAE",
+      "name": "Abschlussprüfung Teil 2 – Anwendungsentwicklung",
+      "pruefungsbereich": "Planen eines Softwareproduktes; Entwicklung und Umsetzung von Algorithmen; Wirtschafts- und Sozialkunde",
+      "berufe": ["fiae"],
+      "gemeinsam": false,
+      "active": false
+    }
+  ]
+}

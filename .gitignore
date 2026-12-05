@@ -1,7 +1,5 @@
 node_modules/
 dist/
-dist-pc/
-release/
-test-results/
-*.log
+.astro/
+.env
 .DS_Store

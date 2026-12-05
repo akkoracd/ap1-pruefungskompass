@@ -1,0 +1,146 @@
+---
+/**
+ * Firewall-Regel-Simulator: Ein Paket wird gegen ein Regelwerk geprüft (First Match, Default Deny).
+ * Didaktischer Kern: Die Reihenfolge der Regeln entscheidet – nicht die „passendste“ Regel.
+ */
+import type { FirewallRule, Packet } from '../../lib/firewall';
+
+const rules: FirewallRule[] = [
+  { nr: 10, quelle: '192.168.10.0/24', ziel: 'any', protokoll: 'TCP', port: '80,443', aktion: 'erlauben', kommentar: 'Clients dürfen ins Web' },
+  { nr: 20, quelle: '192.168.10.0/24', ziel: '192.168.20.5', protokoll: 'UDP', port: '53', aktion: 'erlauben', kommentar: 'DNS-Anfragen an den internen DNS-Server' },
+  { nr: 30, quelle: '192.168.10.0/24', ziel: '192.168.20.10', protokoll: 'TCP', port: '445', aktion: 'erlauben', kommentar: 'Dateifreigaben auf dem Fileserver' },
+  { nr: 40, quelle: '192.168.10.66', ziel: 'any', protokoll: 'any', port: 'any', aktion: 'verwerfen', kommentar: 'Gästenotebook sperren (steht zu spät!)' },
+  { nr: 50, quelle: 'any', ziel: '192.168.20.0/24', protokoll: 'TCP', port: '3389', aktion: 'verwerfen', kommentar: 'kein RDP auf Server' },
+];
+const packets: (Packet & { label: string })[] = [
+  { label: 'Client 192.168.10.23 ruft eine Webseite per HTTPS auf', quelle: '192.168.10.23', ziel: '198.51.100.20', protokoll: 'TCP', port: 443 },
+  { label: 'Client 192.168.10.23 fragt den DNS-Server', quelle: '192.168.10.23', ziel: '192.168.20.5', protokoll: 'UDP', port: 53 },
+  { label: 'Gästenotebook 192.168.10.66 ruft eine Webseite per HTTPS auf', quelle: '192.168.10.66', ziel: '198.51.100.20', protokoll: 'TCP', port: 443 },
+  { label: 'Gästenotebook 192.168.10.66 greift per SMB auf den Fileserver zu', quelle: '192.168.10.66', ziel: '192.168.20.10', protokoll: 'TCP', port: 445 },
+  { label: 'Client 192.168.10.23 baut RDP zum Server 192.168.20.10 auf', quelle: '192.168.10.23', ziel: '192.168.20.10', protokoll: 'TCP', port: 3389 },
+  { label: 'Client 192.168.10.23 baut SSH zum Server 192.168.20.10 auf', quelle: '192.168.10.23', ziel: '192.168.20.10', protokoll: 'TCP', port: 22 },
+];
+---
+
+<div class="fw" data-rules={JSON.stringify(rules)} data-packets={JSON.stringify(packets)}>
+  <div class="field">
+    <label for="fw-packet">Paket auswählen</label>
+    <select id="fw-packet">
+      {packets.map((p, i) => <option value={i}>{p.label}</option>)}
+    </select>
+  </div>
+  <p class="pkt mono" data-out="pkt"></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nr.</th><th>Quelle</th><th>Ziel</th><th>Proto</th><th>Port</th><th>Aktion</th><th>Zweck</th></tr></thead>
+      <tbody>
+        {
+          rules.map((r) => (
+            <tr data-rule={r.nr}>
+              <td class="mono">{r.nr}</td>
+              <td class="mono">{r.quelle}</td>
+              <td class="mono">{r.ziel}</td>
+              <td class="mono">{r.protokoll}</td>
+              <td class="mono">{r.port}</td>
+              <td class={r.aktion === 'erlauben' ? 'allow' : 'deny'}>{r.aktion}</td>
+              <td class="note">{r.kommentar}</td>
+            </tr>
+          ))
+        }
+        <tr data-rule="default">
+          <td class="mono">–</td><td class="mono">any</td><td class="mono">any</td><td class="mono">any</td><td class="mono">any</td><td class="deny">verwerfen</td><td class="note">Standardrichtlinie (Default Deny)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="verdict" data-out="verdict" aria-live="polite"></p>
+</div>
+
+<script>
+  import { evaluate, ruleMatches, type FirewallRule, type Packet } from '../../lib/firewall';
+  document.querySelectorAll<HTMLElement>('.fw').forEach((root) => {
+    const rules = JSON.parse(root.dataset.rules!) as FirewallRule[];
+    const packets = JSON.parse(root.dataset.packets!) as (Packet & { label: string })[];
+    const sel = root.querySelector('select')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out=${k}]`)!;
+    function render() {
+      const p = packets[Number(sel.value)];
+      out('pkt').textContent = `${p.protokoll}  ${p.quelle} → ${p.ziel}${p.port ? ':' + p.port : ''}`;
+      const res = evaluate(rules, p);
+      root.querySelectorAll<HTMLTableRowElement>('tr[data-rule]').forEach((tr) => {
+        const nr = tr.dataset.rule;
+        const r = rules.find((x) => String(x.nr) === nr);
+        const checked = res.regel === null || (r && r.nr <= res.regel);
+        tr.className = '';
+        if (nr === String(res.regel) || (nr === 'default' && res.regel === null)) tr.classList.add('hit');
+        else if (r && checked && !ruleMatches(r, p)) tr.classList.add('miss');
+        else if (!checked || nr === 'default') tr.classList.add('skip');
+      });
+      const later = res.regel === null ? [] : rules.filter((r) => r.nr > res.regel! && ruleMatches(r, p));
+      out('verdict').innerHTML =
+        `<strong class="${res.aktion === 'erlauben' ? 'allow' : 'deny'}">${res.aktion === 'erlauben' ? 'Erlaubt' : 'Verworfen'}</strong> ` +
+        (res.regel === null ? 'durch die Standardrichtlinie, weil keine Regel passt.' : `durch Regel ${res.regel}. Die Prüfung endet bei der ersten passenden Regel.`) +
+        (later.length ? ` Regel ${later.map((r) => r.nr).join(', ')} würde ebenfalls passen, wird aber nie erreicht.` : '');
+    }
+    sel.addEventListener('change', render);
+    render();
+  });
+</script>
+
+<style>
+  .fw {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-6) 0;
+  }
+  .pkt {
+    margin: var(--space-3) 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    color: var(--amber);
+  }
+  .table-wrap {
+    margin-bottom: var(--space-3);
+  }
+  td,
+  th {
+    font-size: 0.78rem;
+    padding: 0.5rem 0.55rem;
+  }
+  td.mono {
+    white-space: nowrap;
+  }
+  .note {
+    color: var(--text-muted);
+  }
+  .allow {
+    color: var(--green);
+  }
+  .deny {
+    color: var(--red);
+  }
+  tr:global(.hit) td {
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  tr:global(.hit) td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  tr:global(.miss) td {
+    color: var(--text-faint);
+    text-decoration: line-through;
+    text-decoration-color: var(--border-strong);
+  }
+  tr:global(.skip) td {
+    opacity: 0.4;
+  }
+  .verdict {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+</style>

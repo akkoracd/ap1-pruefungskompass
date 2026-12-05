@@ -1,0 +1,139 @@
+---
+title: Backup-Strategien und 3-2-1-Regel
+description: Voll-, differenzielle und inkrementelle Sicherung im Vergleich, Generationenprinzip, 3-2-1-Regel, RPO und RTO sowie Schutz vor Ransomware – mit interaktivem Vergleich.
+area: sicherheit
+topics: [backup, 3-2-1-regel, ransomware]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: BSI IT-Grundschutz-Kompendium, Baustein CON.3 Datensicherungskonzept
+  - title: BSI – Datensicherung (Informationen für Verbraucherinnen und Verbraucher)
+---
+
+import Callout from '../../components/content/Callout.astro';
+import BackupTimeline from '../../components/interactive/BackupTimeline.astro';
+
+## Überblick
+
+Datenverlust kann jeden treffen: defekte SSD, versehentlich gelöschter Ordner, Ransomware, Diebstahl oder Wasserschaden. Eine durchdachte **Datensicherung** ist deshalb die wichtigste Maßnahme für die Verfügbarkeit von Daten. Entscheidend ist nicht, *dass* gesichert wird, sondern *wie*: welche Sicherungsart, wie oft, wohin, wie lange – und ob sich die Daten im Ernstfall tatsächlich wiederherstellen lassen.
+
+## Grundlagen
+
+### Die drei Sicherungsarten
+
+| Sicherungsart | Was wird gesichert? | Sicherungsdauer und -umfang | Wiederherstellung benötigt |
+|---|---|---|---|
+| **Vollsicherung** | alle ausgewählten Daten | lang, groß | nur die letzte Vollsicherung |
+| **Differenziell** | alle Änderungen seit der **letzten Vollsicherung** | wächst von Tag zu Tag | Vollsicherung + **letzte** differenzielle Sicherung |
+| **Inkrementell** | alle Änderungen seit der **letzten Sicherung** (gleich welcher Art) | kurz, klein | Vollsicherung + **alle** inkrementellen Sicherungen danach |
+
+Technisch erkennt die Software geänderte Dateien z. B. über das **Archivbit** (Windows), Zeitstempel oder blockbasiert über Änderungsprotokolle.
+
+<Callout type="merke">
+**D**ifferenziell → Bezug ist immer die **Voll**sicherung. **I**nkrementell → Bezug ist die **vorherige** Sicherung. Inkrementell spart Zeit beim Sichern, differenziell spart Zeit beim Wiederherstellen.
+</Callout>
+
+### Die 3-2-1-Regel
+
+- **3** Kopien der Daten (das Original plus zwei Sicherungen),
+- auf **2** unterschiedlichen Speichermedien bzw. -systemen (z. B. NAS und Band oder Cloud),
+- davon **1** Kopie an einem anderen Ort (extern bzw. offsite).
+
+Damit kann kein einzelnes Ereignis – Hardwaredefekt, Brand, Diebstahl – alle Kopien zugleich zerstören. Wegen Ransomware wird die Regel oft erweitert (z. B. **3-2-1-1-0**): zusätzlich eine Kopie **offline oder unveränderbar** (immutable) und **0** Fehler bei der regelmäßig geprüften Wiederherstellung.
+
+## Ausführliche Erklärung
+
+### Interaktiver Vergleich
+
+Wähle eine Strategie und den Tag, an dessen Morgen der Datenverlust auftritt. Markiert sind die Sicherungen, die zur Wiederherstellung benötigt werden.
+
+<BackupTimeline />
+
+### Rechenbeispiel
+
+Vollsicherung am Sonntag: 500 GB. Von Montag bis Freitag ändern sich täglich 20 GB **unterschiedliche** Daten.
+
+| Tag | inkrementell | differenziell |
+|---|---|---|
+| So (Voll) | 500 GB | 500 GB |
+| Mo | 20 GB | 20 GB |
+| Di | 20 GB | 40 GB |
+| Mi | 20 GB | 60 GB |
+| Do | 20 GB | 80 GB |
+| Fr | 20 GB | 100 GB |
+| **Summe Sicherungsvolumen** | **600 GB** | **800 GB** |
+| Wiederherstellung am Samstag | So + Mo + Di + Mi + Do + Fr (6 Sicherungen) | So + Fr (2 Sicherungen) |
+
+### Generationenprinzip
+
+Damit man auch auf ältere Stände zurückgreifen kann (z. B. wenn ein Fehler erst nach Wochen bemerkt wird), werden Sicherungen in Generationen aufbewahrt – klassisch nach dem **Großvater-Vater-Sohn-Prinzip**:
+
+- **Söhne:** tägliche Sicherungen (z. B. Mo–Do), werden in der Folgewoche überschrieben.
+- **Väter:** wöchentliche Sicherungen (z. B. freitags), werden nach einem Monat überschrieben.
+- **Großväter:** monatliche Sicherungen, werden länger (z. B. ein Jahr) aufbewahrt.
+
+### RPO und RTO
+
+- **RPO** (Recovery Point Objective): Wie viel Datenverlust ist maximal tolerierbar? Bei täglicher Sicherung um 22 Uhr können bis zu 24 Stunden Arbeit verloren gehen. Ist das zu viel, muss häufiger gesichert werden.
+- **RTO** (Recovery Time Objective): Wie lange darf die Wiederherstellung höchstens dauern? Daraus ergeben sich Anforderungen an Medium, Bandbreite und Sicherungsart.
+
+### Backup ist nicht Archivierung – und RAID ist kein Backup
+
+- **Backup:** Kopie aktueller Daten, um sie nach einem Verlust wiederherzustellen; wird regelmäßig überschrieben.
+- **Archivierung:** langfristige, unveränderbare Aufbewahrung von Daten, die nicht mehr aktiv gebraucht werden, oft wegen gesetzlicher Aufbewahrungsfristen (z. B. Buchungsbelege).
+- **RAID:** schützt nur vor Plattenausfällen, nicht vor Löschen, Ransomware oder Brand.
+
+### Ransomware und Backup
+
+Moderne Ransomware sucht gezielt nach erreichbaren Sicherungen und verschlüsselt oder löscht sie mit. Schutzmaßnahmen:
+
+- mindestens eine **Offline-Kopie** (getrenntes Medium) oder **unveränderbarer Speicher** (Immutable Storage, WORM),
+- Backup-System mit **eigenen Zugangsdaten**, nicht in der normalen Domäne,
+- Sicherungen **verschlüsseln**, wenn sie außer Haus gelagert werden,
+- **Wiederherstellung regelmäßig testen** – ein ungetestetes Backup ist eine Hoffnung, keine Sicherung.
+
+<Callout type="praxis">
+Viele Unternehmen merken erst im Ernstfall, dass die Sicherung seit Wochen mit Fehlern abbricht oder dass der Wiederherstellungsschlüssel fehlt. Ein dokumentierter, regelmäßiger **Restore-Test** gehört deshalb in jedes Datensicherungskonzept.
+</Callout>
+
+## Praxisbeispiel
+
+Ein Handwerksbetrieb mit 8 Arbeitsplätzen und einem Server soll ein Sicherungskonzept erhalten:
+
+- **Täglich** (Mo–Do, 22 Uhr) inkrementelle Sicherung des Servers auf ein NAS im Büro.
+- **Freitags** Vollsicherung auf das NAS.
+- **Wöchentlich** zusätzlich verschlüsselte Kopie in einen Cloud-Speicher mit Unveränderbarkeits-Option (Kopie außer Haus, Schutz vor Ransomware).
+- **Monatlich** eine Vollsicherung auf eine externe Festplatte, die anschließend getrennt und im Tresor des Inhabers gelagert wird (Offline-Kopie).
+- **Quartalsweise** Restore-Test einzelner Dateien und einer kompletten VM, dokumentiert im Sicherungsprotokoll.
+
+So sind die 3-2-1-Regel und das Generationenprinzip erfüllt.
+
+## Prüfungsrelevanz
+
+Datensicherung und Backup sind im Prüfungskatalog unter IT-Sicherheit und Verfügbarkeit genannt. Häufige Aufgaben: Sicherungsarten unterscheiden, Wiederherstellungsszenarien durchspielen („Welche Bänder brauchen Sie am Donnerstag?“), Datenvolumen berechnen, ein Sicherungskonzept für ein Kundenszenario vorschlagen und die 3-2-1-Regel erklären.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie differenzielle und inkrementelle Datensicherung.
+- Am Mittwochmorgen fällt der Server aus. Welche Sicherungen benötigen Sie bei inkrementeller Strategie?
+- Erläutern Sie die 3-2-1-Regel.
+- Begründen Sie, warum ein RAID 1 kein Backup ersetzt.
+- Nennen Sie zwei Maßnahmen, die Sicherungen vor Ransomware schützen.
+
+## Häufige Fehler
+
+- **Differenziell und inkrementell vertauschen.**
+- **Bei inkrementeller Wiederherstellung nur die letzte Sicherung** nennen – es wird die gesamte Kette gebraucht.
+- **Backup auf demselben System** wie die Originaldaten als ausreichend ansehen.
+- **Restore-Tests vergessen.**
+- **Archivierung und Backup gleichsetzen.**
+
+## Zusammenfassung
+
+- Voll: alles; differenziell: seit letzter Vollsicherung; inkrementell: seit letzter Sicherung.
+- Wiederherstellung: Voll + letzte differenzielle bzw. Voll + alle inkrementellen.
+- 3-2-1: drei Kopien, zwei Medien, eine extern – ergänzt um Offline/Immutable und getestete Wiederherstellung.
+- Generationenprinzip (Großvater-Vater-Sohn) ermöglicht Rückgriff auf ältere Stände.
+- RPO = maximal tolerierter Datenverlust, RTO = maximale Wiederherstellungsdauer.

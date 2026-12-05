@@ -1,0 +1,216 @@
+---
+title: IPv4-Adressierung und Subnetting
+description: IPv4-Adressen, Subnetzmasken, CIDR und Subnetting Schritt für Schritt – mit Binärdarstellung, Blockgrößen-Methode und interaktivem Trainer.
+area: netzwerk
+topics: [ipv4, subnetting, cidr, subnetzmaske, default-gateway]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: RFC 791 – Internet Protocol
+    url: https://www.rfc-editor.org/rfc/rfc791
+  - title: RFC 1918 – Address Allocation for Private Internets
+    url: https://www.rfc-editor.org/rfc/rfc1918
+  - title: RFC 4632 – Classless Inter-domain Routing (CIDR)
+    url: https://www.rfc-editor.org/rfc/rfc4632
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+import SubnetTrainer from '../../components/interactive/SubnetTrainer.astro';
+
+## Überblick
+
+Jeder Rechner, der per IPv4 kommuniziert, braucht eine eindeutige IP-Adresse und muss wissen, **welche anderen Adressen in seinem eigenen Netz liegen**. Genau das legt die Subnetzmaske fest. Liegt ein Ziel im eigenen Netz, wird es direkt angesprochen; liegt es außerhalb, geht das Paket an das Default Gateway.
+
+Subnetting heißt, ein Netz in kleinere Teilnetze aufzuteilen – etwa getrennte Netze für Verwaltung, Produktion und Gäste. Das verringert Broadcast-Verkehr, erhöht die Sicherheit durch Trennung und schafft Ordnung im Adressplan.
+
+Für die AP1 ist das Thema doppelt wichtig: Wer einen Arbeitsplatz einrichtet, muss ihn korrekt adressieren – und Subnetting-Rechnungen sind eine klassische, gut bewertbare Prüfungsaufgabe.
+
+## Grundlagen
+
+### Aufbau einer IPv4-Adresse
+
+Eine IPv4-Adresse ist **32 Bit** lang. Zur besseren Lesbarkeit wird sie in vier Blöcke zu je 8 Bit (Oktette) geteilt und jedes Oktett dezimal geschrieben – die *Punkt-Dezimal-Schreibweise*. Jedes Oktett kann Werte von 0 bis 255 annehmen.
+
+| Dezimal | 192 | 168 | 10 | 77 |
+|---|---|---|---|---|
+| Binär | 11000000 | 10101000 | 00001010 | 01001101 |
+
+Die Stellenwerte eines Oktetts lauten von links nach rechts: **128, 64, 32, 16, 8, 4, 2, 1**. Die Zahl 77 ergibt sich aus 64 + 8 + 4 + 1 = 01001101.
+
+### Netzanteil und Hostanteil
+
+Jede Adresse besteht aus zwei Teilen:
+
+- dem **Netzanteil** (links): Er ist für alle Geräte desselben Netzes gleich.
+- dem **Hostanteil** (rechts): Er unterscheidet die Geräte innerhalb des Netzes.
+
+Wo die Grenze liegt, bestimmt die **Subnetzmaske**: An allen Stellen des Netzanteils steht eine 1, an allen Stellen des Hostanteils eine 0. Die Einsen stehen immer zusammenhängend links.
+
+### CIDR-Schreibweise
+
+Statt der Maske schreibt man meist nur die Anzahl der Einsen hinter einen Schrägstrich – die **Präfixlänge**. `192.168.10.77/26` bedeutet: Die ersten 26 Bit sind Netzanteil, die restlichen 6 Bit Hostanteil.
+
+| Präfix | Subnetzmaske | Hostbits | Adressen | Nutzbare Hosts |
+|---|---|---|---|---|
+| /24 | 255.255.255.0 | 8 | 256 | 254 |
+| /25 | 255.255.255.128 | 7 | 128 | 126 |
+| /26 | 255.255.255.192 | 6 | 64 | 62 |
+| /27 | 255.255.255.224 | 5 | 32 | 30 |
+| /28 | 255.255.255.240 | 4 | 16 | 14 |
+| /29 | 255.255.255.248 | 3 | 8 | 6 |
+| /30 | 255.255.255.252 | 2 | 4 | 2 |
+
+<Callout type="merke">
+Die Werte, die in einem Oktett der Maske vorkommen können, sind nur: **0, 128, 192, 224, 240, 248, 252, 254, 255**. Ein Wert wie 255.255.255.200 ist keine gültige Subnetzmaske, weil die Einsen nicht zusammenhängend sind.
+</Callout>
+
+### Besondere Adressen in jedem Subnetz
+
+- **Netzadresse:** alle Hostbits 0. Sie bezeichnet das Netz selbst und wird keinem Gerät zugewiesen.
+- **Broadcastadresse:** alle Hostbits 1. Ein Paket an diese Adresse erreicht alle Geräte im Subnetz.
+- **Nutzbare Hostadressen:** alles dazwischen. Deshalb gilt: **Hosts = 2<sup>Hostbits</sup> − 2**.
+
+### Private und spezielle Adressbereiche
+
+Im Internet sind öffentliche Adressen weltweit eindeutig. Für interne Netze sind nach RFC 1918 drei Bereiche reserviert, die im Internet nicht geroutet werden:
+
+| Bereich | CIDR | Typische Nutzung |
+|---|---|---|
+| 10.0.0.0 – 10.255.255.255 | 10.0.0.0/8 | große Unternehmensnetze |
+| 172.16.0.0 – 172.31.255.255 | 172.16.0.0/12 | mittlere Netze |
+| 192.168.0.0 – 192.168.255.255 | 192.168.0.0/16 | kleine Netze, Heimnetze |
+
+Außerdem wichtig: **127.0.0.0/8** ist für Loopback reserviert (`127.0.0.1` ist der eigene Rechner), **169.254.0.0/16** ist der Link-Local-Bereich, den Windows als APIPA-Adresse verwendet, wenn kein DHCP-Server antwortet.
+
+<Callout type="info" title="Adressklassen – nur noch historisch">
+Früher war die Netzgröße fest an Klassen gebunden: Klasse A (erstes Oktett 1–126, /8), B (128–191, /16), C (192–223, /24), D (224–239, Multicast), E (240–255, reserviert). Seit Einführung von CIDR 1993 sind die Klassen technisch bedeutungslos, tauchen aber noch in Aufgaben und Fachgesprächen auf.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Die Netzadresse berechnen: bitweises UND
+
+Ein Rechner ermittelt sein Netz, indem er IP-Adresse und Maske **bitweise mit UND verknüpft**: Nur wo beide Bits 1 sind, ist das Ergebnis 1. Beispiel `192.168.10.77/26`, betrachtet wird nur das letzte Oktett (die ersten drei sind durch 255 unverändert):
+
+```text
+IP      77  = 0100 1101
+Maske  192  = 1100 0000
+UND         = 0100 0000  = 64   → Netzadresse 192.168.10.64
+Broadcast   = 0111 1111  = 127  → alle 6 Hostbits auf 1
+```
+
+Damit liegt der Host im Netz `192.168.10.64/26`. Nutzbar sind `192.168.10.65` bis `192.168.10.126`, Broadcast ist `192.168.10.127`.
+
+### Schneller im Kopf: die Blockgrößen-Methode
+
+In der Prüfung ist die Binärrechnung sicher, aber zeitaufwendig. Schneller geht es mit der **Blockgröße** (auch „magische Zahl“):
+
+1. Suche das **interessante Oktett** – das Oktett der Maske, das weder 255 noch 0 ist (bei /24, /16 und /8 ist es das Oktett direkt hinter den 255ern; die Blockgröße ist dann 256).
+2. **Blockgröße = 256 − Wert der Maske in diesem Oktett.** Bei /26 (Maske …192): 256 − 192 = 64.
+3. Die Subnetze beginnen bei den **Vielfachen der Blockgröße**: 0, 64, 128, 192.
+4. Das Netz des Hosts ist das größte Vielfache, das kleiner oder gleich dem Hostwert ist: 77 liegt zwischen 64 und 128 → Netz `.64`.
+5. **Broadcast = nächstes Netz − 1** → `.127`. Erster Host = Netz + 1, letzter Host = Broadcast − 1.
+
+### Beispiel, bei dem die Grenze im dritten Oktett liegt
+
+`10.4.37.200/20` – die Maske ist `255.255.240.0`. Interessantes Oktett ist das dritte (240), Blockgröße 256 − 240 = **16**. Vielfache: 0, 16, 32, 48 … Die 37 liegt im Block ab 32.
+
+- Netzadresse: `10.4.32.0`
+- Nächstes Netz: `10.4.48.0` → Broadcast: `10.4.47.255`
+- Hostbereich: `10.4.32.1` bis `10.4.47.254`
+- Hosts: 2<sup>12</sup> − 2 = **4094**
+
+<Callout type="achtung">
+Liegt die Grenze im dritten Oktett, gehört das **ganze vierte Oktett zum Hostanteil**. Die Broadcastadresse endet dann auf `.255` – und `10.4.33.0` ist hier eine ganz normale, gültige Hostadresse.
+</Callout>
+
+### Ein Netz in gleich große Subnetze teilen
+
+Um ein Netz in *n* Subnetze zu teilen, „leiht“ man Bits aus dem Hostanteil. Mit *k* geliehenen Bits entstehen **2<sup>k</sup> Subnetze**. Man wählt das kleinste *k* mit 2<sup>k</sup> ≥ n.
+
+**Beispiel:** `192.168.20.0/24` soll in 4 Subnetze geteilt werden. 2<sup>2</sup> = 4, also 2 Bits leihen → neues Präfix **/26**, Blockgröße 64.
+
+| Subnetz | Netzadresse | Hostbereich | Broadcast |
+|---|---|---|---|
+| 1 | 192.168.20.0/26 | .1 – .62 | 192.168.20.63 |
+| 2 | 192.168.20.64/26 | .65 – .126 | 192.168.20.127 |
+| 3 | 192.168.20.128/26 | .129 – .190 | 192.168.20.191 |
+| 4 | 192.168.20.192/26 | .193 – .254 | 192.168.20.255 |
+
+Werden 5 Subnetze benötigt, reichen 2 Bits nicht – man braucht 3 Bits (8 Subnetze, /27, je 30 Hosts). Drei davon bleiben als Reserve.
+
+### Ausgehend von der Hostanzahl planen
+
+Oft ist nicht die Zahl der Subnetze, sondern die Zahl der Geräte vorgegeben. Dann gilt: Wähle die **kleinste Hostbit-Zahl h mit 2<sup>h</sup> − 2 ≥ benötigte Hosts**. Für 50 Geräte: 2<sup>6</sup> − 2 = 62 reicht, 2<sup>5</sup> − 2 = 30 nicht → 6 Hostbits → /26.
+
+<Callout type="praxis">
+Plane immer Reserve ein. Drucker, Access Points, Switches mit Management-Adresse, Telefone und künftige Arbeitsplätze brauchen ebenfalls Adressen. Ein Netz mit 50 Geräten auf /26 ist schon zu 80 % belegt.
+</Callout>
+
+### Default Gateway
+
+Das Default Gateway ist die Adresse des Routers im eigenen Subnetz. Es **muss im selben Subnetz liegen wie der Host** – sonst kann der Host es nicht direkt erreichen. Üblich ist die erste oder letzte nutzbare Adresse des Subnetzes (Konvention, keine Vorschrift).
+
+Will ein Host ein Paket senden, prüft er: Liegt das Ziel nach Anwendung meiner eigenen Maske im selben Netz?
+
+- **Ja:** direkte Zustellung (die MAC-Adresse des Ziels wird per ARP ermittelt).
+- **Nein:** Weitergabe an das Default Gateway.
+
+## Visualisierung
+
+Gib eine beliebige Adresse ein und verschiebe das Präfix. Die Binärdarstellung zeigt, wie sich der Netzanteil (petrol) und der Hostanteil (bernstein) verschieben. Im Reiter **Training** bekommst du zufällige Aufgaben mit Lösungsweg.
+
+<SubnetTrainer ip="192.168.10.77" prefix={26} />
+
+## Praxisbeispiel
+
+Ein Steuerbüro erhält das Netz `172.16.8.0/22` und möchte vier Bereiche trennen: Mitarbeitende (180 Geräte), Server (12), Drucker und Multifunktionsgeräte (20), Gäste-WLAN (60).
+
+Mit gleich großen Subnetzen ergibt eine Teilung in vier Netze ein Präfix /24 (2 Bits geliehen) – jedes Subnetz hat 254 nutzbare Adressen und alle Anforderungen passen:
+
+| Bereich | Subnetz | Gateway (erste Adresse) | Broadcast |
+|---|---|---|---|
+| Mitarbeitende | 172.16.8.0/24 | 172.16.8.1 | 172.16.8.255 |
+| Server | 172.16.9.0/24 | 172.16.9.1 | 172.16.9.255 |
+| Drucker | 172.16.10.0/24 | 172.16.10.1 | 172.16.10.255 |
+| Gäste | 172.16.11.0/24 | 172.16.11.1 | 172.16.11.255 |
+
+Ein neuer Arbeitsplatz im Mitarbeitendennetz könnte damit so konfiguriert werden: IP `172.16.8.57`, Maske `255.255.255.0`, Gateway `172.16.8.1` – in der Regel automatisch per DHCP.
+
+<Callout type="info" title="Für Fortgeschrittene: VLSM">
+Statt gleich großer Subnetze kann man mit *Variable Length Subnet Masking* jedem Bereich genau die passende Größe geben (z. B. Server /28, Drucker /27). Das spart Adressen, macht den Plan aber komplexer. Man vergibt dabei immer zuerst die größten Subnetze.
+</Callout>
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt unter „IT-Lösungen entwickeln, erstellen und betreuen“ ausdrücklich Netzwerkanbindung, IP-Konfiguration und IP-Adressen. Subnetting-Aufgaben sind beliebt, weil sie eindeutig bewertbar sind und mehrere Teilpunkte erlauben (Netzadresse, Broadcast, Hostbereich, Anzahl Hosts). Häufig sind sie in ein Szenario eingebettet: Ein neuer Arbeitsplatz soll ins Netz, aber die Verbindung funktioniert nicht.
+
+## Typische Prüfungsfragen
+
+- Ermitteln Sie zur Adresse 192.168.4.150/27 Netzadresse, Broadcastadresse, ersten und letzten nutzbaren Host.
+- Wie viele Hosts können in einem /23-Netz adressiert werden?
+- Teilen Sie das Netz 10.10.0.0/16 in 8 gleich große Subnetze. Geben Sie Präfix und die ersten drei Subnetze an.
+- Prüfen Sie, ob 192.168.1.70/26 und 192.168.1.130/26 direkt miteinander kommunizieren können. Begründen Sie.
+- Ein PC mit 192.168.5.20/24 und Gateway 192.168.6.1 erreicht das Internet nicht. Nennen Sie die Ursache.
+- Wandeln Sie /21 in eine Subnetzmaske in Punkt-Dezimal-Schreibweise um.
+
+## Häufige Fehler
+
+- **„− 2“ vergessen:** 2<sup>6</sup> = 64 Adressen, aber nur 62 nutzbare Hosts.
+- **Subnetze und Hosts verwechseln:** Geliehene Bits bestimmen die Anzahl der Subnetze, die verbleibenden Hostbits die Hosts pro Subnetz.
+- **Broadcast immer auf .255 setzen:** Das stimmt nur, wenn das Subnetz bis zum Ende des Oktetts reicht.
+- **Falsches Oktett betrachten:** Bei /20 liegt die Grenze im dritten Oktett, nicht im vierten.
+- **Netzadresse als Hostadresse vergeben** oder das Gateway außerhalb des eigenen Subnetzes eintragen.
+- **Ungültige Masken** wie 255.255.255.100 akzeptieren.
+
+## Zusammenfassung
+
+- IPv4-Adressen haben 32 Bit, geschrieben als vier Oktette.
+- Die Maske trennt Netz- und Hostanteil; CIDR schreibt nur die Anzahl der Netzbits (/26).
+- Netzadresse = IP UND Maske; Broadcast = alle Hostbits 1.
+- Hosts pro Subnetz = 2<sup>Hostbits</sup> − 2; Subnetze = 2<sup>geliehene Bits</sup>.
+- Blockgröße = 256 − Maskenwert im interessanten Oktett; Netze beginnen bei Vielfachen davon.
+- Das Default Gateway muss im eigenen Subnetz liegen.

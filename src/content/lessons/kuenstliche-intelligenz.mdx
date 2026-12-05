@@ -1,0 +1,124 @@
+---
+title: Künstliche Intelligenz im IT-Betrieb
+description: Begriffe von KI, maschinellem Lernen und Sprachmodellen, Lernverfahren, typische Einsatzfelder, Risiken wie Halluzinationen sowie Datenschutz und EU-KI-Verordnung.
+area: software
+topics: [ki]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 60
+sources:
+  - title: Verordnung (EU) 2024/1689 (KI-Verordnung, AI Act)
+    url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  - title: BSI – Große KI-Sprachmodelle – Chancen und Risiken für Industrie und Behörden
+    url: https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kuenstliche-Intelligenz/kuenstliche-intelligenz_node.html
+  - title: Russell, S.; Norvig, P. – Artificial Intelligence. A Modern Approach. Pearson
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Ein Systemhaus überlegt, einen KI-Chatbot im Kundensupport einzusetzen, Tickets automatisch zu kategorisieren und Mitarbeitenden einen KI-Assistenten für E-Mails und Skripte bereitzustellen. Die Geschäftsführung will wissen: Was kann das wirklich? Was darf man mit Kundendaten tun? Und was passiert, wenn die KI etwas Falsches behauptet? „Künstliche Intelligenz“ kam laut externer Auswertung in drei der elf ausgewerteten AP1-Prüfungen vor – mit insgesamt 20 Punkten, also mit größeren Aufgaben.
+
+## Grundlagen
+
+### Begriffe sauber trennen
+
+<Figure caption="KI ist der Oberbegriff. Maschinelles Lernen ist ein Teilgebiet, Deep Learning ein Teil davon; große Sprachmodelle (LLM) sind eine Anwendung des Deep Learning.">
+<svg viewBox="0 0 600 230" width="600" role="img" aria-label="Verschachtelte Flächen: Künstliche Intelligenz enthält Maschinelles Lernen, das enthält Deep Learning, das enthält große Sprachmodelle">
+  <style>{`.r{fill:none;stroke-width:1.6} .t{fill:var(--text);font:600 13px var(--font-sans)} .m{fill:var(--text-muted);font:12px var(--font-sans)}`}</style>
+  <rect x="10" y="10" width="580" height="210" rx="14" class="r" stroke="var(--border-strong)"/><text x="26" y="34" class="t">Künstliche Intelligenz</text><text x="26" y="52" class="m">auch regelbasierte Systeme, Expertensysteme, Suchverfahren</text>
+  <rect x="60" y="66" width="510" height="140" rx="12" class="r" stroke="var(--accent)"/><text x="76" y="88" class="t">Maschinelles Lernen</text><text x="76" y="106" class="m">lernt Muster aus Daten statt fester Regeln</text>
+  <rect x="120" y="118" width="430" height="76" rx="10" class="r" stroke="var(--amber)"/><text x="136" y="140" class="t">Deep Learning (tiefe neuronale Netze)</text>
+  <rect x="300" y="150" width="236" height="34" rx="8" class="r" stroke="var(--text-muted)"/><text x="314" y="172" class="m">Große Sprachmodelle (LLM)</text>
+</svg>
+</Figure>
+
+| Begriff | Bedeutung | Beispiel |
+|---|---|---|
+| **Künstliche Intelligenz (KI)** | Systeme, die Aufgaben lösen, für die Menschen Intelligenz brauchen | Spamfilter, Bilderkennung, Chatbot |
+| **Schwache KI** | auf eine Aufgabe spezialisiert – alle heutigen Systeme | Übersetzer, Schachprogramm |
+| **Starke KI** | hypothetische KI mit allgemeiner, menschenähnlicher Intelligenz | existiert nicht |
+| **Maschinelles Lernen (ML)** | Modell lernt aus Beispieldaten | Ticketkategorien vorhersagen |
+| **Neuronales Netz** | Modell aus vielen verknüpften Rechenknoten, deren Gewichte trainiert werden | Bild- und Spracherkennung |
+| **Large Language Model (LLM)** | Sprachmodell, trainiert auf großen Textmengen; sagt das wahrscheinlich nächste Textstück vorher | Chat-Assistenten |
+| **Generative KI** | erzeugt neue Inhalte (Text, Bild, Code, Audio) | Textentwurf, Bildgenerierung |
+
+### Lernverfahren
+
+| Verfahren | Trainingsdaten | Typische Aufgabe |
+|---|---|---|
+| **Überwachtes Lernen** | Beispiele **mit** richtiger Antwort (Label) | Klassifikation (Spam / kein Spam), Vorhersage (Ausfallwahrscheinlichkeit) |
+| **Unüberwachtes Lernen** | Daten **ohne** Label | Gruppen finden (Clustering), Ausreißer erkennen |
+| **Bestärkendes Lernen** | Belohnung oder Strafe für Aktionen | Steuerungen, Spiele, Optimierung |
+
+## Ausführliche Erklärung
+
+### Einsatz im IT-Betrieb
+
+- **Support:** Chatbot beantwortet Standardfragen, Tickets werden automatisch kategorisiert und priorisiert.
+- **Sicherheit:** Anomalieerkennung im Netzwerkverkehr, Phishing-Erkennung, Auswertung von Protokollen.
+- **Administration:** Assistenz beim Schreiben und Erklären von Skripten, Zusammenfassen von Dokumentation.
+- **Wartung:** Vorhersage von Festplattenausfällen anhand von SMART-Werten (Predictive Maintenance).
+
+### Grenzen und Risiken
+
+| Risiko | Bedeutung | Gegenmaßnahme |
+|---|---|---|
+| **Halluzination** | Sprachmodell erfindet plausibel klingende, aber falsche Fakten, Quellen oder Befehle | Ergebnisse prüfen, Quellen verlangen, Mensch entscheidet |
+| **Verzerrung (Bias)** | einseitige Trainingsdaten führen zu unfairen Ergebnissen | Daten prüfen, Ergebnisse überwachen |
+| **Datenschutz** | eingegebene Daten können beim Anbieter gespeichert oder zum Training verwendet werden | keine personenbezogenen oder vertraulichen Daten in öffentliche Dienste; Auftragsverarbeitungsvertrag, Anbieter in der EU, Training abschalten |
+| **Prompt Injection** | versteckte Anweisungen in Dokumenten oder Webseiten manipulieren das Modell | KI-Werkzeugen nur nötige Rechte geben, Aktionen bestätigen lassen |
+| **Urheberrecht** | Rechte an Trainingsdaten und erzeugten Inhalten unklar | Nutzungsbedingungen prüfen, Ergebnisse nicht ungeprüft veröffentlichen |
+| **Abhängigkeit** | Wissen und Prozesse hängen an einem Anbieter | Alternativen und Exportmöglichkeiten einplanen |
+
+<Callout type="merke">
+Ein Sprachmodell **berechnet wahrscheinliche Fortsetzungen** – es „weiß“ nicht, ob eine Aussage stimmt. KI-Ergebnisse sind deshalb **Entwürfe**, die ein Mensch prüft und verantwortet, besonders bei Befehlen, die Systeme verändern.
+</Callout>
+
+### Rechtlicher Rahmen
+
+- **DSGVO:** Werden personenbezogene Daten verarbeitet, braucht es eine Rechtsgrundlage, Zweckbindung und Datenminimierung; bei externen Anbietern einen **Auftragsverarbeitungsvertrag** (Art. 28). Ausschließlich automatisierte Entscheidungen mit rechtlicher Wirkung sind nur eingeschränkt zulässig (Art. 22).
+- **EU-KI-Verordnung (AI Act, Verordnung (EU) 2024/1689):** seit August 2024 in Kraft, Pflichten gelten schrittweise. Sie ordnet KI-Systeme nach **Risiko** ein:
+
+| Stufe | Beispiele | Folge |
+|---|---|---|
+| unannehmbares Risiko | Social Scoring durch Behörden, manipulative Systeme | **verboten** |
+| hohes Risiko | KI bei Personalauswahl, Kreditvergabe, kritischer Infrastruktur | strenge Anforderungen (Risikomanagement, Dokumentation, menschliche Aufsicht) |
+| begrenztes Risiko | Chatbots, KI-erzeugte Inhalte | **Transparenzpflicht**: Nutzer müssen erkennen, dass sie mit einer KI sprechen bzw. Inhalte KI-generiert sind |
+| minimales Risiko | Spamfilter, KI in Spielen | keine besonderen Pflichten |
+
+Unternehmen, die KI einsetzen, müssen außerdem für ausreichende **KI-Kompetenz** ihrer Beschäftigten sorgen (Art. 4).
+
+## Praxisbeispiel
+
+Das Systemhaus entscheidet: Der Support-Chatbot beantwortet nur Fragen aus der geprüften Wissensdatenbank, weist sich als KI aus und übergibt bei Unsicherheit an einen Menschen. Für den internen Assistenten wird ein Unternehmensangebot mit Auftragsverarbeitungsvertrag und abgeschaltetem Training genutzt; eine Richtlinie verbietet das Eingeben von Kundendaten und Kennwörtern. Alle Mitarbeitenden erhalten eine kurze Schulung zu Halluzinationen und Datenschutz.
+
+## Prüfungsrelevanz
+
+KI war laut [Themen-Radar](/ap1/themen-radar) in drei Prüfungen (2023 bis 2025) mit zusammen 20 Punkten vertreten. Gefragt werden Begriffe, Einsatzmöglichkeiten mit Vor- und Nachteilen sowie Risiken – häufig mit Bezug zu Datenschutz.
+
+## Typische Prüfungsfragen
+
+- Erläutern Sie den Unterschied zwischen überwachtem und unüberwachtem Lernen.
+- Nennen Sie zwei Einsatzmöglichkeiten von KI im IT-Support.
+- Erläutern Sie den Begriff Halluzination.
+- Beschreiben Sie zwei Risiken beim Einsatz eines öffentlichen KI-Chatbots im Unternehmen.
+- Nennen Sie Maßnahmen für einen datenschutzkonformen KI-Einsatz.
+
+## Häufige Fehler
+
+- **KI und maschinelles Lernen gleichsetzen** – ML ist ein Teilgebiet.
+- **Behaupten, ein LLM „verstehe“ oder „wisse“ Fakten.**
+- **Datenschutz nur allgemein nennen** statt konkret (Auftragsverarbeitung, keine personenbezogenen Daten eingeben).
+- **Heutige Systeme als starke KI** bezeichnen.
+- **Vorteile ohne Nachteile** nennen, wenn eine Abwägung verlangt ist.
+
+## Zusammenfassung
+
+- KI ⊃ maschinelles Lernen ⊃ Deep Learning; LLMs sind generative Sprachmodelle.
+- Lernverfahren: überwacht (mit Labels), unüberwacht (ohne), bestärkend (Belohnung).
+- Risiken: Halluzinationen, Bias, Datenschutz, Prompt Injection, Urheberrecht, Abhängigkeit.
+- Rahmen: DSGVO (Auftragsverarbeitung, Art. 22) und EU-KI-Verordnung mit Risikostufen und Transparenzpflichten.

@@ -1,0 +1,137 @@
+---
+title: Firewall, Firewall-Regeln, DMZ und VPN
+description: Firewall-Arten, Regelwerke nach dem First-Match-Prinzip, Default Deny, DMZ sowie VPN-Varianten – mit interaktivem Regel-Simulator.
+area: sicherheit
+topics: [firewall, firewall-regeln, vpn]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 15
+sources:
+  - title: BSI IT-Grundschutz-Kompendium, Baustein NET.3.2 Firewall
+  - title: RFC 4301 – Security Architecture for the Internet Protocol (IPsec)
+    url: https://www.rfc-editor.org/rfc/rfc4301
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+import FirewallSimulator from '../../components/interactive/FirewallSimulator.astro';
+
+## Überblick
+
+Eine Firewall entscheidet, welcher Netzwerkverkehr zwischen zwei Bereichen erlaubt ist – etwa zwischen Internet und Firmennetz oder zwischen Büro- und Servernetz. Sie setzt eine **Sicherheitsrichtlinie** technisch um. Ein **VPN** dagegen schafft einen verschlüsselten Tunnel durch ein unsicheres Netz, damit Mitarbeitende im Homeoffice oder eine Filiale sicher auf das Firmennetz zugreifen können. Beide gehören zur Grundausstattung jedes Unternehmensnetzes – und Regeltabellen sind ein beliebter Prüfungsgegenstand.
+
+## Grundlagen
+
+### Firewall-Arten
+
+| Art | Arbeitet auf | Entscheidet anhand von | Merkmal |
+|---|---|---|---|
+| **Paketfilter (stateless)** | Schicht 3–4 | Quell-/Ziel-IP, Protokoll, Port | schnell, betrachtet jedes Paket einzeln; Rückverkehr braucht eigene Regeln |
+| **Stateful Inspection** | Schicht 3–4 | wie Paketfilter + Verbindungszustand | merkt sich erlaubte Verbindungen; Antworten werden automatisch zugelassen |
+| **Application Layer Gateway / Proxy** | Schicht 7 | Inhalte des Anwendungsprotokolls | kann z. B. URLs oder Dateitypen filtern; aufwendiger |
+| **Next-Generation Firewall (NGFW)** | Schicht 3–7 | zusätzlich Anwendungen, Benutzer, Signaturen (IPS) | moderne Unternehmensfirewall |
+| **Web Application Firewall (WAF)** | Schicht 7 | HTTP-Anfragen | schützt Webanwendungen z. B. vor SQL-Injection |
+
+Außerdem unterscheidet man die **Netzwerkfirewall** (eigenes Gerät an der Netzgrenze) von der **Personal Firewall** bzw. Host-Firewall (Software auf dem einzelnen Rechner, z. B. Windows Defender Firewall). Beide ergänzen sich.
+
+### Aufbau einer Regel
+
+Eine Regel besteht typischerweise aus: **Nummer** (Reihenfolge), **Quelle**, **Ziel**, **Protokoll**, **Port** (Dienst), **Aktion** (erlauben / verwerfen bzw. ablehnen) und einem **Kommentar**. Die Richtung (eingehend/ausgehend) ergibt sich aus Quelle und Ziel oder der Schnittstelle, an der die Regel gilt.
+
+<Callout type="merke" title="Zwei Grundprinzipien">
+**First Match:** Die Regeln werden von oben nach unten geprüft; die **erste** passende Regel entscheidet, alle weiteren werden ignoriert.
+
+**Default Deny:** Was nicht ausdrücklich erlaubt ist, wird verworfen. Die letzte (oft unsichtbare) Regel lautet „alles verbieten“.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Reihenfolge ist alles
+
+Weil die erste passende Regel gewinnt, gehören **spezifische Regeln nach oben** und allgemeine nach unten. Ein klassischer Fehler: Eine Sperrregel für ein einzelnes Gerät steht unter einer allgemeinen Erlaubnis für das ganze Netz – sie wird nie erreicht.
+
+<FirewallSimulator />
+
+Im Simulator soll das Gästenotebook 192.168.10.66 gesperrt werden. Regel 40 steht aber unter den Regeln 10 bis 30, die das ganze Netz 192.168.10.0/24 erlauben. Für Web und SMB greift deshalb immer zuerst die Erlaubnis. Korrektur: Regel 40 an die erste Stelle setzen.
+
+### Verworfen oder abgelehnt?
+
+- **Drop (verwerfen):** Das Paket wird stillschweigend verworfen. Der Absender erhält keine Antwort – Angreifer erfahren nichts über das Netz.
+- **Reject (ablehnen):** Der Absender bekommt eine Fehlermeldung (z. B. ICMP „unreachable“ oder TCP-RST). Das ist intern freundlicher, weil Programme nicht in ein Zeitlimit laufen.
+
+### Stateful: warum Antworten nicht extra erlaubt werden müssen
+
+Ein Client öffnet eine Verbindung von `192.168.10.23:51544` zu `198.51.100.20:443`. Eine **stateful** Firewall trägt diese Verbindung in ihre Zustandstabelle ein und lässt die Antwortpakete des Servers automatisch durch. Ein reiner Paketfilter bräuchte dafür eine zusätzliche Regel für den Rückweg (Quellport 443 → Zielports 1024–65535), die Angreifer missbrauchen könnten.
+
+### DMZ – die Pufferzone
+
+Server, die aus dem Internet erreichbar sein müssen (Webserver, Mail-Gateway), stehen nicht im internen Netz, sondern in einer **demilitarisierten Zone (DMZ)**. Wird ein solcher Server kompromittiert, steht der Angreifer immer noch vor einer Firewall zum internen Netz.
+
+<Figure caption="Typische Netzgrenze mit DMZ: Aus dem Internet ist nur die DMZ erreichbar, das interne Netz nicht.">
+<svg viewBox="0 0 680 170" width="680" role="img" aria-label="Internet, Firewall, DMZ mit Webserver, internes Netz">
+  <style>{`.z{fill:var(--bg-sunken);stroke:var(--border-strong)} .f{fill:color-mix(in srgb,var(--red) 18%,var(--surface));stroke:var(--red)} .t{fill:var(--text);font:600 12px var(--font-sans);text-anchor:middle} .s{fill:var(--text-muted);font:11px var(--font-sans);text-anchor:middle} .l{stroke:var(--border-strong);stroke-width:2}`}</style>
+  <rect x="10" y="50" width="120" height="70" rx="8" class="z"/><text x="70" y="82" class="t">Internet</text><text x="70" y="100" class="s">nicht vertrauenswürdig</text>
+  <line x1="130" y1="85" x2="200" y2="85" class="l"/>
+  <rect x="200" y="40" width="90" height="90" rx="8" class="f"/><text x="245" y="82" class="t">Firewall</text><text x="245" y="100" class="s">3 Zonen</text>
+  <line x1="290" y1="70" x2="380" y2="35" class="l"/><line x1="290" y1="100" x2="380" y2="135" class="l"/>
+  <rect x="380" y="10" width="290" height="55" rx="8" class="z"/><text x="525" y="33" class="t">DMZ</text><text x="525" y="51" class="s">Webserver, Mail-Gateway, Reverse Proxy</text>
+  <rect x="380" y="105" width="290" height="55" rx="8" class="z"/><text x="525" y="128" class="t">Internes Netz</text><text x="525" y="146" class="s">Clients, Fileserver, Datenbank</text>
+</svg>
+</Figure>
+
+Typische Regeln: Internet → DMZ-Webserver Port 443 erlaubt; Internet → internes Netz alles verboten; DMZ → internes Netz nur, was zwingend nötig ist (z. B. Datenbankport zu genau einem Server); internes Netz → Internet ausgewählte Dienste.
+
+### VPN – sicher durch unsichere Netze
+
+| Variante | Verbindet | Beispiel |
+|---|---|---|
+| **Site-to-Site** | zwei Netze dauerhaft | Filiale ↔ Zentrale über das Internet |
+| **Client-to-Site** (Remote Access) | einzelnes Gerät ↔ Firmennetz | Notebook im Homeoffice |
+| **Client-to-Client** | zwei Einzelgeräte | selten, z. B. Fernwartung |
+
+Gängige Technik: **IPsec** (Schicht 3, häufig Site-to-Site), **TLS-/SSL-VPN** (z. B. OpenVPN), **WireGuard** (schlank, modern). Ein VPN sichert Vertraulichkeit und Integrität der Übertragung und authentifiziert die Gegenstellen.
+
+- **Full Tunnel:** Der gesamte Verkehr des Clients läuft durch das VPN – auch Internetzugriffe, die dann über die Firmenfirewall gefiltert werden.
+- **Split Tunneling:** Nur Verkehr ins Firmennetz läuft durchs VPN, der Rest direkt ins Internet. Entlastet die Leitung, entzieht diesen Verkehr aber der Firmenkontrolle.
+
+<Callout type="achtung">
+Ein VPN schützt den Übertragungsweg, nicht das Endgerät. Ist das Homeoffice-Notebook mit Schadsoftware infiziert, gelangt diese über den Tunnel ins Firmennetz. Deshalb gehören aktuelle Updates, Virenschutz und MFA für den VPN-Zugang dazu.
+</Callout>
+
+## Praxisbeispiel
+
+Ein Steuerbüro möchte, dass Mitarbeitende von zu Hause arbeiten können. Bisher war der Server per Portweiterleitung auf RDP (3389) direkt aus dem Internet erreichbar – ein häufiger Einfallsweg für Ransomware. Neue Lösung:
+
+1. Portweiterleitung für 3389 entfernen.
+2. Client-to-Site-VPN (WireGuard oder IPsec) auf der Firewall einrichten, Zugang nur mit MFA.
+3. Firewall-Regel: VPN-Netz `10.99.0.0/24` → Terminalserver `192.168.20.15`, TCP 3389, erlauben; danach VPN-Netz → any verwerfen.
+4. Regelwerk dokumentieren und testen (Zugriff aus dem VPN funktioniert, aus dem Internet nicht).
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt unter IT-Sicherheit Firewall, VPN, DMZ und Proxy sowie Protokolle wie IPsec. Typisch sind: Regeltabellen ergänzen oder korrigieren, die Wirkung einer Regelreihenfolge beurteilen, Paketfilter und Stateful Inspection unterscheiden, eine DMZ begründen und VPN-Varianten zuordnen.
+
+## Typische Prüfungsfragen
+
+- Ergänzen Sie das Regelwerk so, dass Clients nur HTTP, HTTPS und DNS ins Internet nutzen dürfen.
+- Warum wird die Sperrregel in Zeile 40 nie wirksam?
+- Unterscheiden Sie Paketfilter und Stateful Inspection.
+- Erläutern Sie den Zweck einer DMZ.
+- Unterscheiden Sie Site-to-Site- und Client-to-Site-VPN.
+
+## Häufige Fehler
+
+- **Allgemeine Regeln vor spezifischen** einordnen.
+- **Default Deny vergessen** und stattdessen „alles erlauben“ am Ende.
+- **DNS vergessen:** Ohne UDP/TCP 53 funktioniert das Surfen trotz erlaubtem 443 nicht (wenn der DNS-Server jenseits der Firewall liegt).
+- **VPN = Virenschutz** annehmen.
+- **Portweiterleitung als sichere Fernwartung** betrachten.
+
+## Zusammenfassung
+
+- Firewalls filtern nach IP, Protokoll, Port (Paketfilter), zusätzlich nach Verbindungszustand (stateful) oder Inhalten (Proxy, NGFW).
+- Regeln werden von oben nach unten geprüft: First Match; am Ende Default Deny.
+- Spezifische Regeln nach oben; Drop verwirft still, Reject meldet zurück.
+- Öffentlich erreichbare Server gehören in eine DMZ.
+- VPN: Site-to-Site oder Client-to-Site, z. B. per IPsec, TLS oder WireGuard; schützt den Weg, nicht das Endgerät.

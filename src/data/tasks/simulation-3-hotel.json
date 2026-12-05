@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "s3-vier-seiten-rezeption",
+    "title": "Beschwerde der Hotelleitung einordnen",
+    "topics": [
+      "kommunikationsmodelle",
+      "kundengespraech"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Die Hotelleiterin ruft an: „Die Rezeption hat schon wieder kein Internet – die Gäste stehen Schlange!“ Ordnen Sie die möglichen Botschaften den Seiten nach Schulz von Thun zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "An der Rezeption funktioniert der Internetzugang nicht.",
+        "right": "Sachinhalt"
+      },
+      {
+        "left": "Ich stehe unter Druck und bin verärgert.",
+        "right": "Selbstoffenbarung"
+      },
+      {
+        "left": "Auf Ihre Technik ist kein Verlass.",
+        "right": "Beziehung"
+      },
+      {
+        "left": "Beheben Sie das Problem sofort!",
+        "right": "Appell"
+      }
+    ],
+    "explanation": "Professionell reagiert man auf Sachinhalt und Appell („Ich schaue mir das sofort an“) und nimmt die Selbstoffenbarung ernst, ohne sich auf der Beziehungsebene angegriffen zu fühlen."
+  },
+  {
+    "id": "s3-kritische-menge-drucker",
+    "title": "Druckerkosten vergleichen",
+    "topics": [
+      "kostenrechnung",
+      "tco"
+    ],
+    "points": 8,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Für die Rezeption stehen zwei Drucker zur Wahl (netto):\n\n| | Drucker A | Drucker B |\n|---|---|---|\n| Anschaffung | 280,00 € | 160,00 € |\n| Kosten je Seite (Toner, Wartung) | 0,025 € | 0,040 € |\n\nDas Hotel druckt rund 12.000 Seiten pro Jahr, geplante Nutzungsdauer 3 Jahre.",
+    "prompt": "Berechnen Sie die kritische Menge, die Gesamtkosten beider Drucker über 3 Jahre und geben Sie an, welcher Drucker wirtschaftlicher ist (A oder B).",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "x",
+        "label": "Kritische Menge",
+        "kind": "number",
+        "answer": 8000,
+        "tolerance": 0,
+        "unit": "Seiten",
+        "points": 3
+      },
+      {
+        "id": "ka",
+        "label": "Gesamtkosten A (3 Jahre)",
+        "kind": "number",
+        "answer": 1180,
+        "tolerance": 0.01,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "kb",
+        "label": "Gesamtkosten B (3 Jahre)",
+        "kind": "number",
+        "answer": 1600,
+        "tolerance": 0.01,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "w",
+        "label": "Wirtschaftlicherer Drucker",
+        "kind": "text",
+        "answer": [
+          "A",
+          "Drucker A"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "Kritische Menge: 280 + 0,025x = 160 + 0,040x → 120 = 0,015x → **x = 8.000 Seiten**. Darüber ist A günstiger.\n\nSeiten in 3 Jahren: 3 · 12.000 = 36.000.\n- A: 280 € + 36.000 · 0,025 € = 280 € + 900 € = **1.180 €**\n- B: 160 € + 36.000 · 0,040 € = 160 € + 1.440 € = **1.600 €**\n\nDrucker **A** ist trotz höherem Kaufpreis wirtschaftlicher."
+  },
+  {
+    "id": "s3-leasing-oder-kauf",
+    "title": "Leasing oder Kauf?",
+    "topics": [
+      "leasing-kauf",
+      "finanzierung"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Das Hotel überlegt, 12 Notebooks für die Verwaltung zu leasen statt zu kaufen. Nennen Sie zwei Vorteile und zwei Nachteile des Leasings gegenüber dem Kauf und geben Sie eine begründete Empfehlung.",
+    "type": "text",
+    "modelAnswer": "**Vorteile Leasing:** keine hohe Einmalinvestition, Liquidität bleibt erhalten; planbare monatliche Raten; regelmäßiger Austausch auf aktuelle Geräte nach Laufzeitende; Raten sind in der Regel als Betriebsausgabe absetzbar; oft Service- und Austauschleistungen enthalten.\n\n**Nachteile Leasing:** über die Laufzeit meist teurer als der Kauf; Bindung an die Vertragslaufzeit; die Geräte gehören nicht dem Hotel; Rückgabebedingungen (Zustand, Datenlöschung) sind zu beachten.\n\n**Empfehlung (Beispiel):** Leasing, wenn das Hotel Liquidität schonen und Geräte regelmäßig erneuern möchte; Kauf, wenn genug Kapital vorhanden ist und die Geräte deutlich länger als die Leasinglaufzeit genutzt werden sollen.",
+    "criteria": [
+      {
+        "text": "Erster zutreffender Vorteil des Leasings",
+        "points": 1,
+        "keywords": [
+          "liquiditaet",
+          "einmal",
+          "investition",
+          "kapital"
+        ]
+      },
+      {
+        "text": "Zweiter zutreffender Vorteil des Leasings",
+        "points": 1,
+        "keywords": [
+          "rate",
+          "planbar",
+          "aktuell",
+          "austausch",
+          "service"
+        ]
+      },
+      {
+        "text": "Erster zutreffender Nachteil des Leasings",
+        "points": 1,
+        "keywords": [
+          "teurer",
+          "gesamtkosten",
+          "hoeher"
+        ]
+      },
+      {
+        "text": "Zweiter zutreffender Nachteil des Leasings",
+        "points": 1,
+        "keywords": [
+          "eigentum",
+          "bindung",
+          "laufzeit",
+          "zustand",
+          "vertrag"
+        ]
+      },
+      {
+        "text": "Nachvollziehbar begründete Empfehlung",
+        "points": 1,
+        "keywords": [
+          "empfehl",
+          "empfehle"
+        ]
+      }
+    ],
+    "explanation": "Für die Empfehlung gibt es keine einzig richtige Lösung – bewertet wird die Begründung aus der Situation des Hotels.",
+    "expected": [
+      "Zwei Vorteile des Leasings (Liquidität, planbare Raten, aktuelle Geräte, Service)",
+      "Zwei Nachteile (höhere Gesamtkosten, kein Eigentum, Vertragsbindung, Auflagen zum Zustand)",
+      "Begründete Empfehlung"
+    ],
+    "typicalErrors": [
+      "Vorteile des Kaufs als Nachteile des Leasings doppelt zählen",
+      "Eine Empfehlung ohne Begründung geben",
+      "Behaupten, Leasing sei immer günstiger"
+    ]
+  },
+  {
+    "id": "s3-abschreibung-server",
+    "title": "Lineare Abschreibung",
+    "topics": [
+      "abschreibung"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Ein neuer Server kostet 7.200 € netto und wird über 3 Jahre linear abgeschrieben. Berechnen Sie den jährlichen Abschreibungsbetrag und den Buchwert nach 2 Jahren.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "afa",
+        "label": "Abschreibung pro Jahr",
+        "kind": "number",
+        "answer": 2400,
+        "tolerance": 0.01,
+        "unit": "€"
+      },
+      {
+        "id": "bw",
+        "label": "Buchwert nach 2 Jahren",
+        "kind": "number",
+        "answer": 2400,
+        "tolerance": 0.01,
+        "unit": "€"
+      }
+    ],
+    "explanation": "Lineare Abschreibung: 7.200 € / 3 Jahre = **2.400 € pro Jahr**. Buchwert nach 2 Jahren: 7.200 € − 2 · 2.400 € = **2.400 €**. Die tatsächliche Nutzungsdauer für die Steuer richtet sich nach den AfA-Tabellen; für Computerhardware ist seit 2021 auch eine Nutzungsdauer von einem Jahr zulässig – in der Prüfung gilt die Angabe der Aufgabe."
+  },
+  {
+    "id": "s3-tco-bestandteile",
+    "title": "Bestandteile der Gesamtkosten",
+    "topics": [
+      "tco"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Positionen gehören zu den Total Cost of Ownership (TCO) der neuen Rezeptionsarbeitsplätze?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Anschaffungskosten der Hardware"
+      },
+      {
+        "id": "b",
+        "text": "Stromkosten während der Nutzung"
+      },
+      {
+        "id": "c",
+        "text": "Wartung, Support und Lizenzen"
+      },
+      {
+        "id": "d",
+        "text": "Schulung der Mitarbeitenden"
+      },
+      {
+        "id": "e",
+        "text": "Übernachtungsumsatz des Hotels"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "explanation": "TCO umfasst alle Kosten über die gesamte Nutzungsdauer: Anschaffung, Betrieb (Strom), Wartung, Support, Lizenzen, Schulung und Entsorgung. Umsätze sind keine Kosten."
+  },
+  {
+    "id": "s3-hardware-rezeption",
+    "title": "Rezeptionsarbeitsplatz auswählen",
+    "topics": [
+      "cpu",
+      "ram-rom",
+      "hdd-ssd"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "begründen",
+    "scenario": "Anforderung: Hotelsoftware im Browser, Kartenzahlungsterminal per USB, zwei Monitore, 24-Stunden-Betrieb, möglichst leise. Zwei Angebote:\n\n| | PC 1 | PC 2 |\n|---|---|---|\n| CPU | 6 Kerne, Büro-Klasse | 16 Kerne, High-End |\n| RAM | 16 GB DDR5 | 64 GB DDR5 |\n| Speicher | 512 GB NVMe-SSD | 2 TB NVMe-SSD |\n| Grafik | integriert, 2 × DisplayPort | dedizierte Gaming-Grafikkarte |\n| Leistungsaufnahme im Betrieb | ca. 25 W | ca. 110 W |\n| Preis | 690 € | 1.890 € |",
+    "prompt": "Wählen Sie einen PC aus und begründen Sie Ihre Entscheidung mit mindestens drei Argumenten.",
+    "type": "text",
+    "modelAnswer": "**PC 1.** Begründung:\n- Die Leistung (6 Kerne, 16 GB RAM, NVMe-SSD) reicht für eine Browser-Anwendung deutlich aus.\n- Die integrierte Grafik bietet zwei DisplayPort-Ausgänge für die beiden Monitore – eine dedizierte Grafikkarte ist nicht nötig.\n- Die geringe Leistungsaufnahme (25 W statt 110 W) spart im 24-Stunden-Betrieb erheblich Strom und führt zu weniger Wärme und Lüftergeräusch.\n- Der Preis ist deutlich niedriger; PC 2 wäre überdimensioniert.",
+    "criteria": [
+      {
+        "text": "PC 1 gewählt",
+        "points": 1,
+        "keywords": [
+          "pc 1"
+        ]
+      },
+      {
+        "text": "Argument Leistung ausreichend / PC 2 überdimensioniert",
+        "points": 1,
+        "keywords": [
+          "leistung",
+          "ausreich",
+          "ueberdimension",
+          "browser"
+        ]
+      },
+      {
+        "text": "Argument Grafik / zwei Monitore über integrierte Grafik",
+        "points": 1,
+        "keywords": [
+          "grafik",
+          "monitor",
+          "displayport"
+        ]
+      },
+      {
+        "text": "Argument Energieverbrauch bzw. Lautstärke im 24-h-Betrieb",
+        "points": 1,
+        "keywords": [
+          "energie",
+          "strom",
+          "watt",
+          "leise",
+          "24"
+        ]
+      },
+      {
+        "text": "Argument Preis / Wirtschaftlichkeit",
+        "points": 1,
+        "keywords": [
+          "preis",
+          "guenstig",
+          "kosten",
+          "wirtschaft"
+        ]
+      }
+    ],
+    "explanation": "In der AP1 zählt die Begründung aus dem Bedarf. Wer PC 2 wählt, erhält nur Punkte für schlüssige Argumente – die Anforderungen sprechen hier klar für PC 1.",
+    "expected": [
+      "PC 1 wählen",
+      "Leistung reicht; PC 2 ist überdimensioniert",
+      "Integrierte Grafik bedient zwei Monitore",
+      "Geringerer Energieverbrauch und leiser im 24-Stunden-Betrieb",
+      "Niedrigerer Preis"
+    ],
+    "typicalErrors": [
+      "Den leistungsstärkeren PC wählen, ohne den Einsatzzweck zu prüfen",
+      "Argumente nennen, die nicht in den Daten stehen",
+      "Energiekosten im Dauerbetrieb übersehen"
+    ]
+  },
+  {
+    "id": "s3-backup-dauer",
+    "title": "Dauer einer lokalen Sicherung",
+    "topics": [
+      "speichereinheiten",
+      "backup"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "480 GB Daten werden von einer NVMe-SSD (ca. 3.500 MB/s) auf eine externe USB-Festplatte gesichert, die dauerhaft ca. 160 MB/s schreiben kann. Berechnen Sie die Sicherungsdauer und nennen Sie den Engpass.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "s",
+        "label": "Dauer in Sekunden",
+        "kind": "number",
+        "answer": 3000,
+        "tolerance": 1,
+        "unit": "s",
+        "points": 2
+      },
+      {
+        "id": "min",
+        "label": "Dauer in Minuten",
+        "kind": "number",
+        "answer": 50,
+        "tolerance": 0.1,
+        "unit": "min",
+        "points": 2
+      },
+      {
+        "id": "eng",
+        "label": "Engpass",
+        "kind": "text",
+        "answer": [
+          "USB-Festplatte",
+          "externe Festplatte",
+          "HDD",
+          "die USB-Festplatte",
+          "Festplatte",
+          "USB-HDD",
+          "externe USB-Festplatte"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "Die Übertragung ist nur so schnell wie das langsamste Glied: die USB-Festplatte mit 160 MB/s.\n\nt = 480.000 MB / 160 MB/s = **3.000 s** = **50 Minuten**. (Hier sind beide Angaben in Byte, daher ist keine Umrechnung in Bit nötig.)"
+  },
+  {
+    "id": "s3-monitore-amortisation",
+    "title": "Energiesparende Monitore",
+    "topics": [
+      "energie",
+      "nachhaltigkeit"
+    ],
+    "points": 6,
+    "difficulty": 3,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "An der Rezeption laufen 6 Monitore rund um die Uhr. Ein alter Monitor nimmt 32 W auf, ein neuer 19 W. Der Strompreis beträgt 0,30 €/kWh, ein neuer Monitor kostet 60 € mehr als ein vergleichbares Standardmodell. Berechnen Sie (zwei Nachkommastellen):",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "kwh",
+        "label": "Energieersparnis je Monitor und Jahr",
+        "kind": "number",
+        "answer": 113.88,
+        "tolerance": 0.01,
+        "unit": "kWh"
+      },
+      {
+        "id": "eur",
+        "label": "Kostenersparnis aller 6 Monitore pro Jahr",
+        "kind": "number",
+        "answer": 204.98,
+        "tolerance": 0.02,
+        "unit": "€"
+      },
+      {
+        "id": "amort",
+        "label": "Amortisation des Mehrpreises",
+        "kind": "number",
+        "answer": 1.76,
+        "tolerance": 0.01,
+        "unit": "Jahre"
+      }
+    ],
+    "explanation": "Differenz je Monitor: 32 W − 19 W = 13 W.\n\nEnergie: 13 W · 8.760 h = 113.880 Wh = **113,88 kWh**.\n\nKosten: 113,88 kWh · 0,30 €/kWh = 34,16 € je Monitor · 6 = **204,98 €** pro Jahr.\n\nMehrpreis: 6 · 60 € = 360 € → 360 € / 204,98 € ≈ **1,76 Jahre**."
+  },
+  {
+    "id": "s3-virtualisierung-hotel",
+    "title": "Server konsolidieren",
+    "topics": [
+      "virtualisierung"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Die drei alten Server des Hotels (Domänencontroller, Fileserver, Schließsystem-Server) sollen auf einem neuen Host virtualisiert werden. Nennen Sie zwei Vorteile, ein Risiko und eine Maßnahme gegen dieses Risiko.",
+    "type": "text",
+    "modelAnswer": "Vorteile (Beispiele): bessere Auslastung der Hardware und weniger Stromverbrauch; weniger Geräte zu warten; schnelle Wiederherstellung über VM-Backups; Snapshots vor Updates; Isolation der Systeme voneinander.\n\nRisiko: Fällt der Host aus, fallen alle drei Server gleichzeitig aus (Single Point of Failure).\n\nMaßnahme (Beispiele): RAID und redundante Netzteile im Host, regelmäßige VM-Backups mit getesteter Wiederherstellung, Wartungsvertrag mit kurzer Reaktionszeit, ggf. zweiter Host (Cluster/Replikation).",
+    "criteria": [
+      {
+        "text": "Erster zutreffender Vorteil",
+        "points": 1,
+        "keywords": [
+          "auslast",
+          "strom",
+          "energie",
+          "platz",
+          "weniger",
+          "snapshot",
+          "wiederherstell",
+          "isol",
+          "wartung"
+        ]
+      },
+      {
+        "text": "Zweiter zutreffender Vorteil",
+        "points": 1,
+        "keywords": [
+          "auslast",
+          "strom",
+          "energie",
+          "platz",
+          "weniger",
+          "snapshot",
+          "wiederherstell",
+          "isol",
+          "wartung"
+        ]
+      },
+      {
+        "text": "Risiko: Host-Ausfall betrifft alle VMs (oder anderes zutreffendes Risiko)",
+        "points": 1.5,
+        "keywords": [
+          "host",
+          "single point",
+          "alle",
+          "gleichzeitig"
+        ]
+      },
+      {
+        "text": "Passende Gegenmaßnahme",
+        "points": 1.5,
+        "keywords": [
+          "redundan",
+          "cluster",
+          "zweiter",
+          "backup",
+          "raid",
+          "usv",
+          "wartungsvertrag"
+        ]
+      }
+    ],
+    "explanation": "Die Maßnahme muss zum genannten Risiko passen.",
+    "expected": [
+      "Zwei Vorteile (Auslastung, Strom, weniger Geräte, Snapshots, schnelle Wiederherstellung, Isolation)",
+      "Risiko: Ausfall des Hosts betrifft alle VMs",
+      "Gegenmaßnahme (redundante Komponenten, zweiter Host/Cluster, Backups, Wartungsvertrag)"
+    ],
+    "typicalErrors": [
+      "Snapshots als Ersatz für Backups bezeichnen",
+      "Ein Risiko nennen, aber keine passende Gegenmaßnahme",
+      "Vorteile ohne Bezug zum Hotel aufzählen"
+    ]
+  },
+  {
+    "id": "s3-raid-systemlaufwerk",
+    "title": "Systemlaufwerk des Hosts",
+    "topics": [
+      "raid"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Für das Systemlaufwerk des Hosts stehen zwei SSDs mit je 1 TB zur Verfügung. Der Ausfall einer SSD darf nicht zum Stillstand führen. Welches RAID-Level wählen Sie und welche Kapazität steht dann zur Verfügung?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "lvl",
+        "label": "RAID-Level",
+        "kind": "text",
+        "answer": [
+          "1",
+          "RAID 1",
+          "RAID1"
+        ]
+      },
+      {
+        "id": "cap",
+        "label": "Nutzkapazität",
+        "kind": "number",
+        "answer": 1,
+        "tolerance": 0,
+        "unit": "TB"
+      }
+    ],
+    "explanation": "Mit zwei Laufwerken und Ausfallsicherheit kommt nur **RAID 1** (Spiegelung) in Frage – RAID 5 braucht mindestens drei Laufwerke, RAID 0 hat keine Redundanz. Nutzbar ist die Kapazität einer SSD: **1 TB**."
+  },
+  {
+    "id": "s3-vlsm-hotelnetz",
+    "title": "Hotelnetz bedarfsgerecht aufteilen (VLSM)",
+    "topics": [
+      "subnetting",
+      "netzwerkplanung",
+      "cidr"
+    ],
+    "points": 8,
+    "difficulty": 3,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Das Hotel nutzt `10.40.0.0/24`. Benötigt werden drei Subnetze: Gäste-WLAN (100 Geräte), Verwaltung (50 Geräte), Server (10 Geräte). Die Subnetze werden **ohne Lücken** und **beginnend mit dem größten** vergeben.",
+    "prompt": "Ermitteln Sie die geforderten Werte.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "pg",
+        "label": "Präfix Gäste-WLAN",
+        "kind": "text",
+        "answer": [
+          "/25",
+          "25"
+        ],
+        "points": 1
+      },
+      {
+        "id": "nv",
+        "label": "Netzadresse Verwaltung",
+        "kind": "ip",
+        "answer": "10.40.0.128",
+        "points": 2
+      },
+      {
+        "id": "pv",
+        "label": "Präfix Verwaltung",
+        "kind": "text",
+        "answer": [
+          "/26",
+          "26"
+        ],
+        "points": 1
+      },
+      {
+        "id": "bv",
+        "label": "Broadcastadresse Verwaltung",
+        "kind": "ip",
+        "answer": "10.40.0.191",
+        "points": 2
+      },
+      {
+        "id": "ns",
+        "label": "Netzadresse Server",
+        "kind": "ip",
+        "answer": "10.40.0.192",
+        "points": 1
+      },
+      {
+        "id": "bs",
+        "label": "Broadcastadresse Server (/28)",
+        "kind": "ip",
+        "answer": "10.40.0.207",
+        "points": 1
+      }
+    ],
+    "explanation": "Kleinste passende Größe je Bedarf (2ʰ − 2 ≥ Geräte):\n- Gäste 100 → 2⁷ − 2 = 126 → **/25** → 10.40.0.0/25 (Broadcast .127)\n- Verwaltung 50 → 2⁶ − 2 = 62 → **/26** → nächste freie Adresse **10.40.0.128**/26, Broadcast **10.40.0.191**\n- Server 10 → 2⁴ − 2 = 14 → /28 → **10.40.0.192**/28, Broadcast **10.40.0.207**\n\nFrei bleibt 10.40.0.208 bis 10.40.0.255 als Reserve."
+  },
+  {
+    "id": "s3-wlan-konzept",
+    "title": "WLAN für Gäste und Personal",
+    "topics": [
+      "wlan",
+      "vlan"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "nennen, begründen",
+    "prompt": "Das Hotel braucht WLAN für Gäste und für das Personal (Tablets der Haustechnik, Notebooks der Verwaltung). Nennen und begründen Sie drei Maßnahmen für eine sichere Umsetzung.",
+    "type": "text",
+    "modelAnswer": "Beispiele (je Maßnahme mit Begründung):\n- **Getrennte SSIDs in getrennten VLANs** für Gäste und Personal – Gäste erreichen keine internen Systeme.\n- **WPA3 (mind. WPA2-AES)** als Verschlüsselung – Funkverkehr ist nicht mitlesbar.\n- **WPA2/WPA3-Enterprise mit RADIUS** für das Personal – individuelle Anmeldung, einzelne Zugänge sperrbar.\n- **Client Isolation** im Gäste-WLAN – Gäste können sich nicht gegenseitig angreifen.\n- **Firewall-Regeln** für das Gäste-VLAN: nur Internet (HTTP/HTTPS, DNS).\n- **Zeitlich begrenzte Gastzugänge** bzw. regelmäßig wechselndes Passwort; Firmware aktuell halten.",
+    "criteria": [
+      {
+        "text": "Erste Maßnahme mit Begründung",
+        "points": 2,
+        "keywords": [
+          "vlan",
+          "ssid",
+          "getrennt",
+          "trennung"
+        ]
+      },
+      {
+        "text": "Zweite Maßnahme mit Begründung",
+        "points": 2,
+        "keywords": [
+          "wpa3",
+          "wpa2",
+          "verschluessel",
+          "enterprise",
+          "radius"
+        ]
+      },
+      {
+        "text": "Dritte Maßnahme mit Begründung",
+        "points": 2,
+        "keywords": [
+          "isolation",
+          "captive",
+          "portal",
+          "bandbreite",
+          "gaeste",
+          "ap"
+        ]
+      }
+    ],
+    "explanation": "Ohne Begründung gibt es je Maßnahme höchstens die Hälfte der Punkte. Versteckte SSIDs oder MAC-Filter gelten nicht als wirksame Maßnahmen.",
+    "expected": [
+      "Drei Maßnahmen jeweils mit Begründung, z. B. getrennte SSIDs/VLANs, WPA3 bzw. WPA2-AES, Enterprise-Authentifizierung für Personal, Client-Isolation im Gästenetz, Captive Portal, Bandbreitenbegrenzung"
+    ],
+    "typicalErrors": [
+      "Maßnahmen ohne Begründung aufzählen",
+      "WEP oder WPA (TKIP) empfehlen",
+      "Gäste und Personal im selben Netz lassen"
+    ]
+  },
+  {
+    "id": "s3-firewall-gaeste",
+    "title": "Firewall-Regeln für das Gäste-VLAN",
+    "topics": [
+      "firewall-regeln",
+      "ports-protokolle"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ergänzen",
+    "scenario": "Gäste (Subnetz aus der VLSM-Aufgabe) sollen nur im Web surfen und den DNS-Server 10.40.0.194 nutzen. Alles andere – insbesondere der Zugriff auf Verwaltung und Server – ist zu unterbinden.\n\n| Nr. | Quelle | Ziel | Proto | Port | Aktion |\n|---|---|---|---|---|---|\n| 1 | (a) | 10.40.0.194 | UDP | (c) | erlauben |\n| 2 | (a) | 10.40.0.128/25 | any | any | verwerfen |\n| 3 | (a) | any | TCP | (b) | erlauben |\n| 4 | any | any | any | any | (d) |",
+    "prompt": "Ergänzen Sie die Lücken und benennen Sie die Grundregel, nach der Zeile 4 arbeitet.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "(a) Quelle",
+        "kind": "text",
+        "answer": [
+          "10.40.0.0/25"
+        ],
+        "points": 1
+      },
+      {
+        "id": "b",
+        "label": "(b) Ports",
+        "kind": "text",
+        "answer": [
+          "80,443",
+          "80, 443",
+          "443,80",
+          "443, 80",
+          "80 und 443"
+        ],
+        "points": 2
+      },
+      {
+        "id": "c",
+        "label": "(c) Port",
+        "kind": "text",
+        "answer": "53",
+        "points": 1
+      },
+      {
+        "id": "d",
+        "label": "(d) Aktion",
+        "kind": "text",
+        "answer": [
+          "verwerfen",
+          "drop",
+          "deny",
+          "ablehnen",
+          "reject",
+          "blockieren",
+          "verbieten"
+        ],
+        "points": 1
+      },
+      {
+        "id": "e",
+        "label": "Grundregel von Zeile 4",
+        "kind": "text",
+        "answer": [
+          "Default Deny",
+          "default-deny",
+          "Default-Deny-Prinzip",
+          "Default Deny Prinzip",
+          "Whitelisting",
+          "Standardmäßig verbieten"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "Die Gäste nutzen 10.40.0.0/25. Regel 1 erlaubt DNS (UDP 53) zum DNS-Server **vor** der Sperrregel 2, die das gesamte interne Netz 10.40.0.128/25 (Verwaltung und Server) blockiert – Reihenfolge nach First Match. Regel 3 erlaubt HTTP/HTTPS (80, 443) ins Internet. Regel 4 setzt **Default Deny** um: Alles Übrige wird verworfen."
+  },
+  {
+    "id": "s3-poe-access-points",
+    "title": "Access Points mit Strom versorgen",
+    "topics": [
+      "ethernet",
+      "kupferkabel"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Es werden 6 Wi-Fi-6-Access-Points mit einer Leistungsaufnahme von je bis zu 21 W über PoE versorgt. Ergänzen Sie.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "std",
+        "label": "Mindestens erforderlicher PoE-Standard",
+        "kind": "text",
+        "answer": [
+          "PoE+",
+          "PoE Plus",
+          "802.3at",
+          "IEEE 802.3at",
+          "PoE+ (802.3at)"
+        ],
+        "points": 2
+      },
+      {
+        "id": "budget",
+        "label": "Erforderliches PoE-Budget des Switches (mindestens)",
+        "kind": "number",
+        "answer": 126,
+        "tolerance": 0,
+        "unit": "W",
+        "points": 2
+      },
+      {
+        "id": "cat",
+        "label": "Mindestkategorie für 2,5GBASE-T über 100 m",
+        "kind": "text",
+        "answer": [
+          "Cat 5e",
+          "Cat5e",
+          "Kategorie 5e",
+          "CAT 5e",
+          "5e"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "PoE nach 802.3af liefert nur 15,4 W am Port – zu wenig. **PoE+ (802.3at)** liefert bis zu 30 W. Budget: 6 · 21 W = **126 W** (zuzüglich Reserve). 2,5GBASE-T ist für **Cat 5e** bis 100 m spezifiziert."
+  },
+  {
+    "id": "s3-dsgvo-grundsaetze-gaeste",
+    "title": "Datenschutz bei Gästedaten",
+    "topics": [
+      "dsgvo"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Bei der Anreise erfasst das Hotel Daten der Gäste (Name, Anschrift, Geburtsdatum, Kreditkarte, Fahrzeugkennzeichen für die Tiefgarage). Erläutern Sie drei Grundsätze aus Art. 5 DSGVO jeweils am Beispiel dieser Daten.",
+    "type": "text",
+    "modelAnswer": "Beispiele:\n- **Zweckbindung:** Das Kennzeichen wird nur für die Tiefgarage verwendet, nicht für Marketing.\n- **Datenminimierung:** Es werden nur Daten erhoben, die für Meldepflicht, Abrechnung und Parkplatz nötig sind – z. B. keine Kopie des Personalausweises ohne Rechtsgrundlage.\n- **Speicherbegrenzung:** Gästedaten werden nach Ablauf der gesetzlichen Aufbewahrungsfristen gelöscht; Parkplatzdaten nach Abreise.\n- **Integrität und Vertraulichkeit:** Kreditkartendaten werden verschlüsselt verarbeitet, nur berechtigte Mitarbeitende haben Zugriff, Bildschirme an der Rezeption sind für Gäste nicht einsehbar.\n- **Transparenz:** Gäste werden über die Verarbeitung informiert (Datenschutzhinweis).",
+    "criteria": [
+      {
+        "text": "Erster Grundsatz korrekt benannt und passend auf Gästedaten angewendet",
+        "points": 2,
+        "keywords": [
+          "zweck"
+        ]
+      },
+      {
+        "text": "Zweiter Grundsatz korrekt benannt und angewendet",
+        "points": 2,
+        "keywords": [
+          "minimier",
+          "sparsam",
+          "nur noetig",
+          "erforderlich"
+        ]
+      },
+      {
+        "text": "Dritter Grundsatz korrekt benannt und angewendet",
+        "points": 2,
+        "keywords": [
+          "speicherbegrenz",
+          "loesch",
+          "frist",
+          "integritaet",
+          "vertraulich",
+          "transparen",
+          "rechtmaess"
+        ]
+      }
+    ],
+    "explanation": "Je Grundsatz: 1 Punkt für die korrekte Benennung, 1 Punkt für das passende Beispiel.",
+    "expected": [
+      "Drei Grundsätze aus Art. 5 DSGVO (z. B. Zweckbindung, Datenminimierung, Speicherbegrenzung, Integrität und Vertraulichkeit, Rechtmäßigkeit/Transparenz)",
+      "Jeweils passende Anwendung auf die Gästedaten"
+    ],
+    "typicalErrors": [
+      "Grundsätze nur nennen, ohne Anwendung auf das Hotel",
+      "Betroffenenrechte (Auskunft, Löschung) mit Grundsätzen verwechseln",
+      "Datensicherung als Grundsatz bezeichnen"
+    ]
+  },
+  {
+    "id": "s3-datenschutz-rollen",
+    "title": "Rollen im Datenschutz",
+    "topics": [
+      "dsgvo"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Die Hotelsoftware wird als Cloud-Dienst (SaaS) genutzt. Ordnen Sie die Beteiligten ihrer Rolle nach DSGVO zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Hotel Seeblick GmbH",
+        "right": "Verantwortlicher"
+      },
+      {
+        "left": "Anbieter der Hotelsoftware (SaaS)",
+        "right": "Auftragsverarbeiter"
+      },
+      {
+        "left": "Übernachtungsgast",
+        "right": "betroffene Person"
+      },
+      {
+        "left": "Landesbeauftragte für den Datenschutz",
+        "right": "Aufsichtsbehörde"
+      }
+    ],
+    "explanation": "Das Hotel entscheidet über Zwecke und Mittel der Verarbeitung (Verantwortlicher). Der SaaS-Anbieter verarbeitet im Auftrag und nach Weisung – dafür ist ein AV-Vertrag nach Art. 28 nötig. Der Gast ist die betroffene Person, die Landesdatenschutzbehörde die Aufsichtsbehörde."
+  },
+  {
+    "id": "s3-sammelkonto-rezeption",
+    "title": "Gemeinsames Rezeptionskonto ablösen",
+    "topics": [
+      "authentifizierung",
+      "mfa",
+      "rechteverwaltung"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Bisher melden sich alle Rezeptionsmitarbeitenden mit dem gemeinsamen Konto „rezeption“ und einem Passwort am Zettel unter dem Monitor an. Beurteilen Sie diese Praxis und schlagen Sie eine praxistaugliche Lösung für den Schichtbetrieb vor.",
+    "type": "text",
+    "modelAnswer": "Beurteilung: Ein Sammelkonto verhindert die **Zurechenbarkeit** – Buchungen, Stornos oder Datenabrufe lassen sich keiner Person zuordnen. Das notierte Passwort ist für Gäste und Dritte zugänglich; bei Personalwechsel kennen ehemalige Mitarbeitende das Passwort weiterhin.\n\nLösung: **persönliche Konten** mit passenden Rollen und eine schnelle Anmeldung, z. B. per **Transponder/Smartcard plus PIN** (zwei Faktoren: Besitz + Wissen) oder schnellem Benutzerwechsel; automatische Bildschirmsperre bei Inaktivität; Konten beim Austritt sofort sperren.",
+    "criteria": [
+      {
+        "text": "Problem: keine Zurechenbarkeit / Nachvollziehbarkeit bei Sammelkonto",
+        "points": 1,
+        "keywords": [
+          "zurechen",
+          "nachvollzieh",
+          "zuordn",
+          "wer"
+        ]
+      },
+      {
+        "text": "Problem: notiertes, gemeinsam genutztes Passwort / Austritt",
+        "points": 1,
+        "keywords": [
+          "zettel",
+          "notiert",
+          "monitor",
+          "ehemalig",
+          "austritt",
+          "gemeinsam"
+        ]
+      },
+      {
+        "text": "Lösung: persönliche Konten mit Rollen",
+        "points": 1,
+        "keywords": [
+          "persoenlich",
+          "eigenes konto",
+          "individuell",
+          "rolle"
+        ]
+      },
+      {
+        "text": "Praxistaugliche Anmeldung im Schichtbetrieb (z. B. Transponder + PIN, schneller Benutzerwechsel, Bildschirmsperre)",
+        "points": 1,
+        "keywords": [
+          "transponder",
+          "pin",
+          "chip",
+          "benutzerwechsel",
+          "sperre",
+          "karte",
+          "badge"
+        ]
+      }
+    ],
+    "explanation": "Wichtig ist die Verbindung von Sicherheit und Alltagstauglichkeit an einem stark frequentierten Arbeitsplatz.",
+    "expected": [
+      "Problem: fehlende Zurechenbarkeit",
+      "Problem: notiertes, gemeinsam genutztes Passwort, ehemalige Mitarbeitende",
+      "Lösung: persönliche Konten mit Rollen",
+      "Schichttaugliche Anmeldung (Transponder + PIN, schneller Benutzerwechsel, automatische Sperre)"
+    ],
+    "typicalErrors": [
+      "Nur ein neues gemeinsames Passwort vorschlagen",
+      "Die Zurechenbarkeit nicht erwähnen",
+      "Eine Lösung vorschlagen, die im Schichtbetrieb unpraktisch ist (lange Passwörter bei jedem Wechsel ohne Erleichterung)"
+    ]
+  },
+  {
+    "id": "s3-cal-hotel",
+    "title": "Zugriffslizenzen für den Server",
+    "topics": [
+      "lizenzmodelle"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "14 Rezeptionsmitarbeitende teilen sich im Schichtbetrieb 6 Rezeptions-PCs. 4 Verwaltungsmitarbeitende haben je einen eigenen PC. Alle 18 Personen greifen auf den Windows-Server zu; weitere Geräte greifen nicht zu.",
+    "prompt": "Wie viele User-CALs bzw. wie viele Device-CALs wären jeweils erforderlich?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "u",
+        "label": "User-CALs",
+        "kind": "number",
+        "answer": 18,
+        "tolerance": 0
+      },
+      {
+        "id": "d",
+        "label": "Device-CALs",
+        "kind": "number",
+        "answer": 10,
+        "tolerance": 0
+      }
+    ],
+    "explanation": "User-CALs: eine je Person → **18**. Device-CALs: eine je zugreifendem Gerät → 6 Rezeptions-PCs + 4 Verwaltungs-PCs = **10**. Wegen des Schichtbetriebs sind hier Device-CALs günstiger. (Microsoft erlaubt auch eine Mischung beider Arten.)"
+  },
+  {
+    "id": "s3-einweisung-rezeption",
+    "title": "Einweisung der Rezeption",
+    "topics": [
+      "einweisung",
+      "dokumentation"
+    ],
+    "points": 7,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beschreiben",
+    "prompt": "Nach der Inbetriebnahme sollen 14 Rezeptionsmitarbeitende mit unterschiedlichen IT-Vorkenntnissen in die neuen Arbeitsplätze eingewiesen werden. Beschreiben Sie, wie Sie die Einweisung planen und durchführen, und nennen Sie, was Sie dokumentieren.",
+    "type": "text",
+    "modelAnswer": "- **Zielgruppe analysieren:** Vorkenntnisse erfragen, Fachbegriffe vermeiden bzw. erklären, ggf. Gruppen nach Kenntnisstand bilden.\n- **Organisation:** kurze Termine in den Schichtübergaben, damit der Rezeptionsbetrieb weiterläuft.\n- **Praxisnah üben:** typische Abläufe am echten Arbeitsplatz durchspielen (Anmeldung mit Transponder, Check-in, Kartenzahlung, Drucken).\n- **Sicherheitsverhalten:** Bildschirmsperre, keine Passwortweitergabe, Phishing erkennen, Datenschutz am Empfang.\n- **Unterlagen:** Kurzanleitung (1–2 Seiten mit Bildern), Ansprechpartner und Supportweg (Ticket/Telefon).\n- **Erfolg prüfen:** Rückfragen klären, Teilnehmende führen Aufgaben selbst aus.\n- **Dokumentation:** Einweisungsprotokoll mit Datum, Teilnehmenden, Inhalten, offenen Punkten und Unterschriften.",
+    "criteria": [
+      {
+        "text": "Zielgruppengerecht: Vorkenntnisse berücksichtigt",
+        "points": 1.5,
+        "keywords": [
+          "vorkenntnis",
+          "zielgruppe",
+          "fachbegriff",
+          "gruppe",
+          "kenntnisstand"
+        ]
+      },
+      {
+        "text": "Praktische Übung an realen Abläufen",
+        "points": 1.5,
+        "keywords": [
+          "ueben",
+          "praktisch",
+          "praxis",
+          "ablauf",
+          "echten"
+        ]
+      },
+      {
+        "text": "Sicherheits-/Datenschutzverhalten vermittelt",
+        "points": 1,
+        "keywords": [
+          "sicherheit",
+          "datenschutz",
+          "sperr",
+          "passwort",
+          "phishing"
+        ]
+      },
+      {
+        "text": "Kurzanleitung bzw. Supportweg übergeben",
+        "points": 1.5,
+        "keywords": [
+          "anleitung",
+          "handout",
+          "kurzanleitung",
+          "support",
+          "ansprechpartner",
+          "hotline"
+        ]
+      },
+      {
+        "text": "Einweisungsprotokoll mit Inhalten, Teilnehmenden und Unterschriften",
+        "points": 1.5,
+        "keywords": [
+          "protokoll",
+          "unterschrift",
+          "dokument",
+          "teilnehm"
+        ]
+      }
+    ],
+    "explanation": "Einweisung und Übergabedokumentation gehören laut Ausbildungsordnung ausdrücklich zur AP1 („Kunden in die Nutzung einweisen“).",
+    "expected": [
+      "Zielgruppengerecht vorgehen (Vorkenntnisse, Fachbegriffe, Gruppen)",
+      "Praktische Übung an realen Abläufen",
+      "Sicherheits- und Datenschutzverhalten",
+      "Kurzanleitung bzw. Supportweg",
+      "Einweisungsprotokoll mit Inhalten, Teilnehmenden, Unterschriften"
+    ],
+    "typicalErrors": [
+      "Einen Vortrag mit Fachbegriffen für alle gleich planen",
+      "Keine Dokumentation der Einweisung",
+      "Den Betrieb der Rezeption nicht berücksichtigen"
+    ]
+  }
+]

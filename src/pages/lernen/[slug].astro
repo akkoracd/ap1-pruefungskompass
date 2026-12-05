@@ -1,0 +1,504 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TaskCard from '../../components/tasks/TaskCard.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { areaById, externalStats, tasks, tasksForTopics, topicById } from '../../lib/data';
+import { lessonRelevance } from '../../lib/radar';
+import { quizTaskIds, MASTERY } from '../../lib/learning';
+import { site } from '../../config/site';
+import { flashcards } from '../../lib/cards-data';
+import { LAB_STATIONS } from '../../config/labor';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+  return lessons.map((lesson) => ({ params: { slug: lesson.id }, props: { lesson, all: lessons } }));
+}
+
+const { lesson, all } = Astro.props;
+const { Content, headings } = await render(lesson);
+const d = lesson.data;
+const area = areaById(d.area);
+for (const t of d.topics) if (!topicById(t)) throw new Error(`Lektion ${lesson.id}: unbekanntes Thema ${t}`);
+const lessonTasks = tasksForTopics(d.topics).sort((a, b) => a.difficulty - b.difficulty);
+const quizIds = quizTaskIds(d.topics, tasks);
+const quizTasks = quizIds.map((id) => tasks.find((t) => t.id === id)!);
+const moreTasks = lessonTasks.filter((t) => !quizIds.includes(t.id));
+const sameArea = all.filter((l) => l.data.area === d.area);
+const idx = sameArea.findIndex((l) => l.id === lesson.id);
+const prev = sameArea[idx - 1];
+const next = sameArea[idx + 1];
+const toc = headings.filter((h) => h.depth === 2);
+const sidebarQuiz = Object.fromEntries(sameArea.map((l) => [l.id, quizTaskIds(l.data.topics, tasks)]));
+const solidePct = Math.round(MASTERY.solide * 100);
+const words = (lesson.body ?? '').split(/\s+/).length;
+const minutes = Math.max(3, Math.round(words / 180));
+const relevance = lessonRelevance([{ id: lesson.id, topics: d.topics }], externalStats.themen).get(lesson.id)!;
+const examCount = externalStats.pruefungen.length;
+const cardCount = flashcards.filter((c) => c.lesson === lesson.id).length;
+const labStation = LAB_STATIONS.find((st) => st.kapitel.includes(lesson.id));
+const levelLabel = { einstieg: 'Einstieg', mittel: 'Mittel', fortgeschritten: 'Fortgeschritten' }[d.level];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: d.title,
+  description: d.description,
+  inLanguage: 'de',
+  learningResourceType: 'Lernkapitel',
+  educationalLevel: 'Berufsausbildung (IHK)',
+  isAccessibleForFree: true,
+  dateModified: d.updated.toISOString().slice(0, 10),
+  about: d.topics.map((t) => topicById(t)?.title),
+  publisher: { '@type': 'Organization', name: site.name },
+};
+---
+
+<BaseLayout
+  title={`${d.title} – AP1 lernen`}
+  description={d.description}
+  jsonLd={jsonLd}
+  breadcrumbs={[
+    { label: 'Themen', href: '/themen' },
+    { label: area?.navTitle ?? d.area, href: `/themen/${d.area}` },
+    { label: d.title, href: `/lernen/${lesson.id}` },
+  ]}
+>
+  <div class="container lesson-grid">
+    <aside class="lesson-aside lesson-nav-left" aria-label={`Kapitel im Bereich ${area?.title}`}>
+      <p class="aside-head">{area?.title}</p>
+      <ul>
+        {
+          sameArea.map((l) => (
+            <li>
+              <a href={`/lernen/${l.id}`} aria-current={l.id === lesson.id ? 'page' : undefined} data-lesson-link={l.id} data-quiz={sidebarQuiz[l.id].join(',')}>
+                {l.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="aside-all" href={`/themen/${d.area}`}>Alle Themen des Bereichs <Icon name="arrow-right" size={14} /></a>
+    </aside>
+
+    <article class="lesson">
+      <header class="lesson-head">
+        <p class="eyebrow">{area?.title}</p>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.description}</p>
+        <div class="chip-row">
+          <span class="badge"><Icon name="clock" size={13} /> ca. {minutes} Min. Lesezeit</span>
+          <span class="badge">Niveau: {levelLabel}</span>
+          {
+            d.status === 'geprueft' ? (
+              <span class="badge badge-green" title="Inhalt gegen die angegebenen Quellen geprüft">
+                <Icon name="circle-check" size={13} /> Fachlich geprüft
+              </span>
+            ) : (
+              <span class="badge badge-amber" title="Noch nicht abschließend gegengeprüft">Entwurf</span>
+            )
+          }
+          <span class="badge">Stand {d.updated.toLocaleDateString('de-DE')}</span>
+          <span class="badge" data-status-badge hidden></span>
+          <span class="badge badge-amber" data-flag-badge hidden>Als schwierig markiert</span>
+        </div>
+        <p class="topics-line">
+          Behandelte Themen:
+          <span class="topic-links">{d.topics.map((t) => <a href={`/themen#${t}`}>{topicById(t)?.title}</a>)}</span>
+        </p>
+        <p class="exam-rel">
+          <Icon name="radar" size={15} />
+          <span>
+            {
+              relevance.themen.length ? (
+                <>
+                  <strong>Bisher in der AP1:</strong>{' '}
+                  {relevance.themen.slice(0, 4).map((t, i) => (
+                    <>
+                      {i > 0 && ' · '}
+                      {`${t.name} (${t.pruefungen} ${t.pruefungen === 1 ? 'Prüfung' : 'Prüfungen'}, ${t.punkte} P.)`}
+                    </>
+                  ))}
+                  <span class="faint"> – externe Auswertung von {examCount} Prüfungen, keine IHK-Angabe. </span>
+                  <a href="/ap1/themen-radar">Themen-Radar</a>
+                </>
+              ) : (
+                <span class="faint">
+                  In der externen Auswertung von {examCount} AP1-Prüfungen ohne direkte Zuordnung. <a href="/ap1/themen-radar">Themen-Radar</a>
+                </span>
+              )
+            }
+          </span>
+        </p>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="lernkontrolle" id="wissensabfrage" aria-labelledby="lk-title" data-quiz={quizIds.join(',')} data-slug={lesson.id}>
+        <h2 id="lk-title">Wissensabfrage</h2>
+        {
+          quizTasks.length ? (
+            <>
+              <div class="quiz-status" aria-live="polite">
+                <div>
+                  <p class="quiz-line">
+                    <strong data-quiz-done>0</strong> von {quizTasks.length} Fragen bearbeitet · Ergebnis: <strong data-quiz-ratio>–</strong>
+                  </p>
+                  <p class="faint small-note">
+                    Ab {solidePct} % und nach dem Lesen gilt das Kapitel als abgeschlossen. Ergebnisse bleiben lokal in deinem Browser.
+                  </p>
+                </div>
+                <div class="progress quiz-bar"><span data-quiz-bar style="width:0%"></span></div>
+              </div>
+              {quizTasks.map((t, i) => <TaskCard task={t} number={String(i + 1)} showTopics={false} />)}
+              {moreTasks.length > 0 && (
+                <details class="more-tasks">
+                  <summary>Weitere Übungsaufgaben zu diesem Kapitel ({moreTasks.length})</summary>
+                  {moreTasks.map((t, i) => <TaskCard task={t} number={String(quizTasks.length + i + 1)} showTopics={false} />)}
+                </details>
+              )}
+            </>
+          ) : (
+            <p class="muted">Zu diesem Kapitel gibt es noch keine Übungsaufgaben.</p>
+          )
+        }
+        <div class="review-cta">
+          <div>
+            <p class="cta-title"><Icon name="rotate-ccw" size={16} /> Wiederholen, was schon sitzen sollte</p>
+            <p class="faint small-note">Fragen aus bereits bearbeiteten Kapiteln, deren letzter Versuch schwach war oder länger zurückliegt.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="/training?modus=wiederholung&anzahl=5">Wiederholungsfragen</a>
+            <a class="btn btn-ghost" href={`/training?modus=zufall&bereich=${d.area}&anzahl=10`}>Training: {area?.navTitle}</a>
+            {cardCount > 0 && <a class="btn btn-ghost" href={`/karteikarten?kapitel=${lesson.id}`} data-cards-link><Icon name="layers-3" size={16} /> {cardCount} Karteikarten</a>}
+            {labStation && <a class="btn btn-ghost" href={`/labor/${labStation.slug}`}><Icon name="flask-conical" size={16} /> IT-Labor: {labStation.title}</a>}
+          </div>
+        </div>
+      </section>
+
+      {
+        d.sources.length > 0 && (
+          <section class="sources" aria-labelledby="src-title">
+            <h2 id="src-title">Quellen und weiterführende Informationen</h2>
+            <ul>
+              {d.sources.map((s) => (
+                <li>
+                  {s.url ? (
+                    <a href={s.url} rel="noopener" target="_blank">
+                      {s.title} <Icon name="external-link" size={12} />
+                    </a>
+                  ) : (
+                    s.title
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div class="read-row">
+        <button class="btn" type="button" id="mark-read" data-slug={lesson.id}>
+          <Icon name="square-check-big" /> <span>Als gelesen markieren</span>
+        </button>
+        <button class="btn btn-ghost" type="button" id="flag" aria-pressed="false">
+          <Icon name="triangle-alert" /> <span>Als schwierig markieren</span>
+        </button>
+      </div>
+
+      <nav class="lesson-nav" aria-label="Weitere Kapitel">
+        {
+          prev ? (
+            <a class="card" href={`/lernen/${prev.id}`}>
+              <span class="faint">Vorheriges Kapitel</span>
+              <span class="nav-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a class="card next" href={`/lernen/${next.id}`}>
+              <span class="faint">Nächstes Kapitel</span>
+              <span class="nav-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </article>
+
+    <aside class="lesson-aside toc" aria-label="Inhalt dieser Seite">
+      <p class="aside-head">Auf dieser Seite</p>
+      <ul>
+        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        <li><a href="#wissensabfrage">Wissensabfrage</a></li>
+      </ul>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initTasks } from '../../scripts/task-engine';
+  import { localProgressStore, recordLesson, toggleFlag } from '../../lib/progress';
+  import { lessonStatus, quizResult } from '../../lib/learning';
+  initTasks();
+  const section = document.querySelector<HTMLElement>('[data-quiz]#wissensabfrage');
+  const slug = section?.dataset.slug ?? '';
+  const quiz = (section?.dataset.quiz ?? '').split(',').filter(Boolean);
+  const readBtn = document.getElementById('mark-read') as HTMLButtonElement;
+  const flagBtn = document.getElementById('flag') as HTMLButtonElement;
+  const statusLabel = { offen: 'Noch nicht begonnen', gelesen: 'In Bearbeitung', wiederholen: 'Wiederholen (< 67 %)', abgeschlossen: 'Abgeschlossen' } as const;
+  const statusClass = { offen: '', gelesen: 'badge-blue', wiederholen: 'badge-amber', abgeschlossen: 'badge-green' } as const;
+
+  function render() {
+    const d = localProgressStore.load();
+    const st = lessonStatus(slug, quiz, d);
+    const badge = document.querySelector<HTMLElement>('[data-status-badge]')!;
+    badge.hidden = st === 'offen';
+    badge.className = 'badge ' + statusClass[st];
+    badge.textContent = statusLabel[st];
+    const read = Boolean(d.lessonsRead[slug]);
+    readBtn.querySelector('span')!.textContent = read ? 'Gelesen ✓' : 'Als gelesen markieren';
+    const flagged = Boolean(d.flaggedLessons?.[slug]);
+    flagBtn.setAttribute('aria-pressed', String(flagged));
+    flagBtn.querySelector('span')!.textContent = flagged ? 'Markierung entfernen' : 'Als schwierig markieren';
+    document.querySelector<HTMLElement>('[data-flag-badge]')!.hidden = !flagged;
+    const q = quizResult(quiz, d);
+    const done = document.querySelector('[data-quiz-done]');
+    if (done) {
+      done.textContent = String(q.done);
+      document.querySelector('[data-quiz-ratio]')!.textContent = q.ratio === null ? '–' : `${Math.round(q.ratio * 100)} %`;
+      (document.querySelector('[data-quiz-bar]') as HTMLElement).style.width = `${q.total ? (q.done / q.total) * 100 : 0}%`;
+    }
+    document.querySelectorAll<HTMLAnchorElement>('[data-lesson-link]').forEach((a) => {
+      const s = lessonStatus(a.dataset.lessonLink!, (a.dataset.quiz ?? '').split(',').filter(Boolean), d);
+      a.dataset.status = s;
+    });
+  }
+  render();
+  readBtn.addEventListener('click', () => {
+    recordLesson(slug);
+    render();
+  });
+  flagBtn.addEventListener('click', () => {
+    toggleFlag(slug);
+    render();
+  });
+  document.addEventListener('task:graded', () => render());
+</script>
+
+<style>
+  .exam-rel {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin: 0.5rem 0 0;
+  }
+  .exam-rel :global(svg) {
+    flex: none;
+    color: var(--amber);
+    position: relative;
+    top: 2px;
+  }
+
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, var(--content)) 13rem;
+    gap: var(--space-7);
+    justify-content: center;
+    padding-top: var(--space-6);
+  }
+  .lesson-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - 3rem);
+    overflow-y: auto;
+    font-size: 0.85rem;
+  }
+  .aside-head {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: var(--space-3);
+  }
+  .lesson-aside ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+  .lesson-aside li a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--text-muted);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .lesson-aside li a:hover {
+    color: var(--text);
+  }
+  .lesson-aside li a[aria-current='page'] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .lesson-aside li a[data-status='abgeschlossen']::after {
+    content: ' ✓';
+    color: var(--green);
+  }
+  .lesson-aside li a[data-status='gelesen']::after {
+    content: ' ·';
+    color: var(--blue);
+  }
+  .lesson-aside li a[data-status='wiederholen']::after {
+    content: ' !';
+    color: var(--amber);
+  }
+  .quiz-status {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    margin-bottom: var(--space-5);
+  }
+  .quiz-line {
+    margin: 0;
+  }
+  .small-note {
+    font-size: 0.82rem;
+    margin: 0.2rem 0 0;
+  }
+  .more-tasks {
+    margin-top: var(--space-4);
+  }
+  .more-tasks > summary {
+    cursor: pointer;
+    font-weight: 500;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: var(--space-4);
+    color: var(--text-muted);
+  }
+  .more-tasks[open] > summary {
+    color: var(--text);
+  }
+  .review-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-l);
+    margin-top: var(--space-6);
+  }
+  .cta-title {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-weight: 600;
+    margin: 0;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  #flag[aria-pressed='true'] {
+    color: var(--amber);
+  }
+  .aside-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: var(--space-4);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .lesson-head {
+    margin-bottom: var(--space-7);
+  }
+  .lesson-head .lead {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+  }
+  .topic-links a:not(:last-child)::after {
+    content: ',';
+    display: inline-block;
+    color: var(--text-faint);
+    margin-right: 0.3em;
+  }
+  .topic-links {
+    margin-left: 0.3em;
+  }
+  .topics-line {
+    font-size: 0.85rem;
+    color: var(--text-faint);
+    margin-top: var(--space-4);
+  }
+  .lernkontrolle,
+  .sources {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .sources ul {
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+  }
+  .read-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-6);
+  }
+  .lesson-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  .lesson-nav .card {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+  }
+  .lesson-nav .next {
+    text-align: right;
+  }
+  .nav-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  @media (max-width: 1180px) {
+    .lesson-grid {
+      grid-template-columns: minmax(0, var(--content)) 12rem;
+    }
+    .lesson-nav-left {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .lesson-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      display: none;
+    }
+  }
+</style>

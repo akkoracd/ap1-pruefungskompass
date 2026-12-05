@@ -1,0 +1,149 @@
+---
+title: Switching, Routing, ARP und NAT
+description: Wie ein Paket vom PC zum Server kommt – Switch und MAC-Tabelle, Router und Routingtabelle, ARP und NAT, mit animiertem Paketweg.
+area: netzwerk
+topics: [switching, routing, mac-adresse, arp, nat-pat, netzwerkgeraete]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: RFC 826 – An Ethernet Address Resolution Protocol
+    url: https://www.rfc-editor.org/rfc/rfc826
+  - title: RFC 3022 – Traditional IP Network Address Translator
+    url: https://www.rfc-editor.org/rfc/rfc3022
+  - title: RFC 5737 – IPv4 Address Blocks Reserved for Documentation
+    url: https://www.rfc-editor.org/rfc/rfc5737
+---
+
+import Callout from '../../components/content/Callout.astro';
+import PacketJourney from '../../components/interactive/PacketJourney.astro';
+
+## Überblick
+
+Wer einen Arbeitsplatz ins Netz bringt, muss verstehen, wie Daten ihren Weg finden. Zwei Arten von Adressen arbeiten dabei zusammen: **MAC-Adressen** für den nächsten Abschnitt im lokalen Netz und **IP-Adressen** für das Ziel am Ende des Weges. Switches leiten anhand der MAC-Adresse weiter, Router anhand der IP-Adresse. ARP verbindet beide Welten, NAT verbindet private Netze mit dem Internet.
+
+## Grundlagen
+
+### MAC-Adresse
+
+Die MAC-Adresse ist die **48 Bit** lange Hardwareadresse einer Netzwerkschnittstelle, geschrieben als sechs Hex-Paare, z. B. `3C-52-82-1A-7F-04` (Windows) oder `3c:52:82:1a:7f:04` (Linux). Die ersten 24 Bit (**OUI**) kennzeichnen in der Regel den Hersteller, die letzten 24 Bit vergibt der Hersteller fortlaufend. `FF-FF-FF-FF-FF-FF` ist die Broadcast-MAC.
+
+| | MAC-Adresse | IP-Adresse |
+|---|---|---|
+| OSI-Schicht | 2 (Sicherung) | 3 (Vermittlung) |
+| Länge | 48 Bit | 32 Bit (IPv4) / 128 Bit (IPv6) |
+| Gültigkeit | nur im lokalen Netzsegment | Ende-zu-Ende über Netzgrenzen |
+| Vergabe | vom Hersteller (änderbar) | vom Administrator oder per DHCP |
+| Ändert sich unterwegs? | ja, bei jedem Router | nein (außer durch NAT) |
+
+### Netzwerkgeräte im Überblick
+
+- **Hub (Schicht 1):** sendet jedes Signal an alle Ports. Veraltet, weil alle Geräte eine Kollisionsdomäne teilen.
+- **Switch (Schicht 2):** lernt, welche MAC-Adresse an welchem Port hängt, und leitet Frames gezielt weiter. Jeder Port ist eine eigene Kollisionsdomäne.
+- **Router (Schicht 3):** verbindet verschiedene IP-Netze und wählt anhand der Routingtabelle den Weg. Router trennen Broadcastdomänen.
+- **Access Point (Schicht 2):** bindet WLAN-Geräte an das kabelgebundene Netz an.
+- **Firewall:** filtert Verkehr anhand von Regeln (siehe Kapitel IT-Sicherheit).
+
+<Callout type="praxis">
+Der „WLAN-Router“ im Büro oder zu Hause ist ein Kombigerät: Router mit NAT, Switch mit mehreren LAN-Ports, Access Point, DHCP-Server, DNS-Weiterleitung und Firewall in einem Gehäuse.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Wie ein Switch lernt
+
+Ein Switch führt eine **MAC-Adresstabelle** (auch CAM-Tabelle): Port ↔ MAC-Adresse.
+
+1. Ein Frame kommt an Port 3 an. Der Switch merkt sich die **Quell-MAC** zusammen mit Port 3.
+2. Er schaut in der Tabelle nach der **Ziel-MAC**.
+3. Ist sie bekannt, leitet er den Frame **nur** an diesen Port weiter (*Forwarding*).
+4. Ist sie unbekannt oder handelt es sich um einen Broadcast, sendet er den Frame an alle Ports außer dem Eingangsport (*Flooding*).
+
+Einträge altern nach einer gewissen Zeit wieder aus, damit umgesteckte Geräte gefunden werden.
+
+### ARP: von der IP- zur MAC-Adresse
+
+Ein PC kennt die Ziel-IP-Adresse, braucht für den Ethernet-Frame aber eine MAC-Adresse. Diese Lücke schließt das **Address Resolution Protocol**:
+
+1. Der PC prüft seinen **ARP-Cache** (`arp -a`). Steht die Adresse dort, ist er fertig.
+2. Sonst sendet er eine **ARP-Anfrage als Broadcast**: „Wer hat 192.168.1.1? Antwort an 192.168.1.10.“
+3. Nur das Gerät mit dieser IP antwortet per **Unicast** mit seiner MAC-Adresse.
+4. Der PC speichert die Zuordnung im Cache.
+
+<Callout type="merke">
+ARP funktioniert nur **innerhalb eines Subnetzes**, weil Router Broadcasts nicht weiterleiten. Liegt das Ziel in einem anderen Netz, fragt der PC per ARP nach der MAC-Adresse seines **Default Gateways** – nicht nach der des Ziels.
+</Callout>
+
+### Routing
+
+Ein Router entscheidet für jedes Paket anhand seiner **Routingtabelle**, über welche Schnittstelle und an welchen nächsten Router (Next Hop) es weitergeht. Ein Eintrag besteht aus Zielnetz, Maske bzw. Präfix, Next Hop und Schnittstelle. Passen mehrere Einträge, gewinnt der **spezifischste** (längstes Präfix). Die **Default Route** `0.0.0.0/0` passt auf alles und wird genutzt, wenn kein genauerer Eintrag existiert.
+
+| Zielnetz | Next Hop | Schnittstelle | Bedeutung |
+|---|---|---|---|
+| 192.168.1.0/24 | direkt verbunden | LAN | eigenes Büronetz |
+| 10.20.0.0/16 | 192.168.1.254 | LAN | Filialnetz über VPN-Router |
+| 0.0.0.0/0 | 203.0.113.1 | WAN | alles andere ins Internet |
+
+- **Statisches Routing:** Routen werden manuell eingetragen – übersichtlich in kleinen Netzen, aber ohne automatische Reaktion auf Ausfälle.
+- **Dynamisches Routing:** Router tauschen Routen über Protokolle wie OSPF oder BGP aus und passen sich an Änderungen an.
+
+Bei jedem Router-Durchgang sinkt die **TTL** (Time to Live) im IP-Header um 1. Erreicht sie 0, wird das Paket verworfen. Das verhindert endlos kreisende Pakete – und `tracert`/`traceroute` nutzt genau diesen Mechanismus, um die Router auf dem Weg sichtbar zu machen.
+
+### NAT und PAT
+
+Private Adressen (z. B. 192.168.x.x) werden im Internet nicht geroutet. Damit trotzdem viele Geräte mit **einer** öffentlichen Adresse ins Internet können, übersetzt der Router:
+
+- **NAT** (Network Address Translation) ersetzt beim Verlassen des Netzes die private Quell-IP durch eine öffentliche.
+- **PAT** (Port Address Translation, auch NAT-Overload oder „Masquerading“) ersetzt zusätzlich den Quellport. So kann der Router anhand einer Tabelle aus *öffentlicher IP + Port* jede Antwort dem richtigen internen Gerät zuordnen. Das ist die übliche Form in Büro- und Heimnetzen.
+
+| Intern (privat) | Extern (öffentlich) | Ziel |
+|---|---|---|
+| 192.168.1.10:51544 | 203.0.113.2:40001 | 198.51.100.20:443 |
+| 192.168.1.11:51544 | 203.0.113.2:40002 | 198.51.100.20:443 |
+
+Von außen ist nur 203.0.113.2 sichtbar. Ein Nebeneffekt: Verbindungen können nicht ohne weiteres von außen aufgebaut werden. Soll ein interner Server erreichbar sein, braucht es eine **Portweiterleitung**.
+
+<Callout type="achtung">
+NAT ist **kein Sicherheitsmechanismus** im eigentlichen Sinn, auch wenn es eingehende Verbindungen faktisch blockiert. Für Sicherheit sorgt die Firewall mit ihren Regeln.
+</Callout>
+
+## Visualisierung
+
+Verfolge ein Paket vom PC zum Webserver. Achte darauf, welche Werte sich in den Headern an jedem Hop ändern.
+
+<PacketJourney />
+
+## Praxisbeispiel
+
+Ein neuer Laptop im Büro erreicht den Drucker (192.168.1.50), aber keine Webseiten. `ipconfig` zeigt IP 192.168.1.77/24, Gateway 192.168.1.1. Ein `ping 192.168.1.1` schlägt fehl, `arp -a` zeigt für 192.168.1.1 keinen Eintrag.
+
+Schlussfolgerung: Die lokale Kommunikation funktioniert (Drucker erreichbar), das Gateway antwortet aber nicht einmal auf ARP. Mögliche Ursachen: falsche Gateway-Adresse in der Dokumentation, Router-Schnittstelle gestört oder der Laptop hängt in einem anderen VLAN als der Router. Der nächste Schritt ist ein Blick auf die Router-Konfiguration und den Switchport.
+
+## Prüfungsrelevanz
+
+Im Prüfungskatalog sind Router, Switch und Access Point sowie die Protokolle IP und ARP ausdrücklich genannt, ebenso Konsolenbefehle wie `arp`, `ping` und `traceroute`. Typisch sind Vergleiche (Switch vs. Router, MAC vs. IP), die Erklärung des ARP-Ablaufs und Aufgaben, in denen man aus einer Routingtabelle oder einer Diagnoseausgabe den Fehler ableitet.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Switch und Router hinsichtlich OSI-Schicht und Weiterleitungskriterium.
+- Beschreiben Sie, wie ein PC die MAC-Adresse seines Default Gateways ermittelt.
+- Erklären Sie, warum sich beim Weg durch das Internet die MAC-Adressen ändern, die IP-Adressen jedoch nicht.
+- Erläutern Sie den Zweck von PAT in einem kleinen Büronetz.
+- Welche Route wählt ein Router für ein Paket an 10.20.5.9, wenn die Routingtabelle oben vorliegt?
+
+## Häufige Fehler
+
+- **ARP-Anfrage an das Ziel im Internet:** ARP fragt nur im lokalen Netz – bei fremden Zielen nach dem Gateway.
+- **„Der Switch kennt IP-Adressen“:** Ein Layer-2-Switch wertet ausschließlich MAC-Adressen aus.
+- **Router leiten Broadcasts weiter:** Nein, Router begrenzen Broadcastdomänen.
+- **NAT mit Firewall gleichsetzen.**
+- **ARP-Antwort als Broadcast:** Die Anfrage ist Broadcast, die Antwort Unicast.
+
+## Zusammenfassung
+
+- MAC-Adressen (48 Bit, Schicht 2) adressieren den nächsten Abschnitt, IP-Adressen (Schicht 3) das Endziel.
+- Switches lernen MAC-Adressen und leiten gezielt weiter; Router wählen den Weg per Routingtabelle.
+- ARP ermittelt im lokalen Netz zur IP-Adresse die MAC-Adresse (Anfrage Broadcast, Antwort Unicast).
+- Bei jedem Router werden neue Frames gebaut, die TTL sinkt um 1.
+- NAT/PAT übersetzt private in öffentliche Adressen und ermöglicht vielen Geräten eine gemeinsame öffentliche IP.

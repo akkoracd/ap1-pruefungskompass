@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicList from '../../components/ui/TopicList.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { areas, tasks, topics } from '../../lib/data';
+
+export function getStaticPaths() {
+  return areas.map((a) => ({ params: { area: a.id }, props: { area: a } }));
+}
+const { area } = Astro.props;
+const lessons = (await getCollection('lessons')).filter((l) => l.data.area === area.id).sort((a, b) => a.data.order - b.data.order);
+const allLessons = await getCollection('lessons');
+const lessonByTopic: Record<string, { id: string; title: string; topics: string[] }> = {};
+for (const l of allLessons) for (const t of l.data.topics) lessonByTopic[t] ??= { id: l.id, title: l.data.title, topics: l.data.topics };
+const areaTopics = topics.filter((t) => t.area === area.id);
+const topicIds = new Set(areaTopics.map((t) => t.id));
+const areaTaskCount = tasks.filter((t) => t.topics.some((x) => topicIds.has(x))).length;
+
+const intro: Record<string, string> = {
+  wirtschaft:
+    'Kaufmännisches Wissen gehört in allen IT-Berufen zur AP1: Angebote vergleichen, Kosten berechnen, Verträge verstehen und Entscheidungen begründen. Die Prüfung „Wirtschafts- und Sozialkunde“ (Arbeitsrecht, Sozialversicherung, Tarifvertrag …) ist dagegen ein eigener Prüfungsbereich in Teil 2. Diese Themen sind hier als „WiSo · AP2“ gekennzeichnet und bereits angelegt.',
+  netzwerk:
+    'Netzwerktechnik ist für den IT-gestützten Arbeitsplatz zentral: Ein Arbeitsplatz muss adressiert, angebunden und abgesichert werden. Besonders rechenintensiv sind IPv4-Subnetting und die Zuordnung von Protokollen zu Schichten.',
+  sicherheit:
+    'Die AP1 verlangt ausdrücklich, einen Arbeitsplatz unter Beachtung von Datenschutz und IT-Sicherheit einzurichten. Typisch sind Schutzziele, Schutzbedarf nach BSI, Backup-Strategien, Verschlüsselung und technisch-organisatorische Maßnahmen.',
+  hardware:
+    'Hardware auswählen und begründen ist eine Kernkompetenz der AP1. Dazu gehören Leistungsdaten, Schnittstellen, Speicher und RAID ebenso wie Berechnungen zu Energieverbrauch, Speicherbedarf und Übertragungsdauer.',
+};
+---
+
+<BaseLayout
+  title={`${area.title} – AP1 Themen`}
+  description={`${area.description} Lernkapitel, Erklärungen und Übungsaufgaben für die AP1.`.slice(0, 165)}
+  breadcrumbs={[
+    { label: 'Themen', href: '/themen' },
+    { label: area.navTitle, href: `/themen/${area.id}` },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Themenbereich</p>
+      <h1>{area.title}</h1>
+      <p class="lead">{intro[area.id] ?? area.description}</p>
+      <p class="mono faint stats">{lessons.length} Kapitel · {areaTopics.length} Themen · {areaTaskCount} Übungsaufgaben</p>
+    </header>
+
+    {
+      lessons.length > 0 && (
+        <section class="block">
+          <h2>Lernkapitel</h2>
+          <div class="grid grid-2">
+            {lessons.map((l) => (
+              <a class="card" href={`/lernen/${l.id}`}>
+                <h3>{l.data.title}</h3>
+                <p>{l.data.description}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="block">
+      <div class="section-title">
+        <h2>Alle Themen des Bereichs</h2>
+        {areaTaskCount > 0 && <a class="btn" href={`/aufgaben?bereich=${area.id}`}><Icon name="list-checks" /> Aufgaben zu diesem Bereich</a>}
+      </div>
+      <TopicList topics={areaTopics} lessonByTopic={lessonByTopic} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .stats {
+    font-size: 0.8rem;
+    margin-top: var(--space-4);
+  }
+  .block {
+    margin-bottom: var(--space-7);
+  }
+</style>

@@ -1,0 +1,124 @@
+[
+  {
+    "id": "vier-seiten-analyse",
+    "title": "Vier-Seiten-Modell anwenden",
+    "topics": ["kommunikationsmodelle"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ein Anwender ruft im Support an: „Schon wieder ist das WLAN weg! Ich habe gleich eine Videokonferenz mit einem Kunden.“ Ordnen Sie die Deutungen den Seiten einer Nachricht nach Schulz von Thun zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Das WLAN funktioniert gerade nicht.", "right": "Sachinhalt" },
+      { "left": "Ich bin gestresst und habe Angst, vor dem Kunden schlecht dazustehen.", "right": "Selbstoffenbarung" },
+      { "left": "Ihr in der IT bekommt das einfach nicht in den Griff.", "right": "Beziehung" },
+      { "left": "Helfen Sie mir sofort, damit ich die Konferenz halten kann!", "right": "Appell" }
+    ],
+    "explanation": "Sachinhalt = Information, Selbstoffenbarung = was der Sender über sich preisgibt, Beziehung = wie er zum Empfänger steht, Appell = wozu er ihn veranlassen will. Professionell reagiert man vor allem auf Sachinhalt und Appell und nimmt die Selbstoffenbarung ernst („Ich verstehe, dass es eilt.“)."
+  },
+  {
+    "id": "fragetypen-erkennen",
+    "title": "Fragetechniken erkennen",
+    "topics": ["bedarfsanalyse", "kundengespraech"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie den Fragen den Fragetyp zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "„Welche Programme nutzen Sie täglich?“", "right": "offene Frage" },
+      { "left": "„Arbeiten Sie auch im Homeoffice?“", "right": "geschlossene Frage" },
+      { "left": "„Möchten Sie lieber ein 14- oder ein 16-Zoll-Notebook?“", "right": "Alternativfrage" },
+      { "left": "„Habe ich richtig verstanden, dass Sie zwei Monitore benötigen?“", "right": "Kontrollfrage" }
+    ],
+    "explanation": "Offene Fragen beginnen meist mit einem W-Wort und laden zum Erzählen ein. Geschlossene Fragen lassen nur Ja/Nein zu. Alternativfragen bieten eine Auswahl, Kontrollfragen sichern das Verständnis."
+  },
+  {
+    "id": "schutzziele-zuordnen",
+    "title": "Maßnahmen den Schutzzielen zuordnen",
+    "topics": ["schutzziele"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Welches Schutzziel unterstützt die jeweilige Maßnahme in erster Linie?",
+    "type": "match",
+    "pairs": [
+      { "left": "Unterbrechungsfreie Stromversorgung (USV) für den Server", "right": "Verfügbarkeit" },
+      { "left": "Verschlüsselung des Notebooks mit BitLocker", "right": "Vertraulichkeit" },
+      { "left": "Vergleich des SHA-256-Hashwerts nach einem Download", "right": "Integrität" },
+      { "left": "RAID 1 für das Systemlaufwerk", "right": "Verfügbarkeit" }
+    ],
+    "explanation": "USV und RAID halten Systeme bei Strom- bzw. Plattenausfall am Laufen (Verfügbarkeit). Verschlüsselung verhindert unbefugtes Lesen (Vertraulichkeit). Ein Hashvergleich zeigt Veränderungen auf (Integrität)."
+  },
+  {
+    "id": "fat32-dateigroesse",
+    "title": "Datei lässt sich nicht kopieren",
+    "topics": ["dateisysteme"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Anwender möchte eine 6 GB große Videodatei auf einen USB-Stick kopieren. Der Stick hat 28 GB freien Speicher, trotzdem schlägt der Vorgang fehl. Was ist die wahrscheinlichste Ursache?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Der Stick ist mit FAT32 formatiert, das Dateien nur bis 4 GiB unterstützt." },
+      { "id": "b", "text": "USB-Sticks können generell keine Dateien über 4 GB speichern." },
+      { "id": "c", "text": "Die Datei ist zu groß für den freien Speicher." },
+      { "id": "d", "text": "NTFS verhindert das Kopieren auf Wechseldatenträger." }
+    ],
+    "correct": "a",
+    "explanation": "FAT32 begrenzt die Größe einer einzelnen Datei auf 4 GiB (minus 1 Byte). Lösung: den Stick nach Sicherung der Daten mit exFAT (gut für den Austausch zwischen Windows und macOS) oder NTFS formatieren."
+  },
+  {
+    "id": "compiler-interpreter",
+    "title": "Compiler, Interpreter und Fehlerarten",
+    "topics": ["programmiersprachen", "debugging"],
+    "points": 5, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Aussagen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Übersetzt den gesamten Quellcode vor der Ausführung in Maschinencode", "right": "Compiler" },
+      { "left": "Führt den Quellcode zur Laufzeit Anweisung für Anweisung aus", "right": "Interpreter" },
+      { "left": "Es fehlt eine schließende Klammer; das Programm startet nicht.", "right": "Syntaxfehler" },
+      { "left": "Das Programm bricht bei einer Division durch 0 ab.", "right": "Laufzeitfehler" },
+      { "left": "Das Programm läuft, berechnet die Umsatzsteuer aber mit 1,9 statt 0,19.", "right": "logischer Fehler" }
+    ],
+    "explanation": "Syntaxfehler verhindern das Übersetzen bzw. Starten, Laufzeitfehler treten während der Ausführung auf, logische Fehler zeigen sich nur an falschen Ergebnissen."
+  },
+  {
+    "id": "schreibtischtest-schleife",
+    "title": "Schreibtischtest",
+    "topics": ["pseudocode", "kontrollstrukturen"],
+    "points": 4, "difficulty": 2, "origin": "eigen", "operator": "ermitteln",
+    "scenario": "```text\nsumme ← 0\nzaehler ← 0\nFÜR i VON 1 BIS 6\n    WENN i MOD 2 = 0 DANN\n        summe ← summe + i\n        zaehler ← zaehler + 1\n    ENDE WENN\nENDE FÜR\nAUSGABE summe, zaehler\n```",
+    "prompt": "Welche Werte gibt der Algorithmus aus? (`MOD` liefert den Rest der ganzzahligen Division.)",
+    "type": "fields",
+    "fields": [
+      { "id": "s", "label": "summe", "kind": "number", "answer": 12, "tolerance": 0 },
+      { "id": "z", "label": "zaehler", "kind": "number", "answer": 3, "tolerance": 0 }
+    ],
+    "explanation": "Die Bedingung `i MOD 2 = 0` ist für gerade Zahlen wahr: i = 2, 4, 6. summe = 2 + 4 + 6 = **12**, zaehler = **3**."
+  },
+  {
+    "id": "sql-select-drucker",
+    "title": "SQL-Abfrage auswählen",
+    "topics": ["sql-select"],
+    "points": 3, "difficulty": 1, "origin": "eigen", "operator": "auswählen",
+    "scenario": "Tabelle `geraet` mit den Spalten `inventarnr`, `typ`, `hersteller`, `raum`, `anschaffungsjahr`, `preis`.",
+    "prompt": "Welche Abfrage liefert Inventarnummer und Hersteller aller **Drucker im Raum 1.05**, sortiert nach Hersteller?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "`SELECT inventarnr, hersteller FROM geraet WHERE typ = 'Drucker' OR raum = '1.05' ORDER BY hersteller;`" },
+      { "id": "b", "text": "`SELECT inventarnr, hersteller FROM geraet WHERE typ = 'Drucker' AND raum = '1.05' ORDER BY hersteller;`" },
+      { "id": "c", "text": "`SELECT * FROM geraet ORDER BY hersteller WHERE typ = 'Drucker';`" },
+      { "id": "d", "text": "`SELECT inventarnr, hersteller FROM geraet GROUP BY typ = 'Drucker';`" }
+    ],
+    "correct": "b",
+    "explanation": "Beide Bedingungen müssen gleichzeitig gelten → `AND`. `OR` würde alle Drucker und zusätzlich alle Geräte in Raum 1.05 liefern. `ORDER BY` steht nach `WHERE`. `GROUP BY` dient zum Gruppieren für Aggregatfunktionen, nicht zum Filtern."
+  },
+  {
+    "id": "sql-count-group",
+    "title": "Aggregatfunktion mit GROUP BY",
+    "topics": ["sql-select"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "ermitteln",
+    "scenario": "| inventarnr | typ | preis |\n|---|---|---|\n| 1001 | Notebook | 899.00 |\n| 1002 | Monitor | 219.00 |\n| 1003 | Notebook | 949.00 |\n| 1004 | Drucker | 329.00 |\n| 1005 | Notebook | 1099.00 |\n\n```sql\nSELECT typ, COUNT(*) AS anzahl, SUM(preis) AS gesamt\nFROM geraet\nGROUP BY typ;\n```",
+    "prompt": "Welche Werte liefert die Abfrage in der Zeile für den Typ **Notebook**?",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "anzahl", "kind": "number", "answer": 3, "tolerance": 0 },
+      { "id": "g", "label": "gesamt", "kind": "number", "answer": 2947, "tolerance": 0.01 }
+    ],
+    "explanation": "Drei Datensätze haben den Typ Notebook (1001, 1003, 1005). Summe: 899 + 949 + 1.099 = **2.947,00**."
+  }
+]

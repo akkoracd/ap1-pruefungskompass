@@ -1,0 +1,216 @@
+---
+title: SQL-Grundlagen – abfragen, gruppieren, verknüpfen, ändern
+description: SELECT mit WHERE und ORDER BY, Aggregatfunktionen, GROUP BY und HAVING, INNER und LEFT JOIN sowie INSERT, UPDATE, DELETE und CREATE TABLE.
+area: programmierung
+topics: [sql-select, sql-join, sql-dml]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 25
+sources:
+  - title: ISO/IEC 9075 – Database languages SQL
+  - title: SQLite-Dokumentation – SELECT
+    url: https://www.sqlite.org/lang_select.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Die Datenbank aus dem Kapitel [ER-Modell](/lernen/datenbanken-und-erm) ist angelegt – jetzt sollen Fragen beantwortet werden: Welche Geräte kosten mehr als 500 €? Wie viele Monitore gibt es? Wer nutzt welches Notebook? Dafür gibt es **SQL** (Structured Query Language). SQL ist **deklarativ**: Man beschreibt, *welches* Ergebnis man möchte, nicht *wie* die Datenbank es findet.
+
+Alle Beispiele dieses Kapitels laufen auf denselben zwei Tabellen. Die Ergebnisse wurden mit einer echten Datenbank (SQLite) nachgeprüft.
+
+**mitarbeiter**
+
+| ma_id | name | abteilung |
+|---|---|---|
+| 1 | Arslan | Vertrieb |
+| 2 | Becker | IT |
+| 3 | Chen | Vertrieb |
+| 4 | Dietz | Buchhaltung |
+
+**geraet**
+
+| inv_nr | typ | hersteller | preis | ma_id |
+|---|---|---|---|---|
+| 101 | Notebook | Lenovo | 1149.00 | 1 |
+| 102 | Monitor | Dell | 229.00 | 1 |
+| 103 | Notebook | HP | 989.00 | 2 |
+| 104 | Monitor | Dell | 229.00 | 2 |
+| 105 | Monitor | LG | 189.00 | 2 |
+| 106 | Notebook | Lenovo | 1149.00 | 3 |
+| 107 | Drucker | Brother | 319.00 | NULL |
+
+## Grundlagen
+
+### Aufbau einer Abfrage
+
+```sql
+SELECT spalten          -- was soll angezeigt werden?
+FROM tabelle            -- woher?
+WHERE bedingung         -- welche Zeilen?
+GROUP BY spalten        -- wie gruppieren?
+HAVING gruppenbedingung -- welche Gruppen?
+ORDER BY spalten        -- in welcher Reihenfolge?
+```
+
+Die Reihenfolge der Klauseln ist fest. `SELECT` und `FROM` sind Pflicht, alles andere optional.
+
+### Zeilen auswählen und sortieren
+
+```sql
+SELECT typ, hersteller, preis
+FROM geraet
+WHERE preis > 500
+ORDER BY preis DESC;
+```
+
+Ergebnis: Notebook/Lenovo/1149.00 (zweimal) und Notebook/HP/989.00. `DESC` sortiert absteigend, `ASC` (Standard) aufsteigend.
+
+Wichtige Vergleiche in `WHERE`:
+
+| Ausdruck | Bedeutung |
+|---|---|
+| `=`, `<>`, `<`, `>`, `<=`, `>=` | Vergleich (`<>` heißt ungleich) |
+| `AND`, `OR`, `NOT` | Bedingungen verknüpfen |
+| `BETWEEN 200 AND 500` | Bereich einschließlich der Grenzen |
+| `IN ('Dell', 'LG')` | Wert aus einer Liste |
+| `LIKE 'Note%'` | Muster: `%` beliebig viele Zeichen, `_` genau ein Zeichen |
+| `IS NULL`, `IS NOT NULL` | Feld ist leer bzw. nicht leer |
+
+<Callout type="achtung">
+Leere Felder prüft man mit `IS NULL`, **nicht** mit `= NULL`. `WHERE ma_id = NULL` liefert nie einen Treffer. `SELECT COUNT(*) FROM geraet WHERE ma_id IS NULL` ergibt hier 1 (der Drucker).
+</Callout>
+
+## Ausführliche Erklärung
+
+### Aggregatfunktionen und GROUP BY
+
+`COUNT`, `SUM`, `AVG`, `MIN` und `MAX` fassen viele Zeilen zu einem Wert zusammen. Mit `GROUP BY` geschieht das je Gruppe:
+
+```sql
+SELECT typ, COUNT(*) AS anzahl, SUM(preis) AS summe
+FROM geraet
+GROUP BY typ;
+```
+
+| typ | anzahl | summe |
+|---|---|---|
+| Drucker | 1 | 319.00 |
+| Monitor | 3 | 647.00 |
+| Notebook | 3 | 3287.00 |
+
+**Regel:** Jede Spalte im `SELECT`, die nicht in einer Aggregatfunktion steht, muss im `GROUP BY` stehen.
+
+### WHERE oder HAVING?
+
+- `WHERE` filtert **Zeilen vor** dem Gruppieren.
+- `HAVING` filtert **Gruppen nach** dem Gruppieren – nur dort sind Bedingungen auf `COUNT`, `SUM` usw. erlaubt.
+
+```sql
+SELECT typ, COUNT(*) AS anzahl
+FROM geraet
+GROUP BY typ
+HAVING COUNT(*) >= 3;
+```
+
+Ergebnis: Monitor (3) und Notebook (3).
+
+### Tabellen verknüpfen: JOIN
+
+Ein `INNER JOIN` liefert nur Zeilen, die in **beiden** Tabellen einen Partner haben:
+
+```sql
+SELECT m.name, g.typ
+FROM mitarbeiter m
+INNER JOIN geraet g ON g.ma_id = m.ma_id
+WHERE m.abteilung = 'Vertrieb'
+ORDER BY m.name;
+```
+
+Ergebnis: Arslan/Notebook, Arslan/Monitor, Chen/Notebook. `m` und `g` sind **Aliase** – kurze Namen für die Tabellen.
+
+Ein `LEFT JOIN` liefert **alle** Zeilen der linken Tabelle, auch ohne Partner. So findet man z. B. Mitarbeitende ohne Gerät:
+
+```sql
+SELECT m.name, COUNT(g.inv_nr) AS geraete
+FROM mitarbeiter m
+LEFT JOIN geraet g ON g.ma_id = m.ma_id
+GROUP BY m.name
+ORDER BY m.name;
+```
+
+Ergebnis: Arslan 2, Becker 3, Chen 1, **Dietz 0**. Mit `INNER JOIN` würde Dietz fehlen. `COUNT(g.inv_nr)` zählt nur Felder, die nicht `NULL` sind – deshalb 0 statt 1.
+
+### Daten ändern (DML) und Tabellen anlegen (DDL)
+
+```sql
+INSERT INTO geraet (inv_nr, typ, hersteller, preis, ma_id)
+VALUES (108, 'Dockingstation', 'Lenovo', 189.00, 3);
+
+UPDATE geraet SET preis = preis * 0.9 WHERE hersteller = 'Dell';
+
+DELETE FROM geraet WHERE inv_nr = 107;
+
+CREATE TABLE abteilung (
+  abt_nr   INTEGER PRIMARY KEY,
+  abt_name VARCHAR(50) NOT NULL
+);
+```
+
+Nach dem `UPDATE` kosten beide Dell-Monitore 206.10.
+
+<Callout type="achtung">
+`UPDATE` und `DELETE` **ohne `WHERE`** betreffen **alle** Zeilen der Tabelle. In der Praxis vorher mit einem `SELECT` und derselben Bedingung prüfen, welche Zeilen betroffen wären.
+</Callout>
+
+| Gruppe | Befehle | Zweck |
+|---|---|---|
+| DQL (Abfrage) | SELECT | Daten lesen |
+| DML (Manipulation) | INSERT, UPDATE, DELETE | Daten ändern |
+| DDL (Definition) | CREATE, ALTER, DROP | Tabellenstruktur anlegen/ändern |
+| DCL (Rechte) | GRANT, REVOKE | Zugriffsrechte vergeben |
+
+## Praxisbeispiel
+
+Die Buchhaltung möchte wissen, welche Mitarbeitenden Geräte im Wert von mehr als 1.200 € nutzen:
+
+```sql
+SELECT m.name, SUM(g.preis) AS wert
+FROM mitarbeiter m
+JOIN geraet g ON g.ma_id = m.ma_id
+GROUP BY m.name
+HAVING SUM(g.preis) > 1200
+ORDER BY m.name;
+```
+
+Ergebnis: Arslan 1378.00 und Becker 1407.00. Chen (1149.00) liegt darunter. Ohne `HAVING` – nur mit `WHERE preis > 1200` – würde man einzelne Geräte statt Summen je Person filtern und gar keinen Treffer erhalten.
+
+## Prüfungsrelevanz
+
+SQL kam laut [Themen-Radar](/ap1/themen-radar) in mehreren AP1-Prüfungen mit vergleichsweise vielen Punkten vor. Verlangt werden meist Abfragen auf zwei bis drei Tabellen mit `WHERE`, `ORDER BY`, Aggregatfunktionen, `GROUP BY` und `JOIN`, gelegentlich auch `INSERT` oder `UPDATE`. Schreibe SQL-Schlüsselwörter groß und Spaltennamen genau wie vorgegeben.
+
+## Typische Prüfungsfragen
+
+- Erstellen Sie eine SQL-Abfrage, die alle Geräte eines Herstellers absteigend nach Preis ausgibt.
+- Ermitteln Sie die Anzahl der Geräte je Abteilung.
+- Geben Sie alle Mitarbeitenden aus, denen kein Gerät zugeordnet ist.
+- Erhöhen Sie den Preis aller Monitore um 5 %.
+- Erläutern Sie den Unterschied zwischen WHERE und HAVING.
+
+## Häufige Fehler
+
+- **Aggregat in WHERE:** `WHERE COUNT(*) > 2` ist ungültig – dafür gibt es `HAVING`.
+- **Fehlende GROUP-BY-Spalte:** Nicht aggregierte Spalten im SELECT müssen gruppiert werden.
+- **JOIN ohne ON-Bedingung** erzeugt jede Kombination beider Tabellen (kartesisches Produkt).
+- **Texte ohne Hochkommas:** `WHERE typ = Monitor` statt `'Monitor'`.
+- **`= NULL` statt `IS NULL`.**
+- **UPDATE/DELETE ohne WHERE.**
+
+## Zusammenfassung
+
+- Reihenfolge: SELECT – FROM – WHERE – GROUP BY – HAVING – ORDER BY.
+- WHERE filtert Zeilen, HAVING filtert Gruppen.
+- INNER JOIN: nur Zeilen mit Partner; LEFT JOIN: alle Zeilen der linken Tabelle.
+- INSERT, UPDATE, DELETE ändern Daten; CREATE TABLE legt Strukturen an.

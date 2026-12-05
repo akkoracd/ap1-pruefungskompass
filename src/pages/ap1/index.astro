@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { berufe, catalog, tracks, topics } from '../../lib/data';
+
+const ap1 = tracks.find((t) => t.id === 'ap1')!;
+const upcoming = tracks.filter((t) => !t.active);
+const katalogEntries = Object.entries(catalog.katalog);
+const countFor = (k: string) => topics.filter((t) => t.katalog === k).length;
+---
+
+<BaseLayout
+  title="AP1 Fachinformatiker – Aufbau, Inhalte und Bewertung"
+  description="Was wird in der AP1 (Abschlussprüfung Teil 1) der IT-Berufe geprüft? Dauer, Gewichtung, Prüfungsbereich, Inhalte nach Prüfungskatalog und Notenschlüssel."
+  breadcrumbs={[{ label: 'AP1-Übersicht', href: '/ap1' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Prüfungsüberblick</p>
+      <h1>AP1: Einrichten eines IT-gestützten Arbeitsplatzes</h1>
+      <p class="lead">
+        Teil 1 der gestreckten Abschlussprüfung findet etwa nach 18 Monaten Ausbildung statt und ist für alle IT-Berufe identisch.
+        Hier steht, was du wissen musst – mit Quellenangaben.
+      </p>
+    </header>
+
+    <div class="two-col">
+      <section>
+        <h2>Eckdaten</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th scope="row">Prüfungsbereich</th><td>{ap1.pruefungsbereich}</td></tr>
+              <tr><th scope="row">Form</th><td>{ap1.form}</td></tr>
+              <tr><th scope="row">Dauer</th><td>{ap1.dauerMinuten} Minuten</td></tr>
+              <tr><th scope="row">Gewichtung</th><td>{ap1.gewichtung}</td></tr>
+              <tr><th scope="row">Zeitpunkt</th><td>{ap1.zeitpunkt}</td></tr>
+              <tr><th scope="row">Erstmals</th><td>{ap1.seit} (nach der Neuordnung der IT-Berufe zum 1. August 2020)</td></tr>
+              <tr><th scope="row">Bewertung</th><td>100-Punkte-Schlüssel der IHK; Teil 1 kann allein nicht „bestanden“ oder „nicht bestanden“ werden, das Ergebnis fließt in das Gesamtergebnis ein.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Was der Prüfling nachweisen soll</h2>
+        <p>Laut § 9 der Fachinformatiker-Ausbildungsverordnung (FIAusbV) soll der Prüfling zeigen, dass er</p>
+        <ol class="req">
+          <li>Kundenbedarfe zielgruppengerecht ermitteln,</li>
+          <li>Hard- und Software auswählen und ihre Beschaffung einleiten,</li>
+          <li>einen IT-Arbeitsplatz unter Beachtung von Datenschutz, IT-Sicherheit und Qualitätssicherung einrichten und prüfen,</li>
+          <li>Kundinnen und Kunden in die Nutzung des Arbeitsplatzes einweisen und</li>
+          <li>die Leistungserbringung kontrollieren und protokollieren kann.</li>
+        </ol>
+        <p class="faint small">Sinngemäße Wiedergabe. Wortlaut: <a href="https://www.gesetze-im-internet.de/fiausbv/__9.html" rel="noopener">§ 9 FIAusbV</a>.</p>
+
+        <h2>Notenschlüssel der IHK</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Punkte</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">100 – 92</td><td>1 · sehr gut</td></tr>
+              <tr><td class="mono">unter 92 – 81</td><td>2 · gut</td></tr>
+              <tr><td class="mono">unter 81 – 67</td><td>3 · befriedigend</td></tr>
+              <tr><td class="mono">unter 67 – 50</td><td>4 · ausreichend</td></tr>
+              <tr><td class="mono">unter 50 – 30</td><td>5 · mangelhaft</td></tr>
+              <tr><td class="mono">unter 30 – 0</td><td>6 · ungenügend</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="notice info">
+          <Icon name="info" />
+          <div>
+            <p><strong>Wichtig zur Wirtschafts- und Sozialkunde:</strong> WiSo ist ein eigener Prüfungsbereich in <em>Teil 2</em> (60 Minuten).
+            In der AP1 kommen kaufmännische Inhalte trotzdem vor – etwa Angebotsvergleich, Nutzwertanalyse, Kosten und Verträge.
+            Themen mit reinem WiSo-Schwerpunkt sind im Katalog als „WiSo · AP2“ markiert.</p>
+          </div>
+        </div>
+        <div class="notice">
+          <Icon name="triangle-alert" />
+          <div>
+            <p><strong>Baden-Württemberg:</strong> Dort werden seit 2022 eigene Aufgabensätze eingesetzt. Die Inhalte entsprechen derselben Ausbildungsordnung, Aufbau und Aufgabenformen können sich unterscheiden.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Gleiche AP1 für alle IT-Berufe</h3>
+          <ul class="berufe">{berufe.map((b) => <li>{b.name}</li>)}</ul>
+        </div>
+        <div class="card">
+          <h3>In Vorbereitung</h3>
+          <p>Die Plattform ist für weitere Prüfungen angelegt:</p>
+          <ul class="berufe">{upcoming.map((t) => <li>{t.name}</li>)}</ul>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <a class="radar-teaser" href="/ap1/themen-radar">
+        <span class="rt-icon"><Icon name="radar" size={22} /></span>
+        <span>
+          <strong>Themen-Radar:</strong> Welche Themen kamen in den bisherigen AP1-Prüfungen am häufigsten vor, welche brachten die meisten Punkte – und welche Kapitel
+          solltest du als Nächstes lernen?
+          <span class="faint"> Grundlage: externe Auswertung von 11 Prüfungen (Herbst 2021 bis Herbst 2026).</span>
+        </span>
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </section>
+
+    <section class="section">
+      <div class="section-title"><h2>Inhalte nach Prüfungskatalog</h2></div>
+      <p class="muted narrow">
+        Die ZPA Nord-West gibt einen Prüfungskatalog heraus, der die prüfungsrelevanten Inhalte gliedert (erhältlich über den u-form Verlag;
+        laut Verlag Europa-Lehrmittel wurden die Kataloge im Dezember 2024 aktualisiert). Die folgenden Überschriften folgen einem öffentlich verfügbaren Auszug. Unser Themenkatalog ordnet jedes Thema einem dieser Bereiche zu.
+      </p>
+      <div class="grid grid-2 katalog">
+        {
+          katalogEntries.map(([k, title]) => (
+            <a class="kat" href={`/themen?katalog=${k}`}>
+              <span class="kat-title">{title}</span>
+              <span class="mono faint">{countFor(k)} Themen</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="sources">
+      <h2>Quellen</h2>
+      <ul>
+        <li><a href="https://www.gesetze-im-internet.de/fiausbv/" rel="noopener">Verordnung über die Berufsausbildung zum Fachinformatiker und zur Fachinformatikerin (FIAusbV), §§ 7–9</a></li>
+        <li><a href="https://www.ihk.de/rheinhessen/aus-und-weiterbildung/ausbildung/pruefungen/pruefung-it-berufe-4853376" rel="noopener">IHK Rheinhessen: Prüfung IT-Berufe (erste AP1 am 29.09.2021, identische Aufgaben für alle IT-Berufe)</a></li>
+        <li><a href="https://www.ihk.de/schwaben/produktmarken/meine-pruefung/ausbildungspruefungen/pruefungen-a-z/fachinformatiker-ab-2020-5113338" rel="noopener">IHK Schwaben: Fachinformatiker ab 2020 (90 Minuten, 20 %)</a></li>
+        <li><a href="https://www.ihk.de/pfalz/produktmarken/ausbildung/zwischen-und-abschlusspruefungen/notenschluessel-1281290" rel="noopener">IHK Pfalz: Notenschlüssel für IHK-Abschlussprüfungen</a></li>
+        <li><a href="https://www.ihk.de/ulm/hauptnavigation/ausbildungsbetriebe-azubis/beratung-und-infos/infos-fuer-ausbildungsbetriebe/pruefungsinhalte-und-ansprechpartner-berufe-a-z-/fachinformatiker-6955832" rel="noopener">IHK Ulm: eigene Aufgabensätze in Baden-Württemberg seit Sommer 2022</a></li>
+        <li><a href="https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/moegliche-themen-von-teil-1-der-gestreckten-abschlusspruefung-gap-in-den-it-berufen/" rel="noopener">IT-Berufe-Podcast (Stefan Macke): Mögliche Themen von Teil 1 der GAP (externe Gliederung, Stand 16.10.2026)</a></li>
+        <li><a href="https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/themen-der-schriftlichen-ihk-pruefungen-der-it-berufe/#ap1_themen_punkte" rel="noopener">IT-Berufe-Podcast: Themen der schriftlichen IHK-Prüfungen – AP1 (externe Auswertung von 11 Prüfungen)</a></li>
+        <li><a href="https://herr-nm.github.io/MMBbS_KIT_PVAP1/material/00_ihk_ap1_pruefungskatalog_auszug_mindmap.pdf" rel="noopener">Mindmap „IHK AP1 Prüfungskatalog (Auszug)“, MMBbS Hannover</a></li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .radar-teaser {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-l);
+    background: var(--accent-soft);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .radar-teaser:hover {
+    border-color: var(--accent);
+  }
+  .rt-icon {
+    color: var(--accent);
+    flex: none;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+  .two-col h2 {
+    margin-top: var(--space-6);
+  }
+  .two-col h2:first-child {
+    margin-top: 0;
+  }
+  .req {
+    padding-left: 1.3rem;
+  }
+  .small {
+    font-size: 0.8rem;
+  }
+  .side {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .berufe {
+    margin: var(--space-3) 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .narrow {
+    max-width: 48rem;
+  }
+  .katalog {
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+  }
+  .kat {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .kat:hover {
+    background: var(--surface-2);
+  }
+  .kat .mono {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .sources ul {
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+  }
+  @media (max-width: 900px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const types = [
+  { id: 'kapitel', label: 'Kapitel' },
+  { id: 'thema', label: 'Themen' },
+  { id: 'aufgabe', label: 'Aufgaben' },
+  { id: 'glossar', label: 'Glossar' },
+  { id: 'abkuerzung', label: 'Abkürzungen' },
+  { id: 'formel', label: 'Formeln' },
+  { id: 'port', label: 'Ports' },
+];
+---
+
+<BaseLayout title="Suche" description="Alle Lerninhalte durchsuchen: Kapitel, Themen, Aufgaben, Glossar, Abkürzungen, Formeln und Ports." breadcrumbs={[{ label: 'Suche', href: '/suche' }]} noindex>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Suche</p>
+      <h1>Alle Inhalte durchsuchen</h1>
+    </header>
+    <form id="s-form" role="search" onsubmit="return false">
+      <div class="field">
+        <label for="s-q">Suchbegriff</label>
+        <input id="s-q" type="search" name="q" placeholder="z. B. Broadcast, DSGVO, RAID 5, 443, Nutzwert" autocomplete="off" autofocus />
+      </div>
+      <div class="chip-row type-filter" role="group" aria-label="Inhaltstyp">
+        <button type="button" class="chip" data-type="" aria-pressed="true">Alle</button>
+        {types.map((t) => <button type="button" class="chip" data-type={t.id} aria-pressed="false">{t.label}</button>)}
+      </div>
+    </form>
+    <p class="muted small" id="s-info" aria-live="polite"></p>
+    <ol id="s-results" class="results"></ol>
+  </div>
+</BaseLayout>
+
+<script>
+  import { search, tokenize, type SearchDoc, type SearchType } from '../lib/search';
+  const label: Record<SearchType, string> = { kapitel: 'Kapitel', thema: 'Thema', aufgabe: 'Aufgabe', glossar: 'Glossar', abkuerzung: 'Abkürzung', formel: 'Formel', port: 'Port', seite: 'Seite' };
+  const q = document.getElementById('s-q') as HTMLInputElement;
+  const info = document.getElementById('s-info')!;
+  const list = document.getElementById('s-results')!;
+  let docs: SearchDoc[] | null = null;
+  let type = '';
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  function mark(text: string, tokens: string[]) {
+    let out = esc(text);
+    for (const t of tokens.filter((x) => x.length >= 3)) {
+      const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      out = out.replace(re, '<mark>$1</mark>');
+    }
+    return out;
+  }
+  async function load() {
+    if (!docs) docs = (await (await fetch('/suchindex.json')).json()) as SearchDoc[];
+    return docs;
+  }
+  async function run() {
+    const term = q.value.trim();
+    const url = new URL(location.href);
+    term ? url.searchParams.set('q', term) : url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    if (!term) {
+      info.textContent = 'Tipp: Mehrere Wörter werden kombiniert, Wortanfänge genügen („subnetz broad“).';
+      list.innerHTML = '';
+      return;
+    }
+    const all = await load();
+    const hits = search(all, term, { types: type ? [type as SearchType] : undefined, limit: 60 });
+    const tokens = tokenize(term);
+    info.textContent = hits.length ? `${hits.length}${hits.length === 60 ? '+' : ''} Treffer` : 'Keine Treffer. Versuche einen kürzeren oder anderen Begriff.';
+    list.innerHTML = hits
+      .map(
+        (h) => `<li class="hit"><a href="${h.doc.url}"><span class="badge">${label[h.doc.type]}</span> <span class="h-title">${mark(h.doc.title, tokens)}</span></a>${
+          h.doc.meta ? `<span class="h-meta">${esc(h.doc.meta)}</span>` : ''
+        }<p class="h-snip">${mark(h.snippet, tokens)}</p></li>`,
+      )
+      .join('');
+  }
+  let timer: number | undefined;
+  q.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(run, 120);
+  });
+  document.querySelectorAll<HTMLButtonElement>('.type-filter .chip').forEach((b) =>
+    b.addEventListener('click', () => {
+      type = b.dataset.type ?? '';
+      document.querySelectorAll('.type-filter .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      run();
+    }),
+  );
+  q.value = new URLSearchParams(location.search).get('q') ?? '';
+  run();
+</script>
+
+<style>
+  .narrow {
+    max-width: 50rem;
+  }
+  .type-filter {
+    margin: var(--space-3) 0 var(--space-4);
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+  .results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .results :global(.hit) {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .results :global(.hit a) {
+    text-decoration: none;
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .results :global(.h-title) {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .results :global(.hit a:hover .h-title) {
+    color: var(--accent);
+  }
+  .results :global(.h-meta) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    margin-top: 0.2rem;
+  }
+  .results :global(.h-snip) {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0.35rem 0 0;
+  }
+  .results :global(mark) {
+    background: var(--amber-soft);
+    color: var(--text);
+    border-radius: 2px;
+    padding: 0 0.1em;
+  }
+</style>

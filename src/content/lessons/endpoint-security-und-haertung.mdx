@@ -1,0 +1,128 @@
+---
+title: Endpoint-Security, Systemhärtung und Logging
+description: Endgeräte absichern – Virenschutz und EDR, Patch-Management, Festplattenverschlüsselung, Härtung nach dem Minimalprinzip, Security by Design sowie Protokollierung.
+area: sicherheit
+topics: [endpoint-security, security-by-design, updates]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 45
+sources:
+  - title: BSI IT-Grundschutz-Kompendium – Baustein SYS.2.1 Allgemeiner Client
+    url: https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/IT-Grundschutz-Kompendium/it-grundschutz-kompendium_node.html
+  - title: BSI IT-Grundschutz-Kompendium – Baustein OPS.1.1.5 Protokollierung
+  - title: Verordnung (EU) 2016/679 (DSGVO), Art. 25 Datenschutz durch Technikgestaltung und datenschutzfreundliche Voreinstellungen
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Ein Vertriebsmitarbeiter verliert sein Notebook im Zug. Darauf: Kundendaten, gespeicherte VPN-Zugänge, ein drei Monate alter Patchstand. Ob daraus ein meldepflichtiger Datenschutzvorfall wird, entscheidet sich **vorher** – durch die Absicherung des Endgeräts. **Endpoint-Security** umfasst alle Maßnahmen, die Clients, Notebooks, Smartphones und Server direkt schützen. In der AP1 war „Endpoint-Security“ laut externer Auswertung in fünf von elf Prüfungen vertreten, dazu Härtung und Logging.
+
+## Grundlagen
+
+### Bausteine der Endpoint-Security
+
+| Maßnahme | Schützt vor | Beispiel |
+|---|---|---|
+| **Virenschutz / EDR** | Schadsoftware, verdächtiges Verhalten | Microsoft Defender, EDR-Lösung mit zentraler Konsole |
+| **Patch-Management** | Ausnutzen bekannter Sicherheitslücken | Updates für Betriebssystem, Browser, Office, Firmware zentral verteilen |
+| **Festplattenverschlüsselung** | Datenabfluss bei Verlust oder Diebstahl | BitLocker mit TPM und PIN, FileVault, LUKS |
+| **Host-Firewall** | unerwünschte eingehende Verbindungen | Windows-Firewall per Gruppenrichtlinie |
+| **Gerätekontrolle** | Datenabfluss und Schadsoftware über USB | USB-Speicher sperren oder nur verschlüsselte Sticks zulassen |
+| **Rechtekonzept** | Ausbreitung von Schadsoftware | Arbeit ohne Administratorrechte |
+| **Mobile Device Management (MDM)** | Verlust, unsichere Konfiguration | Fernsperrung und -löschung, Vorgaben für PIN und Verschlüsselung |
+| **Sichere Anmeldung** | Kontoübernahme | [MFA](/lernen/authentifizierung-mfa-passwoerter), Bildschirmsperre nach Inaktivität |
+
+**EDR** (Endpoint Detection and Response) geht über klassische Signaturerkennung hinaus: Es beobachtet Prozesse, Netzwerkverbindungen und Dateizugriffe, meldet Auffälligkeiten an eine zentrale Konsole und kann ein Gerät automatisch isolieren.
+
+### Härtung: das Minimalprinzip
+
+**Härtung** heißt: die Angriffsfläche eines Systems verkleinern. Alles, was nicht gebraucht wird, wird entfernt oder abgeschaltet.
+
+- nicht benötigte **Dienste, Programme und Funktionen** deinstallieren oder deaktivieren
+- **Standardpasswörter** ändern, Standardkonten (z. B. Gast) deaktivieren
+- nur benötigte **Ports** öffnen
+- **minimale Rechte** (Least Privilege): Benutzer ohne Adminrechte, getrennte Administrationskonten
+- unsichere Protokolle abschalten (SMBv1, Telnet, TLS 1.0/1.1)
+- **Makros** aus dem Internet blockieren, Ausführung aus Download-Ordnern einschränken
+- BIOS/UEFI mit Passwort, **Secure Boot** aktiv, Booten von USB gesperrt
+
+<Callout type="merke">
+Härtung folgt dem Grundsatz **„So viel wie nötig, so wenig wie möglich“**. Jeder nicht benötigte Dienst ist eine mögliche Schwachstelle, die gepatcht und überwacht werden muss.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Patch-Management als Prozess
+
+1. **Inventar:** Welche Geräte, Betriebssysteme und Programme gibt es?
+2. **Informieren:** Herstellerhinweise und Warnungen (z. B. BSI-Warnmeldungen) verfolgen.
+3. **Bewerten:** Wie kritisch ist die Lücke, wird sie bereits ausgenutzt?
+4. **Testen:** Update zuerst auf einer Pilotgruppe einspielen.
+5. **Verteilen:** zentral, zeitnah, mit Neustart-Planung.
+6. **Kontrollieren:** Erfolg prüfen, nicht aktualisierte Geräte nachziehen.
+
+Systeme, für die der Hersteller keine Updates mehr liefert (**End of Life**), müssen ersetzt oder stark isoliert werden.
+
+### Security by Design und by Default
+
+- **Security by Design:** Sicherheit wird von Anfang an in Planung und Entwicklung berücksichtigt, nicht nachträglich angebaut (z. B. Verschlüsselung und Rechtekonzept schon im Pflichtenheft).
+- **Security by Default:** Die **Werkseinstellungen** sind bereits sicher – Fernzugriff ab Werk aus, individuelles Startpasswort statt „admin/admin“.
+- Das Datenschutzpendant steht in **Art. 25 DSGVO**: Datenschutz durch Technikgestaltung und durch datenschutzfreundliche Voreinstellungen.
+
+### Logging: Protokollierung
+
+Ohne Protokolle lässt sich ein Angriff weder erkennen noch aufklären.
+
+| Was protokollieren? | Beispiele |
+|---|---|
+| Anmeldungen | erfolgreiche und fehlgeschlagene Logins, Sperrungen |
+| Rechteänderungen | neue Administratoren, geänderte Gruppen |
+| Sicherheitssoftware | Virenfunde, deaktivierter Schutz |
+| Systemereignisse | Dienststarts, Updates, Neustarts |
+| Netzwerk | blockierte Verbindungen der Firewall, VPN-Anmeldungen |
+
+Regeln für gute Protokollierung:
+
+- **Zentral sammeln** (Syslog-Server oder SIEM – Security Information and Event Management), damit ein Angreifer die Spuren nicht lokal löschen kann.
+- **Zeit synchronisieren** (NTP), sonst lassen sich Ereignisse verschiedener Systeme nicht in Reihenfolge bringen.
+- **Auswerten** – Protokolle, die niemand liest, schützen nicht. Alarme für kritische Ereignisse einrichten.
+- **Datenschutz beachten:** Protokolle enthalten personenbezogene Daten. Zweck festlegen, Zugriff beschränken, Löschfristen definieren; bei Leistungs- und Verhaltenskontrolle ist der Betriebsrat zu beteiligen.
+
+### Einordnung: technische und organisatorische Maßnahmen
+
+Viele Maßnahmen dieses Kapitels sind **technische** Maßnahmen. Sie wirken nur zusammen mit **organisatorischen** (Richtlinie zur Gerätenutzung, Meldeweg bei Verlust) und **personellen** Maßnahmen (Schulung zu Phishing und Umgang mit Geräten unterwegs). Zusammen heißen sie in der DSGVO **TOM** (Art. 32).
+
+## Praxisbeispiel
+
+Für das verlorene Notebook gilt: BitLocker mit TPM und PIN war aktiv, also sind die Daten ohne PIN nicht lesbar. Über das MDM wird das Gerät gesperrt und zur Löschung markiert, die VPN-Zertifikate des Geräts werden widerrufen, das Kennwort des Nutzers wird zurückgesetzt. Im Protokoll des VPN-Gateways ist zu sehen, dass seit dem Verlust keine Anmeldung mit dem Gerät stattfand. Die Datenschutzbeauftragte dokumentiert den Vorfall; wegen der Verschlüsselung ist voraussichtlich kein Risiko für Betroffene zu erwarten.
+
+## Prüfungsrelevanz
+
+Endpoint-Security kam laut [Themen-Radar](/ap1/themen-radar) in fünf der elf ausgewerteten Prüfungen vor, Härtung und Logging je einmal. Gefragt wird meist nach konkreten Maßnahmen für ein beschriebenes Szenario (Homeoffice, Außendienst, Kundenrechner) mit kurzer Begründung.
+
+## Typische Prüfungsfragen
+
+- Nennen Sie vier Maßnahmen zur Absicherung der Notebooks im Außendienst.
+- Erläutern Sie den Begriff Härtung an zwei Beispielen.
+- Begründen Sie, warum Protokolle zentral gespeichert werden sollten.
+- Unterscheiden Sie Security by Design und Security by Default.
+- Beschreiben Sie den Ablauf des Patch-Managements.
+
+## Häufige Fehler
+
+- **Nur „Virenschutz installieren“** nennen – das ist eine Maßnahme von vielen.
+- **Maßnahmen ohne Bezug zum Szenario** aufzählen (für ein verlorenes Notebook hilft vor allem Verschlüsselung).
+- **Härtung mit Verschlüsselung gleichsetzen.**
+- **Logging ohne Datenschutz** planen.
+- **Updates ohne Test** auf alle Geräte gleichzeitig verteilen.
+
+## Zusammenfassung
+
+- Endpoint-Security: Virenschutz/EDR, Patches, Verschlüsselung, Host-Firewall, Gerätekontrolle, minimale Rechte, MDM, MFA.
+- Härtung: Angriffsfläche verkleinern – Unnötiges entfernen, Standardpasswörter ändern, unsichere Protokolle abschalten.
+- Security by Design: von Anfang an mitdenken. Security by Default: sichere Werkseinstellungen.
+- Logging: zentral, zeitsynchron, ausgewertet und datenschutzkonform.

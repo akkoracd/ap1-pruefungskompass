@@ -1,0 +1,162 @@
+---
+title: Schreibtischtest und Grundalgorithmen
+description: Algorithmen Schritt für Schritt von Hand ausführen und die Wertetabelle führen – an Summe, Zähler, Maximum, linearer Suche und Bubblesort.
+area: programmierung
+topics: [schreibtischtest, algorithmen, kontrollstrukturen]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 15
+sources:
+  - title: Knuth, D. E. – The Art of Computer Programming, Vol. 3 (Sorting and Searching)
+  - title: Ottmann, T.; Widmayer, P. – Algorithmen und Datenstrukturen
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Ein Kollege hat ein kurzes Skript geschrieben, das aus einer Liste von Messwerten den größten Wert ermitteln soll – doch manchmal kommt ein falsches Ergebnis heraus. Bevor man den Debugger startet, hilft ein **Schreibtischtest**: Man spielt den Algorithmus mit Papier und Stift durch und notiert nach jedem Schritt die Werte aller Variablen in einer Tabelle. So sieht man genau, wo das Programm etwas anderes tut als gedacht.
+
+In der AP1 gehört der Schreibtischtest laut [Themen-Radar](/ap1/themen-radar) zu den punktstärksten Einzelthemen. Gegeben ist meist Pseudocode, ein Struktogramm oder ein kurzer Codeausschnitt; gesucht sind die Variablenwerte nach jedem Durchlauf oder die Ausgabe.
+
+## Grundlagen
+
+### So führst du einen Schreibtischtest
+
+1. **Variablen sammeln:** Für jede Variable eine Spalte, dazu eine Spalte für Bedingungen und Ausgaben.
+2. **Startwerte** in die erste Zeile eintragen.
+3. **Anweisung für Anweisung** ausführen. Jede Wertänderung bekommt eine neue Zeile (oder je Schleifendurchlauf eine Zeile – je nach Aufgabenstellung).
+4. **Bedingungen ausrechnen** und das Ergebnis (wahr/falsch) notieren, bevor du verzweigst.
+5. Am Ende die **Ausgabe** ablesen und prüfen, ob sie zur Aufgabe passt.
+
+<Callout type="merke">
+Eine Zuweisung `x ← x + 1` liest **zuerst** den alten Wert und schreibt **dann** den neuen. Notiere deshalb nie zwei Werte gleichzeitig, sondern genau in der Reihenfolge der Anweisungen.
+</Callout>
+
+### Bausteine fast aller Prüfungsalgorithmen
+
+| Muster | Idee | Typische Variable |
+|---|---|---|
+| **Summieren** | Startwert 0, in der Schleife addieren | `summe ← summe + wert` |
+| **Zählen** | Startwert 0, bei erfüllter Bedingung +1 | `anzahl ← anzahl + 1` |
+| **Maximum/Minimum** | Startwert = erstes Element, dann vergleichen | `WENN wert > max DANN max ← wert` |
+| **Lineare Suche** | Element für Element vergleichen, bei Treffer abbrechen | `gefunden ← wahr` |
+| **Tauschen** | Hilfsvariable nötig | `tmp ← a; a ← b; b ← tmp` |
+
+## Ausführliche Erklärung
+
+### Beispiel 1: Summe der ungeraden Zahlen
+
+```text
+summe ← 0
+i ← 1
+SOLANGE i <= 5
+    WENN i MOD 2 = 1 DANN
+        summe ← summe + i
+    ENDE WENN
+    i ← i + 1
+ENDE SOLANGE
+AUSGABE summe
+```
+
+`MOD` liefert den Rest der Division: `5 MOD 2 = 1`, also ist 5 ungerade.
+
+| Durchlauf | i (Beginn) | i ≤ 5 | i MOD 2 = 1 | summe | i (Ende) |
+|---|---|---|---|---|---|
+| – | 1 | | | 0 | |
+| 1 | 1 | wahr | wahr | 1 | 2 |
+| 2 | 2 | wahr | falsch | 1 | 3 |
+| 3 | 3 | wahr | wahr | 4 | 4 |
+| 4 | 4 | wahr | falsch | 4 | 5 |
+| 5 | 5 | wahr | wahr | 9 | 6 |
+| – | 6 | **falsch** | | 9 | |
+
+Ausgabe: **9** (1 + 3 + 5). Die Schleife läuft fünfmal; die sechste Prüfung der Bedingung beendet sie.
+
+### Beispiel 2: Maximum einer Liste
+
+```text
+zahlen ← [7, 3, 12, 5, 12]
+max ← zahlen[0]
+pos ← 0
+FÜR i ← 1 BIS 4
+    WENN zahlen[i] > max DANN
+        max ← zahlen[i]
+        pos ← i
+    ENDE WENN
+ENDE FÜR
+AUSGABE max, pos
+```
+
+| i | zahlen[i] | zahlen[i] > max | max | pos |
+|---|---|---|---|---|
+| – | | | 7 | 0 |
+| 1 | 3 | falsch | 7 | 0 |
+| 2 | 12 | wahr | 12 | 2 |
+| 3 | 5 | falsch | 12 | 2 |
+| 4 | 12 | **falsch** | 12 | 2 |
+
+Ausgabe: **12, 2**. Weil mit `>` verglichen wird, bleibt bei gleichen Werten die **erste** Position stehen. Mit `>=` wäre das Ergebnis Position 4 – solche Feinheiten werden gern geprüft.
+
+<Callout type="achtung">
+Achte auf den **Index**: Viele Prüfungen zählen ab 0, manche ab 1. Lies die Aufgabe, bevor du die erste Zeile einträgst. `FÜR i ← 1 BIS 4` schließt die 4 ein.
+</Callout>
+
+### Beispiel 3: Bubblesort
+
+Bubblesort vergleicht benachbarte Elemente und tauscht sie, wenn sie in falscher Reihenfolge stehen. Nach jedem Durchlauf steht das größte noch unsortierte Element am Ende.
+
+```text
+liste ← [5, 2, 8, 1]
+n ← 4
+FÜR durchlauf ← 1 BIS n - 1
+    FÜR j ← 0 BIS n - 1 - durchlauf
+        WENN liste[j] > liste[j + 1] DANN
+            tausche liste[j] und liste[j + 1]
+        ENDE WENN
+    ENDE FÜR
+ENDE FÜR
+```
+
+| Durchlauf | Vergleiche | Liste danach | Tausche |
+|---|---|---|---|
+| 1 | 5↔2 ja, 5↔8 nein, 8↔1 ja | [2, 5, 1, 8] | 2 |
+| 2 | 2↔5 nein, 5↔1 ja | [2, 1, 5, 8] | 1 |
+| 3 | 2↔1 ja | [1, 2, 5, 8] | 1 |
+
+Insgesamt 6 Vergleiche und 4 Tausche. Im schlechtesten Fall braucht Bubblesort bei n Elementen n·(n−1)/2 Vergleiche – das wächst quadratisch. Für große Datenmengen gibt es schnellere Verfahren (z. B. Quicksort, Mergesort); in der AP1 geht es um das Nachvollziehen.
+
+### Lineare Suche und Aufwand
+
+Die lineare Suche prüft ein Element nach dem anderen. Im ungünstigsten Fall sind **n** Vergleiche nötig. Ist die Liste sortiert, kann die **binäre Suche** in jedem Schritt die Hälfte ausschließen und braucht nur etwa log₂(n) Vergleiche – bei 1.000 Elementen höchstens 10.
+
+## Praxisbeispiel
+
+Das Skript des Kollegen sah so aus: `max ← 0`, danach Vergleich aller Werte. Der Schreibtischtest mit den Messwerten `[-4, -2, -9]` zeigt das Problem: Keine Zahl ist größer als 0, die Ausgabe lautet 0 – ein Wert, der gar nicht in der Liste steht. Die Korrektur: `max` mit dem **ersten Element** der Liste beginnen lassen, nicht mit einer festen Zahl.
+
+## Prüfungsrelevanz
+
+Schreibtischtests prüfen, ob du Kontrollstrukturen (Sequenz, Verzweigung, Schleife) sicher lesen kannst. Häufig sind Teilpunkte je Tabellenzeile zu holen – auch wenn ein früher Fehler die späteren Zeilen verfälscht, werden Folgefehler oft wohlwollend bewertet. Übe die Darstellung in einer sauberen Tabelle. Im [IT-Labor](/labor/schreibtischtest) kannst du Wertetabellen ausfüllen und prüfen lassen.
+
+## Typische Prüfungsfragen
+
+- Führen Sie einen Schreibtischtest durch und tragen Sie die Werte der Variablen nach jedem Schleifendurchlauf ein.
+- Geben Sie die Ausgabe des Algorithmus für die Eingabe … an.
+- Der Algorithmus liefert für … ein falsches Ergebnis. Ermitteln Sie die Ursache und korrigieren Sie ihn.
+- Wie oft wird der Schleifenrumpf ausgeführt?
+
+## Häufige Fehler
+
+- **Abbruchbedingung falsch** ausgewertet (`<` statt `<=`).
+- **Zählvariable vergessen** zu erhöhen oder doppelt erhöht.
+- **Startwert des Maximums** auf 0 gesetzt – falsch bei negativen Zahlen.
+- **Index ab 1 statt ab 0** (oder umgekehrt).
+- **Tauschen ohne Hilfsvariable:** `a ← b; b ← a` macht beide gleich.
+
+## Zusammenfassung
+
+- Schreibtischtest = Algorithmus von Hand ausführen, Variablenwerte in einer Tabelle notieren.
+- Bedingungen ausrechnen und notieren, Anweisungen streng nacheinander ausführen.
+- Grundmuster: Summieren, Zählen, Maximum, Suchen, Tauschen.
+- Bubblesort: benachbarte Elemente vergleichen und tauschen; n·(n−1)/2 Vergleiche im schlechtesten Fall.

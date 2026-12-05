@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { abbreviations, topicById } from '../lib/data';
+---
+
+<BaseLayout
+  title="Abkürzungsverzeichnis IT – AP1"
+  description="Die wichtigsten IT-Abkürzungen für die AP1 mit Langform und deutscher Erklärung: DHCP, RAID, SLA, DSGVO, TCO und viele mehr."
+  breadcrumbs={[{ label: 'Abkürzungen', href: '/abkuerzungen' }]}
+>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Nachschlagen</p>
+      <h1>Abkürzungsverzeichnis</h1>
+      <p class="lead">{abbreviations.length} Abkürzungen, die in Prüfungsaufgaben und im IT-Alltag ständig vorkommen.</p>
+    </header>
+    <div class="field search">
+      <label for="ab-q">Filtern</label>
+      <input id="ab-q" type="search" placeholder="Abkürzung oder Begriff" autocomplete="off" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Abkürzung</th><th>Bedeutung</th><th>Thema</th></tr></thead>
+        <tbody>
+          {
+            abbreviations.map((a) => (
+              <tr data-search={`${a.abbr} ${a.long} ${a.de ?? ''}`.toLowerCase()}>
+                <td class="mono abbr">{a.abbr}</td>
+                <td>
+                  {a.long}
+                  {a.de && <span class="de"> – {a.de}</span>}
+                </td>
+                <td>{a.topic ? <a href={`/themen#${a.topic}`}>{topicById(a.topic)?.title}</a> : ''}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById('ab-q') as HTMLInputElement;
+  const apply = () => {
+    const t = q.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('tbody tr').forEach((r) => (r.hidden = !!t && !r.dataset.search!.includes(t)));
+  };
+  q.addEventListener('input', apply);
+  q.value = new URLSearchParams(location.search).get('q') ?? '';
+  apply();
+</script>
+
+<style>
+  .narrow {
+    max-width: 56rem;
+  }
+  .search {
+    margin-bottom: var(--space-4);
+  }
+  .abbr {
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .de {
+    color: var(--text-muted);
+  }
+</style>

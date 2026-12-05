@@ -1,0 +1,2155 @@
+{
+  "$schema_note": "Themenkatalog. relevance: kern = im Prüfungskatalog AP1 (Auszug) genannt, ergaenzend = Hintergrundwissen, wiso = Schwerpunkt der WiSo-Prüfung in AP2.",
+  "katalog": {
+    "PM": "Merkmale und Methoden des Projektmanagements",
+    "MB": "Machbarkeit von Projekten beurteilen",
+    "GP": "Arbeitsaufgaben in Geschäfts- und Leistungsprozessen",
+    "MS": "Marktsituationen bewerten",
+    "BA": "Zielgruppengerechte Bedarfsanalyse",
+    "KB": "Methoden zur Kundenberatung",
+    "IP": "Informationen aufbereiten und präsentieren",
+    "MA": "Marketingaktivitäten unterstützen",
+    "IS": "Marktgängige IT-Systeme kennen und beurteilen",
+    "EB": "Einsatzbereiche für IT-Systeme identifizieren",
+    "LE": "Leistungsfähigkeit und Energieeffizienz von IT-Systemen",
+    "WI": "Wirtschaftlichkeit von IT-Systemen",
+    "SI": "IT-Sicherheit und Datenschutz umsetzen",
+    "QS": "Qualitätssichernde Maßnahmen",
+    "IL": "IT-Lösungen entwickeln, erstellen und betreuen",
+    "PS": "Programmiersprachen kennen und unterscheiden",
+    "PW": "Programmierwerkzeuge kennen und anwenden",
+    "DB": "Grundlagen von Datenbanken",
+    "LA": "Leistungen erbringen und Auftragsabschluss",
+    "VP": "Veränderungsprozesse planen und unterstützen",
+    "LU": "Leistungsübergabe und Einweisungen",
+    "LB": "Leistungserbringung bewerten und dokumentieren"
+  },
+  "areas": [
+    {
+      "id": "hardware",
+      "title": "IT-Systeme und Hardware",
+      "navTitle": "Hardware und Betriebssysteme",
+      "description": "Komponenten, Speicher, Schnittstellen, Virtualisierung und Leistungsberechnungen rund um den IT-Arbeitsplatz.",
+      "icon": "cpu"
+    },
+    {
+      "id": "netzwerk",
+      "title": "Netzwerktechnik",
+      "navTitle": "Netzwerktechnik",
+      "description": "Vom OSI-Modell über IPv4/IPv6 und Subnetting bis zu DNS, DHCP, VLAN und Netzwerkdiagnose.",
+      "icon": "network"
+    },
+    {
+      "id": "sicherheit",
+      "title": "IT-Sicherheit und Datenschutz",
+      "navTitle": "IT-Sicherheit",
+      "description": "Schutzziele, Schutzbedarf nach BSI, Verschlüsselung, Backup, Angriffe und technische wie organisatorische Maßnahmen.",
+      "icon": "shield"
+    },
+    {
+      "id": "software",
+      "title": "Software und Betriebssysteme",
+      "navTitle": "Software und Betriebssysteme",
+      "description": "Windows und Linux administrieren: Dateisysteme, Rechte, Benutzer, Kommandozeile, Lizenzen und Fehlerdiagnose.",
+      "icon": "terminal"
+    },
+    {
+      "id": "service",
+      "title": "IT-Service, Projekte und Qualität",
+      "navTitle": "IT-Service und Arbeitsorganisation",
+      "description": "ITIL-Prozesse, Tickets, SLAs, Projektmanagement mit Netzplan und Gantt sowie Qualitätsmanagement.",
+      "icon": "clipboard-list"
+    },
+    {
+      "id": "wirtschaft",
+      "title": "Wirtschaft und Recht",
+      "navTitle": "Wirtschaft und Sozialkunde",
+      "description": "Angebotsvergleich, Nutzwertanalyse, Kosten, Verträge, Marktformen sowie die WiSo-Grundlagen für Ausbildung und Beruf.",
+      "icon": "scale"
+    },
+    {
+      "id": "kommunikation",
+      "title": "Kommunikation und Kundenorientierung",
+      "navTitle": "Kommunikation",
+      "description": "Bedarfsanalyse, Kommunikationsmodelle, Kundengespräche, Präsentation, Einweisung und Dokumentation.",
+      "icon": "messages-square"
+    },
+    {
+      "id": "programmierung",
+      "title": "Programmierung und Datenbanken",
+      "navTitle": "Programmierung und Datenbanken",
+      "description": "Grundlagen, die AP1 für alle IT-Berufe prüft: Kontrollstrukturen, Pseudocode, UML-Grundlagen und einfache SQL-Abfragen.",
+      "icon": "code"
+    }
+  ],
+  "topics": [
+    {
+      "id": "cpu",
+      "title": "CPU und Prozessorarchitektur",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Kerne, Threads, Takt, Cache und Befehlssatz verstehen und vergleichen."
+    },
+    {
+      "id": "ram-rom",
+      "title": "RAM und ROM",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Flüchtiger und nichtflüchtiger Speicher, DDR-Generationen, ECC."
+    },
+    {
+      "id": "hdd-ssd",
+      "title": "HDD und SSD",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Funktionsweise, Kennwerte, SATA, NVMe und Einsatzentscheidungen."
+    },
+    {
+      "id": "mainboard",
+      "title": "Mainboards und Chipsatz",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Formfaktoren, Sockel, Steckplätze und Anschlüsse."
+    },
+    {
+      "id": "netzteil",
+      "title": "Netzteile",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Leistung, Wirkungsgrad, 80-PLUS und Dimensionierung."
+    },
+    {
+      "id": "grafikkarte",
+      "title": "Grafikkarten",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Onboard vs. dediziert, VRAM und Anschlüsse."
+    },
+    {
+      "id": "bios-uefi",
+      "title": "BIOS und UEFI",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Firmware, Secure Boot, MBR und GPT."
+    },
+    {
+      "id": "raid",
+      "title": "RAID",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "RAID 0, 1, 5, 6 und 10: Nutzkapazität, Ausfallsicherheit, Leistung."
+    },
+    {
+      "id": "nas-san",
+      "title": "NAS und SAN",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Dateibasierter vs. blockbasierter Netzwerkspeicher."
+    },
+    {
+      "id": "server-client",
+      "title": "Server und Clients",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Rollen, Geräteklassen und typische Serverdienste."
+    },
+    {
+      "id": "peripherie",
+      "title": "Peripheriegeräte",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Monitore, Eingabegeräte, Dockingstationen, Ergonomie."
+    },
+    {
+      "id": "schnittstellen",
+      "title": "Schnittstellen und Anschlüsse",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "USB, Thunderbolt, HDMI, DisplayPort und ihre Datenraten."
+    },
+    {
+      "id": "drucker-scanner",
+      "title": "Drucker und Scanner",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "ergaenzend",
+      "summary": "Druckverfahren, Folgekosten und Auflösung."
+    },
+    {
+      "id": "virtualisierung",
+      "title": "Virtualisierung",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Hypervisor Typ 1 und 2, VMs, Container."
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud Computing",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "IaaS, PaaS, SaaS und Bereitstellungsmodelle."
+    },
+    {
+      "id": "betriebssysteme",
+      "title": "Betriebssysteme im Überblick",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Aufgaben eines Betriebssystems, Client- und Serversysteme."
+    },
+    {
+      "id": "energie",
+      "title": "Elektrische Leistung und Energiekosten",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "P = U · I, Energie, Wirkungsgrad und Stromkosten berechnen."
+    },
+    {
+      "id": "speichereinheiten",
+      "title": "Speichereinheiten und Übertragungszeiten",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Bit, Byte, SI- und IEC-Präfixe, Übertragungsdauer berechnen."
+    },
+    {
+      "id": "bildschirm",
+      "title": "Bildschirm, Auflösung und Farbtiefe",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Pixel, Seitenverhältnis, Farbtiefe und Speicherbedarf von Bildern."
+    },
+    {
+      "id": "barrierefreiheit",
+      "title": "Barrierefreier Arbeitsplatz",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Hilfsmittel und Anforderungen an barrierefreie IT."
+    },
+    {
+      "id": "normen-kennzeichen",
+      "title": "Normen und Kennzeichnungen",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "CE, Energielabel, Blauer Engel, TCO Certified."
+    },
+    {
+      "id": "osi-modell",
+      "title": "OSI-Modell",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Sieben Schichten, Kapselung und zugeordnete Protokolle."
+    },
+    {
+      "id": "tcp-ip-modell",
+      "title": "TCP/IP-Modell",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Vier Schichten und Abgleich mit dem OSI-Modell."
+    },
+    {
+      "id": "ipv4",
+      "title": "IPv4-Adressierung",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Aufbau, Adressklassen, private Bereiche, Netz- und Hostanteil."
+    },
+    {
+      "id": "subnetting",
+      "title": "Subnetting",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Netze aufteilen, Netz-ID, Broadcast und Hostbereich berechnen."
+    },
+    {
+      "id": "cidr",
+      "title": "CIDR-Notation",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Präfixlänge statt Klassen, Präfix und Maske umrechnen."
+    },
+    {
+      "id": "subnetzmaske",
+      "title": "Subnetzmasken",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Maske binär verstehen und anwenden."
+    },
+    {
+      "id": "default-gateway",
+      "title": "Default Gateway",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Wann ein Paket das eigene Netz verlässt."
+    },
+    {
+      "id": "ipv6",
+      "title": "IPv6",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Adressaufbau, Kürzungsregeln, Adresstypen und Präfixe."
+    },
+    {
+      "id": "dns",
+      "title": "DNS",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Namensauflösung, Record-Typen und Auflösungsablauf."
+    },
+    {
+      "id": "dhcp",
+      "title": "DHCP",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "DORA-Ablauf, Lease, Reservierung und Relay."
+    },
+    {
+      "id": "nat-pat",
+      "title": "NAT und PAT",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Adressübersetzung zwischen privaten und öffentlichen Netzen."
+    },
+    {
+      "id": "vlan",
+      "title": "VLAN",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "ergaenzend",
+      "summary": "Logische Netztrennung, Tagging nach IEEE 802.1Q."
+    },
+    {
+      "id": "routing",
+      "title": "Routing",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Routingtabelle, statisches und dynamisches Routing."
+    },
+    {
+      "id": "switching",
+      "title": "Switching",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "MAC-Tabelle, Kollisionsdomänen, Weiterleitung."
+    },
+    {
+      "id": "mac-adresse",
+      "title": "MAC-Adressen",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Aufbau, OUI und Unterschied zur IP-Adresse."
+    },
+    {
+      "id": "arp",
+      "title": "ARP",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Von der IP- zur MAC-Adresse im lokalen Netz."
+    },
+    {
+      "id": "tcp-udp",
+      "title": "TCP und UDP",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Verbindungsorientiert vs. verbindungslos, Handshake."
+    },
+    {
+      "id": "ports-protokolle",
+      "title": "Ports und Protokolle",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Well-known Ports von HTTP bis SSH."
+    },
+    {
+      "id": "wlan",
+      "title": "WLAN",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "IEEE-802.11-Standards, Frequenzbänder, WPA2 und WPA3."
+    },
+    {
+      "id": "ethernet",
+      "title": "Ethernet",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Standards, Geschwindigkeiten und Kabelkategorien."
+    },
+    {
+      "id": "glasfaser",
+      "title": "Glasfaser (LWL)",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Singlemode, Multimode und Einsatzbereiche."
+    },
+    {
+      "id": "kupferkabel",
+      "title": "Kupferkabel",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "Twisted Pair, Kategorien und Schirmungsarten."
+    },
+    {
+      "id": "netzwerkgeraete",
+      "title": "Netzwerkgeräte",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Router, Switch, Access Point, Firewall im Vergleich."
+    },
+    {
+      "id": "firewall",
+      "title": "Firewall",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Paketfilter, Stateful Inspection, Regelwerke."
+    },
+    {
+      "id": "vpn",
+      "title": "VPN",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Site-to-Site, Client-to-Site, IPsec und TLS-VPN."
+    },
+    {
+      "id": "netzwerkdiagnose",
+      "title": "Netzwerkdiagnose",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "ping, tracert, ipconfig, nslookup systematisch einsetzen."
+    },
+    {
+      "id": "netzwerkplanung",
+      "title": "Netzwerkplanung und -dokumentation",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Adresskonzept, Netzplan und Dokumentation."
+    },
+    {
+      "id": "mobilfunk",
+      "title": "Mobilfunk (LTE und 5G)",
+      "area": "netzwerk",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Mobile Anbindung von Arbeitsplätzen."
+    },
+    {
+      "id": "schutzziele",
+      "title": "Schutzziele (CIA-Triade)",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Vertraulichkeit, Integrität und Verfügbarkeit."
+    },
+    {
+      "id": "schutzbedarf",
+      "title": "Schutzbedarfsfeststellung nach BSI",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Kategorien normal, hoch, sehr hoch und Vererbungsprinzipien."
+    },
+    {
+      "id": "it-grundschutz",
+      "title": "BSI IT-Grundschutz und ISO 27001",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Bausteine, Sicherheitskonzept und ISMS."
+    },
+    {
+      "id": "authentifizierung",
+      "title": "Authentifizierung und Autorisierung",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Wer bist du – und was darfst du?"
+    },
+    {
+      "id": "mfa",
+      "title": "Multi-Faktor-Authentifizierung",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Wissen, Besitz, Inhärenz kombinieren."
+    },
+    {
+      "id": "passwortrichtlinien",
+      "title": "Passwortrichtlinien",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Länge, Komplexität, Passwortmanager."
+    },
+    {
+      "id": "verschluesselung",
+      "title": "Symmetrische und asymmetrische Verschlüsselung",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Schlüsselverteilung, hybride Verfahren, TLS."
+    },
+    {
+      "id": "hashing",
+      "title": "Hashfunktionen",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Integrität prüfen, Passwörter sicher speichern."
+    },
+    {
+      "id": "signatur-zertifikate",
+      "title": "Digitale Signaturen und Zertifikate",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "PKI, Zertifizierungsstellen und Vertrauenskette."
+    },
+    {
+      "id": "backup",
+      "title": "Backup-Strategien",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Voll-, differenzielle und inkrementelle Sicherung."
+    },
+    {
+      "id": "3-2-1-regel",
+      "title": "3-2-1-Regel",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Drei Kopien, zwei Medien, eine extern."
+    },
+    {
+      "id": "ransomware",
+      "title": "Ransomware",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Ablauf eines Angriffs und Gegenmaßnahmen."
+    },
+    {
+      "id": "phishing",
+      "title": "Phishing",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Merkmale erkennen und richtig reagieren."
+    },
+    {
+      "id": "malware",
+      "title": "Malware",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Viren, Würmer, Trojaner und Schutzmaßnahmen."
+    },
+    {
+      "id": "social-engineering",
+      "title": "Social Engineering",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Manipulation von Menschen als Angriffsweg."
+    },
+    {
+      "id": "firewall-regeln",
+      "title": "Firewall-Regeln lesen und erstellen",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Regelreihenfolge, Default Deny, Quell- und Zielangaben."
+    },
+    {
+      "id": "zugriffskontrolle",
+      "title": "Zutritts-, Zugangs- und Zugriffskontrolle",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Physische und logische Kontrollen unterscheiden."
+    },
+    {
+      "id": "rechteverwaltung",
+      "title": "Rechteverwaltung und Need-to-know",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Least Privilege, Rollenkonzepte."
+    },
+    {
+      "id": "sicherheitskonzept",
+      "title": "Sicherheitskonzepte und TOM",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Technische, organisatorische und personelle Maßnahmen."
+    },
+    {
+      "id": "datenschutz-datensicherheit",
+      "title": "Datenschutz vs. Datensicherheit",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Personen schützen vs. Daten schützen."
+    },
+    {
+      "id": "dsgvo",
+      "title": "DSGVO und BDSG",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Grundsätze, Betroffenenrechte, Auftragsverarbeitung."
+    },
+    {
+      "id": "security-by-design",
+      "title": "Security by Design und by Default",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Sicherheit von Anfang an einplanen."
+    },
+    {
+      "id": "windows",
+      "title": "Windows administrieren",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Einstellungen, Verwaltungstools und Systeminformationen."
+    },
+    {
+      "id": "linux",
+      "title": "Linux-Grundlagen",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Verzeichnisstruktur, Paketverwaltung, Dienste."
+    },
+    {
+      "id": "dateisysteme",
+      "title": "Dateisysteme",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LE",
+      "relevance": "kern",
+      "summary": "NTFS, FAT32, exFAT, ext4 und ihre Grenzen."
+    },
+    {
+      "id": "partitionierung",
+      "title": "Partitionierung und Formatierung",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "MBR, GPT, Partitionen und Formatierung."
+    },
+    {
+      "id": "benutzerverwaltung",
+      "title": "Benutzerverwaltung",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Lokale und Domänenkonten anlegen und pflegen."
+    },
+    {
+      "id": "gruppenverwaltung",
+      "title": "Gruppenverwaltung",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Rechte über Gruppen statt Einzelpersonen."
+    },
+    {
+      "id": "berechtigungen",
+      "title": "Rechte und Berechtigungen",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "NTFS-Rechte, Freigaben, chmod und Oktalnotation."
+    },
+    {
+      "id": "active-directory",
+      "title": "Active Directory",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Domäne, OU, Benutzer und Computerobjekte."
+    },
+    {
+      "id": "gruppenrichtlinien",
+      "title": "Gruppenrichtlinien",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Zentrale Konfiguration per GPO."
+    },
+    {
+      "id": "prozesse-dienste",
+      "title": "Prozesse und Dienste",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Task-Manager, services, systemctl."
+    },
+    {
+      "id": "kommandozeile",
+      "title": "Kommandozeile",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Befehlssyntax, Parameter und Dateioperationen."
+    },
+    {
+      "id": "powershell",
+      "title": "PowerShell",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Cmdlets, Pipeline und Objekte."
+    },
+    {
+      "id": "bash",
+      "title": "Bash",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Shell-Befehle und einfache Skripte."
+    },
+    {
+      "id": "softwareinstallation",
+      "title": "Softwareinstallation und -verteilung",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Installation, Konfiguration, Test und Dokumentation."
+    },
+    {
+      "id": "lizenzmodelle",
+      "title": "Lizenzmodelle und Urheberrecht",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "EULA, OEM, Volumenlizenz, GPL, Open Source, Abo."
+    },
+    {
+      "id": "treiber",
+      "title": "Treiber",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "ergaenzend",
+      "summary": "Aufgabe, Installation und Fehlerbilder."
+    },
+    {
+      "id": "updates",
+      "title": "Updates und Patchmanagement",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Warum, wann und wie Updates verteilt werden."
+    },
+    {
+      "id": "fehlerdiagnose",
+      "title": "Systematische Fehlerdiagnose",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Troubleshooting strukturiert durchführen und dokumentieren."
+    },
+    {
+      "id": "remote",
+      "title": "Fernwartung und Remotedesktop",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "RDP, SSH und Datenschutz bei Fernwartung."
+    },
+    {
+      "id": "software-auswahl",
+      "title": "Softwareauswahl",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Standard- vs. Individualsoftware, Open Source vs. proprietär."
+    },
+    {
+      "id": "itil",
+      "title": "ITIL im Überblick",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "ergaenzend",
+      "summary": "Service-Management als Rahmenwerk."
+    },
+    {
+      "id": "incident-management",
+      "title": "Incident Management",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "kern",
+      "summary": "Störungen schnell beheben, Priorisierung nach Auswirkung und Dringlichkeit."
+    },
+    {
+      "id": "problem-management",
+      "title": "Problem Management",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "ergaenzend",
+      "summary": "Ursachen wiederkehrender Störungen finden."
+    },
+    {
+      "id": "change-management",
+      "title": "Change Management",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "ergaenzend",
+      "summary": "Änderungen kontrolliert planen und umsetzen."
+    },
+    {
+      "id": "service-request",
+      "title": "Service Requests",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "ergaenzend",
+      "summary": "Standardanfragen von Störungen unterscheiden."
+    },
+    {
+      "id": "sla",
+      "title": "SLA und SLR",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Servicevereinbarungen, Reaktions- und Lösungszeiten, Verfügbarkeit."
+    },
+    {
+      "id": "support",
+      "title": "Supportprozesse und Support-Level",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "kern",
+      "summary": "1st, 2nd und 3rd Level Support."
+    },
+    {
+      "id": "ticketsystem",
+      "title": "Ticketsysteme",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "kern",
+      "summary": "Status, Priorität und Nachvollziehbarkeit."
+    },
+    {
+      "id": "dokumentation",
+      "title": "Technische Dokumentation",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LU",
+      "relevance": "kern",
+      "summary": "Netzwerk-, Benutzer- und Übergabedokumentation."
+    },
+    {
+      "id": "servicequalitaet",
+      "title": "Servicequalität",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "QS",
+      "relevance": "ergaenzend",
+      "summary": "Messbare Qualität im IT-Service."
+    },
+    {
+      "id": "projektmanagement",
+      "title": "Projektmanagement-Grundlagen",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "kern",
+      "summary": "Merkmale eines Projekts, Rollen, Stakeholder."
+    },
+    {
+      "id": "projektphasen",
+      "title": "Projektphasen und Vorgehensmodelle",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "kern",
+      "summary": "Wasserfall, V-Modell, Scrum im Vergleich."
+    },
+    {
+      "id": "netzplan",
+      "title": "Netzplan und kritischer Pfad",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "kern",
+      "summary": "Vorwärts- und Rückwärtsrechnung, Puffer."
+    },
+    {
+      "id": "gantt",
+      "title": "Gantt-Diagramm und Meilensteine",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "kern",
+      "summary": "Zeitplanung visualisieren."
+    },
+    {
+      "id": "smart",
+      "title": "SMART-Methode",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "ergaenzend",
+      "summary": "Ziele spezifisch und messbar formulieren."
+    },
+    {
+      "id": "magisches-dreieck",
+      "title": "Magisches Dreieck",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PM",
+      "relevance": "ergaenzend",
+      "summary": "Zeit, Kosten und Qualität im Spannungsfeld."
+    },
+    {
+      "id": "machbarkeit",
+      "title": "Machbarkeits-, Stakeholder- und Risikoanalyse",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MB",
+      "relevance": "kern",
+      "summary": "Projekte vor dem Start bewerten."
+    },
+    {
+      "id": "lastenheft-pflichtenheft",
+      "title": "Lastenheft und Pflichtenheft",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Was der Kunde will und wie es umgesetzt wird."
+    },
+    {
+      "id": "qualitaetsmanagement",
+      "title": "Qualitätsmanagement und PDCA",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "QS",
+      "relevance": "kern",
+      "summary": "ISO 9000, PDCA-Zyklus, Audit."
+    },
+    {
+      "id": "softwarequalitaet",
+      "title": "Softwarequalität",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "QS",
+      "relevance": "kern",
+      "summary": "Qualitätsmerkmale nach ISO/IEC 25010."
+    },
+    {
+      "id": "abnahme",
+      "title": "Abnahme und Abnahmeprotokoll",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LU",
+      "relevance": "kern",
+      "summary": "Inhalte eines Abnahmeprotokolls, Übergabe."
+    },
+    {
+      "id": "soll-ist",
+      "title": "Soll-Ist-Vergleich und Lessons Learned",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LB",
+      "relevance": "kern",
+      "summary": "Leistung bewerten und verbessern."
+    },
+    {
+      "id": "rollout",
+      "title": "Rollout und Inbetriebnahme",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Neue Systeme einführen, Altsysteme stilllegen."
+    },
+    {
+      "id": "aufbauorganisation",
+      "title": "Aufbauorganisation",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Einlinien-, Mehrlinien- und Matrixorganisation."
+    },
+    {
+      "id": "veraenderungsprozesse",
+      "title": "Veränderungsprozesse begleiten",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "VP",
+      "relevance": "kern",
+      "summary": "Widerstände verstehen, Mitarbeitende einbeziehen."
+    },
+    {
+      "id": "wirtschaftliche-grundlagen",
+      "title": "Wirtschaftliche Grundlagen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MB",
+      "relevance": "ergaenzend",
+      "summary": "Bedürfnisse, Güter, ökonomisches Prinzip."
+    },
+    {
+      "id": "angebot-nachfrage",
+      "title": "Angebot und Nachfrage",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MS",
+      "relevance": "ergaenzend",
+      "summary": "Marktpreisbildung und Gleichgewicht."
+    },
+    {
+      "id": "marktformen",
+      "title": "Marktformen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MS",
+      "relevance": "kern",
+      "summary": "Polypol, Oligopol, Monopol, Käufer- und Verkäufermarkt."
+    },
+    {
+      "id": "wirtschaftskreislauf",
+      "title": "Wirtschaftskreislauf",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": "MS",
+      "relevance": "wiso",
+      "summary": "Haushalte, Unternehmen, Staat und ihre Ströme."
+    },
+    {
+      "id": "kennzahlen",
+      "title": "Betriebswirtschaftliche Kennzahlen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MB",
+      "relevance": "kern",
+      "summary": "Umsatz, Gewinn, Deckungsbeitrag."
+    },
+    {
+      "id": "brutto-netto",
+      "title": "Brutto, Netto und Umsatzsteuer",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Preise mit und ohne Umsatzsteuer rechnen."
+    },
+    {
+      "id": "angebotsvergleich",
+      "title": "Angebotsvergleich",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Quantitativ (Bezugspreis) und qualitativ vergleichen."
+    },
+    {
+      "id": "nutzwertanalyse",
+      "title": "Nutzwertanalyse",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Gewichtete Kriterien für Kaufentscheidungen."
+    },
+    {
+      "id": "kostenrechnung",
+      "title": "Kostenarten und Kostenvergleich",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Fixe und variable Kosten, Anschaffungs- und Betriebskosten."
+    },
+    {
+      "id": "kalkulation",
+      "title": "Kalkulation",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "ergaenzend",
+      "summary": "Vom Einkaufs- zum Verkaufspreis."
+    },
+    {
+      "id": "abschreibung",
+      "title": "Abschreibungen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "ergaenzend",
+      "summary": "Lineare AfA und Nutzungsdauer."
+    },
+    {
+      "id": "leasing-kauf",
+      "title": "Leasing, Kauf, Miete und Pay-per-Use",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Finanzierungsformen vergleichen."
+    },
+    {
+      "id": "finanzierung",
+      "title": "Finanzierung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": "WI",
+      "relevance": "wiso",
+      "summary": "Eigen- und Fremdfinanzierung."
+    },
+    {
+      "id": "tco",
+      "title": "Total Cost of Ownership",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Gesamtkosten über die Nutzungsdauer."
+    },
+    {
+      "id": "kaufvertrag",
+      "title": "Kaufvertrag",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Zustandekommen durch Antrag und Annahme."
+    },
+    {
+      "id": "vertragsarten",
+      "title": "Vertragsarten",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Kauf-, Werk-, Dienst-, Miet-, Leasing-, Lizenz- und Servicevertrag."
+    },
+    {
+      "id": "vertragsstoerungen",
+      "title": "Vertragsstörungen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Lieferverzug, Annahmeverzug, mangelhafte Lieferung."
+    },
+    {
+      "id": "maengelarten",
+      "title": "Mängelarten und Gewährleistung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LU",
+      "relevance": "kern",
+      "summary": "Schlechtleistung, Falschlieferung, Minderlieferung."
+    },
+    {
+      "id": "unternehmensziele",
+      "title": "Unternehmensziele und Leitbild",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LA",
+      "relevance": "kern",
+      "summary": "Ökonomische, ökologische und soziale Ziele."
+    },
+    {
+      "id": "nachhaltigkeit",
+      "title": "Nachhaltigkeit und Green IT",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Ökologische und soziale Aspekte bei IT-Beschaffung."
+    },
+    {
+      "id": "umweltschutz",
+      "title": "Umweltschutz und Entsorgung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "ergaenzend",
+      "summary": "Elektroschrott, Recycling, ElektroG."
+    },
+    {
+      "id": "unternehmensformen",
+      "title": "Unternehmensformen",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": "LA",
+      "relevance": "wiso",
+      "summary": "Einzelunternehmen, GmbH, AG und Haftung."
+    },
+    {
+      "id": "arbeitsvertrag",
+      "title": "Arbeitsvertrag",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Inhalte, Rechte und Pflichten."
+    },
+    {
+      "id": "arbeitsrecht",
+      "title": "Arbeitsrecht",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Arbeitszeit, Urlaub, Arbeitsschutz."
+    },
+    {
+      "id": "kuendigungsschutz",
+      "title": "Kündigung und Kündigungsschutz",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Fristen, Formen und Schutzgesetze."
+    },
+    {
+      "id": "ausbildungsrecht",
+      "title": "Ausbildungsrecht (BBiG)",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Ausbildungsvertrag, Probezeit, Rechte und Pflichten."
+    },
+    {
+      "id": "sozialversicherung",
+      "title": "Sozialversicherung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Die fünf Säulen und wer sie finanziert."
+    },
+    {
+      "id": "brutto-netto-lohn",
+      "title": "Brutto- und Nettolohn",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Vom Bruttolohn zur Auszahlung."
+    },
+    {
+      "id": "tarifvertrag",
+      "title": "Tarifvertrag",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Tarifautonomie, Arten von Tarifverträgen."
+    },
+    {
+      "id": "betriebsrat",
+      "title": "Betriebsrat und Mitbestimmung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1",
+        "ap2"
+      ],
+      "katalog": null,
+      "relevance": "wiso",
+      "summary": "Betriebsverfassungsgesetz, JAV."
+    },
+    {
+      "id": "bedarfsanalyse",
+      "title": "Bedarfsanalyse und Fragetechniken",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "BA",
+      "relevance": "kern",
+      "summary": "Offene, geschlossene und Alternativfragen gezielt einsetzen."
+    },
+    {
+      "id": "kommunikationsmodelle",
+      "title": "Kommunikationsmodelle",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "KB",
+      "relevance": "kern",
+      "summary": "Sender-Empfänger, Vier-Seiten-Modell, Eisbergmodell."
+    },
+    {
+      "id": "kundengespraech",
+      "title": "Kundengespräche führen",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "KB",
+      "relevance": "kern",
+      "summary": "Gesprächsphasen, aktives Zuhören."
+    },
+    {
+      "id": "fachgespraech",
+      "title": "Fachgespräche",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "KB",
+      "relevance": "ergaenzend",
+      "summary": "Fachlich argumentieren und begründen."
+    },
+    {
+      "id": "praesentation",
+      "title": "Präsentation",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IP",
+      "relevance": "kern",
+      "summary": "Aufbau, Medienwahl und Qualitätsmerkmale."
+    },
+    {
+      "id": "konfliktmanagement",
+      "title": "Konfliktmanagement",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "VP",
+      "relevance": "ergaenzend",
+      "summary": "Konfliktarten, Eskalationsstufen, Lösungswege."
+    },
+    {
+      "id": "datenschutz-kunde",
+      "title": "Datenschutz im Kundengespräch",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Identität prüfen, Daten sparsam verwenden."
+    },
+    {
+      "id": "technisch-erklaeren",
+      "title": "Technik verständlich erklären",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "KB",
+      "relevance": "kern",
+      "summary": "Zielgruppengerecht formulieren."
+    },
+    {
+      "id": "einweisung",
+      "title": "Einweisung und Schulung",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "LU",
+      "relevance": "kern",
+      "summary": "Kunden in die Nutzung einweisen."
+    },
+    {
+      "id": "recherche",
+      "title": "Recherche und Quellenbewertung",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IP",
+      "relevance": "kern",
+      "summary": "Suchoperatoren, englische Fachtexte, Quellenkritik."
+    },
+    {
+      "id": "cross-upselling",
+      "title": "Cross-Selling und Upselling",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "KB",
+      "relevance": "ergaenzend",
+      "summary": "Zusatz- und Höherwertverkauf im Beratungsgespräch."
+    },
+    {
+      "id": "marketing",
+      "title": "Marketing und Vertriebsformen",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "MA",
+      "relevance": "ergaenzend",
+      "summary": "Direkter und indirekter Vertrieb, SWOT."
+    },
+    {
+      "id": "programmiersprachen",
+      "title": "Programmiersprachen einordnen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PS",
+      "relevance": "kern",
+      "summary": "Compiler, Interpreter, Skript- und objektorientierte Sprachen."
+    },
+    {
+      "id": "kontrollstrukturen",
+      "title": "Variablen, Datentypen und Kontrollstrukturen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PS",
+      "relevance": "kern",
+      "summary": "Sequenz, Verzweigung, Schleife."
+    },
+    {
+      "id": "pseudocode",
+      "title": "Pseudocode, Struktogramm und PAP",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PW",
+      "relevance": "kern",
+      "summary": "Algorithmen darstellen und lesen."
+    },
+    {
+      "id": "uml",
+      "title": "UML-Grundlagen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PW",
+      "relevance": "kern",
+      "summary": "Anwendungsfall- und Klassendiagramm."
+    },
+    {
+      "id": "oop",
+      "title": "Objektorientierung",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PS",
+      "relevance": "kern",
+      "summary": "Klasse, Objekt, Methode, Vererbung."
+    },
+    {
+      "id": "debugging",
+      "title": "Debugging und Fehlerarten",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PS",
+      "relevance": "kern",
+      "summary": "Syntax-, Laufzeit- und logische Fehler."
+    },
+    {
+      "id": "softwareergonomie",
+      "title": "Softwareergonomie",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PW",
+      "relevance": "kern",
+      "summary": "Bildschirmmasken benutzerfreundlich gestalten."
+    },
+    {
+      "id": "er-modell",
+      "title": "ER-Modell",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "DB",
+      "relevance": "kern",
+      "summary": "Entitäten, Attribute, Beziehungen und Kardinalitäten."
+    },
+    {
+      "id": "sql-select",
+      "title": "SQL: SELECT auf eine Tabelle",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "DB",
+      "relevance": "kern",
+      "summary": "Daten abfragen, filtern, sortieren und zählen."
+    },
+    {
+      "id": "endpoint-security",
+      "title": "Endpoint-Security, Härtung und Logging",
+      "area": "sicherheit",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "SI",
+      "relevance": "kern",
+      "summary": "Endgeräte absichern: Virenschutz, Härtung, Updates, Protokollierung und Gerätekontrolle."
+    },
+    {
+      "id": "ergonomie",
+      "title": "Ergonomie am Bildschirmarbeitsplatz",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Anforderungen an Bildschirm, Tisch, Stuhl, Licht und Pausen nach Arbeitsstättenverordnung."
+    },
+    {
+      "id": "remotearbeit",
+      "title": "Telearbeit und mobiles Arbeiten",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "EB",
+      "relevance": "kern",
+      "summary": "Technische, organisatorische und rechtliche Anforderungen an das Arbeiten außerhalb des Büros."
+    },
+    {
+      "id": "zeichencodierung",
+      "title": "Zeichencodierung, Zahlensysteme und Codes",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "ASCII, Unicode/UTF-8, Binär- und Hexadezimalzahlen, Barcodes und QR-Codes."
+    },
+    {
+      "id": "multimedia-formate",
+      "title": "Multimedia: Kompression und Dateiformate",
+      "area": "hardware",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Verlustfreie und verlustbehaftete Kompression, Bild-, Audio- und Videoformate, Dateigrößen."
+    },
+    {
+      "id": "ki",
+      "title": "Künstliche Intelligenz",
+      "area": "software",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IS",
+      "relevance": "kern",
+      "summary": "Begriffe, Einsatz und Grenzen von KI-Systemen im Unternehmen, Datenschutz und KI-Verordnung."
+    },
+    {
+      "id": "englisch",
+      "title": "Englische Fachtexte",
+      "area": "kommunikation",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IP",
+      "relevance": "kern",
+      "summary": "Englische IT-Texte, Datenblätter und Anfragen verstehen und auf Englisch antworten."
+    },
+    {
+      "id": "prozessanalyse",
+      "title": "Ist-Analyse und Geschäftsprozesse",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "kern",
+      "summary": "Abläufe erheben, darstellen und Schwachstellen für ein Soll-Konzept ableiten."
+    },
+    {
+      "id": "normalisierung",
+      "title": "Normalisierung und Schlüssel",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "DB",
+      "relevance": "kern",
+      "summary": "Primär- und Fremdschlüssel, Redundanzen, Anomalien und die Normalformen 1 bis 3."
+    },
+    {
+      "id": "sql-dml",
+      "title": "SQL: Daten einfügen, ändern, löschen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "DB",
+      "relevance": "kern",
+      "summary": "INSERT, UPDATE, DELETE und CREATE TABLE sicher formulieren."
+    },
+    {
+      "id": "sql-join",
+      "title": "SQL: Gruppieren und Verknüpfen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "DB",
+      "relevance": "kern",
+      "summary": "Aggregatfunktionen, GROUP BY, HAVING und JOINs über mehrere Tabellen."
+    },
+    {
+      "id": "schreibtischtest",
+      "title": "Schreibtischtest",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PW",
+      "relevance": "kern",
+      "summary": "Algorithmen Schritt für Schritt von Hand durchlaufen und eine Wertetabelle führen."
+    },
+    {
+      "id": "algorithmen",
+      "title": "Algorithmen: Suchen, Sortieren, Zählen",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "PW",
+      "relevance": "kern",
+      "summary": "Typische Grundalgorithmen wie Summe, Maximum, lineare Suche und Bubblesort."
+    },
+    {
+      "id": "uml-use-case",
+      "title": "UML: Anwendungsfalldiagramm",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Akteure, Anwendungsfälle, Systemgrenze sowie include- und extend-Beziehungen."
+    },
+    {
+      "id": "uml-klassendiagramm",
+      "title": "UML: Klassendiagramm",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Klassen, Attribute, Methoden, Sichtbarkeiten, Beziehungen und Multiplizitäten."
+    },
+    {
+      "id": "uml-aktivitaetsdiagramm",
+      "title": "UML: Aktivitätsdiagramm",
+      "area": "programmierung",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "IL",
+      "relevance": "kern",
+      "summary": "Abläufe mit Aktionen, Verzweigungen, Parallelität und Swimlanes darstellen."
+    },
+    {
+      "id": "softwaretest",
+      "title": "Softwaretests",
+      "area": "service",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "QS",
+      "relevance": "kern",
+      "summary": "Teststufen, Black- und White-Box-Tests, Testfälle und Abnahmetest."
+    },
+    {
+      "id": "stundensatz",
+      "title": "Stundensatzkalkulation",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Verrechnungssatz aus Personal-, Gemein- und Gewinnzuschlägen berechnen."
+    },
+    {
+      "id": "zinsrechnung",
+      "title": "Zins- und Prozentrechnung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Prozentwerte, Rabatte, Skonto und einfache Zinsen sicher berechnen."
+    },
+    {
+      "id": "amortisation",
+      "title": "Amortisationsrechnung",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "WI",
+      "relevance": "kern",
+      "summary": "Ab wann sich eine Investition durch Einsparungen bezahlt gemacht hat."
+    }
+  ]
+}

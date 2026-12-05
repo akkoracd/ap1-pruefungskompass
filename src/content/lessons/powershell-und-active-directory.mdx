@@ -1,0 +1,161 @@
+---
+title: PowerShell, Active Directory und Gruppenrichtlinien
+description: PowerShell-Skripte lesen und Fehler finden, Benutzer und Gruppen im Active Directory verwalten und Gruppenrichtlinien in der richtigen Reihenfolge anwenden.
+area: software
+topics: [powershell, active-directory, gruppenrichtlinien, benutzerverwaltung, gruppenverwaltung, windows]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: Microsoft Learn – PowerShell-Dokumentation (about_Comparison_Operators, about_Pipelines)
+    url: https://learn.microsoft.com/de-de/powershell/
+  - title: Microsoft Learn – Active Directory Domain Services Overview
+    url: https://learn.microsoft.com/de-de/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview
+  - title: Microsoft Learn – Gruppenrichtlinien – Verarbeitungsreihenfolge
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Zum Monatsanfang beginnen acht neue Auszubildende. Jeder braucht ein Benutzerkonto, die richtigen Gruppen, ein Netzlaufwerk und einen gesperrten Bildschirmschoner nach zehn Minuten. Von Hand dauert das Stunden und ist fehleranfällig – mit **Active Directory**, **Gruppenrichtlinien** und einem kurzen **PowerShell**-Skript ist es eine Sache von Minuten. In der AP1 kam „Fehler in PowerShell-Code finden“ laut externer Auswertung mit 8 Punkten vor, Gruppenrichtlinien ebenfalls.
+
+## Grundlagen
+
+### Active Directory in Begriffen
+
+| Begriff | Bedeutung |
+|---|---|
+| **Domäne** | Verwaltungseinheit mit gemeinsamer Benutzerdatenbank (z. B. `firma.local`) |
+| **Domänencontroller (DC)** | Server, der das AD bereitstellt und Anmeldungen prüft (Kerberos) |
+| **Organisationseinheit (OU)** | Ordner zur Strukturierung von Benutzern und Computern; Ziel für Gruppenrichtlinien |
+| **Gruppe** | Sammlung von Konten, um Rechte gemeinsam zu vergeben |
+| **Gruppenrichtlinienobjekt (GPO)** | Sammlung von Einstellungen, die mit einer OU, Domäne oder einem Standort verknüpft wird |
+
+Ein AD braucht funktionierendes **DNS** – Clients finden den Domänencontroller über DNS-Einträge (SRV-Records).
+
+### Rechte über Gruppen vergeben
+
+Rechte werden nicht einzelnen Personen gegeben, sondern **Gruppen**. Microsofts Empfehlung heißt **AGDLP**:
+
+**A**ccounts → in **G**lobale Gruppen (nach Rolle: „Vertrieb“) → in **D**omänen**l**okale Gruppen (nach Ressource: „Share-Angebote-Ändern“) → auf diese erhalten die **P**ermissions.
+
+Verlässt jemand den Vertrieb, nimmt man ihn aus einer einzigen Gruppe – alle Rechte sind sofort weg.
+
+### PowerShell-Grundregeln
+
+- Befehle (**Cmdlets**) heißen **Verb-Nomen**: `Get-Service`, `Stop-Process`, `New-ADUser`.
+- Variablen beginnen mit **`$`**: `$name = "Becker"`.
+- Die **Pipeline** `|` übergibt **Objekte**, keinen Text: `Get-Service | Where-Object Status -eq 'Running'`.
+- Hilfe: `Get-Help Get-Service -Examples`, Befehle suchen: `Get-Command *user*`.
+- Kommentare beginnen mit `#`.
+
+| Vergleich | PowerShell | nicht |
+|---|---|---|
+| gleich | `-eq` | `=` oder `==` |
+| ungleich | `-ne` | `!=` |
+| größer / kleiner | `-gt` / `-lt` | `>` / `<` |
+| größer gleich / kleiner gleich | `-ge` / `-le` | |
+| Muster | `-like 'A*'` | |
+| logisch | `-and`, `-or`, `-not` | `&&`, `||` (erst ab PowerShell 7 für Befehlsketten) |
+
+<Callout type="achtung">
+In PowerShell ist `>` **kein Vergleich**, sondern eine **Umleitung in eine Datei**. `if ($frei > 10)` schreibt den Wert von `$frei` in eine Datei namens „10“ – verglichen wird dabei überhaupt nichts. Das ist einer der häufigsten Fehler in Prüfungsaufgaben.
+</Callout>
+
+## Ausführliche Erklärung
+
+### Ein Skript lesen
+
+```powershell
+# Benutzer aus einer CSV-Datei anlegen
+$liste = Import-Csv -Path "C:\Daten\neue_azubis.csv" -Delimiter ";"
+foreach ($person in $liste) {
+    $login = $person.Vorname.Substring(0,1) + $person.Nachname
+    New-ADUser -Name "$($person.Vorname) $($person.Nachname)" `
+               -SamAccountName $login.ToLower() `
+               -Path "OU=Azubis,DC=firma,DC=local" `
+               -AccountPassword (Read-Host -AsSecureString "Startkennwort") `
+               -ChangePasswordAtLogon $true -Enabled $true
+    Add-ADGroupMember -Identity "Azubis" -Members $login.ToLower()
+}
+```
+
+- `Import-Csv` liefert für jede Zeile ein Objekt mit den Spalten als Eigenschaften.
+- `foreach` durchläuft alle Objekte.
+- `Substring(0,1)` nimmt den ersten Buchstaben des Vornamens.
+- Der Backtick `` ` `` am Zeilenende setzt den Befehl in der nächsten Zeile fort.
+- `-ChangePasswordAtLogon $true` erzwingt ein eigenes Kennwort bei der ersten Anmeldung.
+
+### Fehler finden: ein Beispiel
+
+Das folgende Skript soll alle Laufwerke mit weniger als 10 GB freiem Speicher melden:
+
+```powershell
+$grenze = 10GB
+$laufwerke = Get-PSDrive -PSProvider FileSystem
+foreach ($lw in $laufwerke) {
+    if ($lw.Free < $grenze) {
+        Write-Output "Wenig Platz auf $lw.Name"
+    }
+}
+```
+
+| Fehler | Korrektur |
+|---|---|
+| `<` ist in PowerShell kein Vergleichsoperator (Umleitung, `<` ist sogar reserviert und erzeugt einen Fehler) | `-lt` |
+| `"$lw.Name"` setzt nur `$lw` ein und hängt „.Name“ als Text an | `"$($lw.Name)"` |
+
+Korrigiert:
+
+```powershell
+if ($lw.Free -lt $grenze) {
+    Write-Output "Wenig Platz auf $($lw.Name)"
+}
+```
+
+`10GB` ist in PowerShell übrigens eine gültige Zahl (10 · 1024³ Byte).
+
+### Gruppenrichtlinien
+
+Gruppenrichtlinien setzen Einstellungen zentral, z. B. Kennwortregeln, Bildschirmsperre, Laufwerkszuordnungen, Softwareverteilung, Firewall- und Update-Einstellungen. Ein GPO hat einen **Computer-** und einen **Benutzerteil**.
+
+**Verarbeitungsreihenfolge LSDOU:** **L**okal → **S**tandort (Site) → **D**omäne → **O**rganisationseinheit (übergeordnete zuerst, dann untergeordnete). Bei Konflikten **gewinnt die zuletzt angewendete** Richtlinie – also die der OU, die dem Objekt am nächsten ist. Ausnahmen: „Erzwungen“ (Enforced) setzt eine höhere Richtlinie durch, „Vererbung deaktivieren“ blockiert höhere Richtlinien an einer OU.
+
+Nützliche Befehle: `gpupdate /force` (Richtlinien sofort neu anwenden), `gpresult /r` (welche Richtlinien wirken auf diesen Benutzer und Computer?).
+
+<Callout type="merke">
+Richtlinien wirken nur auf **Benutzer und Computer** in der verknüpften OU (und darunter) – **nicht auf Gruppen**. Liegt ein Benutzerkonto in der OU „Vertrieb“, der Computer aber im Standardcontainer „Computers“, greift der Computerteil des Vertriebs-GPOs nicht.
+</Callout>
+
+## Praxisbeispiel
+
+Nach dem Skriptlauf meldet ein Azubi, dass sein Netzlaufwerk fehlt. `gpresult /r` auf seinem Rechner zeigt: Das GPO „Laufwerke-Azubis“ wird nicht angewendet. Ursache: Das GPO ist mit der OU „Azubis“ verknüpft, das Konto des Azubis wurde aber durch einen Tippfehler im Pfad in der OU „Users“ angelegt. Nach dem Verschieben und `gpupdate /force` ist das Laufwerk da.
+
+## Prüfungsrelevanz
+
+Laut [Themen-Radar](/ap1/themen-radar) kamen „Fehler in PowerShell-Code finden“ und Gruppenrichtlinien je einmal vor, Betriebssystemthemen insgesamt seltener als Netzwerk oder Hardware. Weil die AP1 für alle IT-Berufe gleich ist, wird Code eher **gelesen und korrigiert** als frei geschrieben.
+
+## Typische Prüfungsfragen
+
+- Finden Sie die Fehler im Skript und korrigieren Sie sie.
+- Erläutern Sie, was die Pipeline im gegebenen Befehl bewirkt.
+- Nennen Sie drei Einstellungen, die per Gruppenrichtlinie gesetzt werden können.
+- Erläutern Sie die Verarbeitungsreihenfolge von Gruppenrichtlinien.
+- Begründen Sie, warum Rechte über Gruppen statt über einzelne Konten vergeben werden.
+
+## Häufige Fehler
+
+- **`=`, `==`, `>` und `<` als Vergleich** verwenden.
+- **Eigenschaften in Zeichenketten** ohne `$( )` einsetzen.
+- **Variablen ohne `$`** schreiben.
+- **GPO mit einer Gruppe verknüpfen** wollen – verknüpft wird mit Standort, Domäne oder OU.
+- **Reihenfolge LSDOU umdrehen** und annehmen, die Domänenrichtlinie gewinne gegen die OU-Richtlinie.
+
+## Zusammenfassung
+
+- AD: Domäne, Domänencontroller, OUs, Gruppen, GPOs; braucht DNS.
+- Rechte über Gruppen (AGDLP), nicht über einzelne Konten.
+- PowerShell: Verb-Nomen, `$variable`, Pipeline mit Objekten, Vergleich mit `-eq -ne -gt -lt -ge -le`.
+- GPO-Reihenfolge LSDOU, die zuletzt angewendete gewinnt; `gpupdate /force`, `gpresult /r`.

@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BarChart from '../../components/ui/BarChart.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { areaById, areas, catalog, exams, tasks, topics } from '../../lib/data';
+import { computeExamStats, distributionByArea } from '../../lib/stats';
+
+const stats = computeExamStats(exams, topics);
+const hasData = stats.examCount > 0;
+const pct = (v: number) => `${(v * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+const ownDist = distributionByArea(tasks, topics);
+const katalogRows = Object.entries(catalog.katalog)
+  .map(([k, title]) => ({ label: title, value: topics.filter((t) => t.katalog === k).length }))
+  .sort((a, b) => b.value - a.value);
+const years = stats.byYear;
+const yearAreas = areas.filter((a) => years.some((y) => y.areas[a.id]));
+---
+
+<BaseLayout
+  title="AP1 Themengewichtung und Statistik"
+  description="Welche Themen kommen in der AP1 wie häufig vor? Statistik ausschließlich aus tatsächlich ausgewerteten Prüfungen – mit transparenter Datenbasis."
+  breadcrumbs={[
+    { label: 'AP1', href: '/ap1' },
+    { label: 'Statistik', href: '/ap1/statistik' },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Themengewichtung</p>
+      <h1>Welche Themen kommen wie oft vor?</h1>
+      <p class="lead">Die Auswertung wird beim Erstellen der Website automatisch aus den erfassten Prüfungsdaten berechnet. Es werden keine Werte geschätzt.</p>
+    </header>
+
+    <div class="basis" role="status">
+      <div>
+        <span class="k">Datenbasis</span>
+        <span class="v mono">{stats.examCount}</span>
+        <span class="faint">ausgewertete Originalprüfungen</span>
+      </div>
+      <div>
+        <span class="k">Aufgaben</span>
+        <span class="v mono">{stats.taskCount}</span>
+        <span class="faint">zugeordnete Teilaufgaben</span>
+      </div>
+      <div>
+        <span class="k">Punkte</span>
+        <span class="v mono">{stats.totalPoints}</span>
+        <span class="faint">ausgewertete Punkte</span>
+      </div>
+    </div>
+
+    {
+      !hasData ? (
+        <section class="empty card">
+          <Icon name="chart-column" size={28} />
+          <h2>Noch keine Originalprüfungen ausgewertet</h2>
+          <p>
+            Für eine seriöse Themengewichtung braucht es die Zuordnung echter Prüfungsaufgaben zu Themen. Originalprüfungen sind urheberrechtlich
+            geschützt und deshalb nicht in diesem Projekt enthalten. Sobald Metadaten erfasst sind – etwa aus Prüfungen, die du selbst rechtmäßig erworben hast –,
+            erscheinen hier automatisch:
+          </p>
+          <ul>
+            <li>Häufigkeit je Thema und Themenbereich (Anzahl Aufgaben und Punktanteil)</li>
+            <li>in wie vielen Prüfungen ein Thema vorkam (Wiederholungen)</li>
+            <li>Jahresvergleich der Themenbereiche</li>
+            <li>Themen, die in den letzten Prüfungen fehlten oder gehäuft auftraten</li>
+          </ul>
+          <p class="muted">
+            So geht es: Vorlage <code>src/data/archive/exams/_vorlage.example.json</code> kopieren, Aufgabennummern, Punkte und Themen eintragen und die Seite neu
+            erstellen. Details in <code>docs/PRUEFUNGEN-ERFASSEN.md</code>.
+          </p>
+        </section>
+      ) : (
+        <>
+          <section class="block">
+            <h2>Punktanteil nach Themenbereich</h2>
+            <p class="muted small">Basis: {stats.examCount} Prüfungen ({stats.sessions.join(', ')}). Punkte einer Aufgabe mit mehreren Themen werden gleichmäßig verteilt.</p>
+            <BarChart
+              ariaLabel="Punktanteil je Themenbereich"
+              rows={stats.byArea.map((a) => ({ label: areaById(a.area)?.title ?? a.area, value: a.pointShare * 100, note: `(${a.points} P.)` }))}
+              unit=" %"
+              max={100}
+            />
+          </section>
+          <section class="block">
+            <h2>Häufigste Themen</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Thema</th><th>Bereich</th><th>Aufgaben</th><th>Punkte</th><th>Punktanteil</th><th>In Prüfungen</th><th>Jahre</th></tr>
+                </thead>
+                <tbody>
+                  {stats.byTopic.map((t) => (
+                    <tr>
+                      <td><a href={`/themen#${t.topic}`}>{t.title}</a></td>
+                      <td>{areaById(t.area)?.navTitle}</td>
+                      <td class="mono">{t.tasks}</td>
+                      <td class="mono">{t.points.toLocaleString('de-DE')}</td>
+                      <td class="mono">{pct(t.pointShare)}</td>
+                      <td class="mono">{t.exams} / {stats.examCount}</td>
+                      <td class="mono">{t.years.join(', ')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="block">
+            <h2>Jahresvergleich</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Bereich</th>{years.map((y) => <th class="mono">{y.year}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {yearAreas.map((a) => (
+                    <tr>
+                      <td>{a.navTitle}</td>
+                      {years.map((y) => {
+                        const share = y.points ? (y.areas[a.id] ?? 0) / y.points : 0;
+                        return (
+                          <td class="mono heat" style={`--a:${share}`}>
+                            {share ? pct(share) : '–'}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )
+    }
+
+    <section class="block">
+      <h2>Struktur des Prüfungskatalogs</h2>
+      <p class="muted small">
+        Keine Prüfungsstatistik, sondern die Anzahl der Themen unseres Katalogs je Bereich des Prüfungskatalogs. Sie zeigt, wie breit ein Bereich ist – nicht, wie
+        häufig er geprüft wird.
+      </p>
+      <BarChart ariaLabel="Anzahl Themen je Bereich des Prüfungskatalogs" rows={katalogRows} unit=" Themen" />
+    </section>
+
+    <section class="block">
+      <h2>Verteilung der eigenen Übungsaufgaben</h2>
+      <p class="muted small">
+        Punktverteilung der {tasks.length} selbst erstellten Übungsaufgaben auf die Themenbereiche. Dient der Transparenz über dieses Lernangebot und sagt
+        nichts über echte IHK-Prüfungen aus.
+      </p>
+      <BarChart
+        ariaLabel="Punktverteilung der eigenen Übungsaufgaben nach Bereich"
+        rows={ownDist.map((d) => ({ label: areaById(d.area)?.title ?? d.area, value: d.share * 100, note: `(${d.points} P.)` }))}
+        unit=" %"
+        max={100}
+      />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .basis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    margin-bottom: var(--space-6);
+  }
+  .basis > div {
+    display: grid;
+    background: var(--surface);
+    padding: var(--space-4) var(--space-5);
+  }
+  .k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+  .v {
+    font-size: var(--step-4);
+    line-height: 1.15;
+  }
+  .basis .faint {
+    font-size: 0.82rem;
+  }
+  .empty {
+    margin-bottom: var(--space-7);
+    color: var(--text-muted);
+  }
+  .empty h2 {
+    margin-top: var(--space-3);
+    color: var(--text);
+  }
+  .empty ul {
+    padding-left: 1.2rem;
+  }
+  .block {
+    margin-bottom: var(--space-7);
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+  .heat {
+    background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), transparent);
+  }
+  @media (max-width: 640px) {
+    .basis {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

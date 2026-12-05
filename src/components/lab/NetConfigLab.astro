@@ -1,0 +1,174 @@
+---
+/** Station „Netzwerk konfigurieren“: statische IPv4-Konfiguration eines Clients prüfen. */
+import { BUERO_SZENARIO } from '../../lib/lab-network';
+const sc = BUERO_SZENARIO;
+---
+
+<div class="lab-box netcfg">
+  <div class="plan">
+    <h3>Adressplan des Büros</h3>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">Netz</th><td class="mono">{sc.netz}</td></tr>
+          <tr><th scope="row">DHCP-Bereich</th><td class="mono">{sc.dhcp[0]} – {sc.dhcp[1]}</td></tr>
+          {Object.entries(sc.belegt).map(([ip, name]) => <tr><th scope="row">{name}</th><td class="mono">{ip}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Aufgabe: Der neue Empfangs-PC soll eine <strong>feste Adresse</strong> erhalten und alles erreichen – Server, Internet und interne Namen.</p>
+  </div>
+
+  <form class="cfg" novalidate>
+    <div class="field"><label for="nc-ip">IPv4-Adresse</label><input id="nc-ip" class="mono" autocomplete="off" spellcheck="false" placeholder="z. B. 192.168.50.30" /></div>
+    <div class="field"><label for="nc-mask">Subnetzmaske</label><input id="nc-mask" class="mono" autocomplete="off" spellcheck="false" placeholder="255.255.255.0 oder /24" /></div>
+    <div class="field"><label for="nc-gw">Standardgateway</label><input id="nc-gw" class="mono" autocomplete="off" spellcheck="false" /></div>
+    <div class="field"><label for="nc-dns">Bevorzugter DNS-Server</label><input id="nc-dns" class="mono" autocomplete="off" spellcheck="false" /></div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" id="nc-check">Konfiguration prüfen</button>
+      <button class="btn btn-ghost" type="button" id="nc-example">Fehlerhaftes Beispiel laden</button>
+    </div>
+  </form>
+
+  <div class="result" id="nc-result" hidden aria-live="polite">
+    <h3>Prüfung</h3>
+    <ul class="checks" id="nc-checks"></ul>
+    <h3>Simulierte Tests</h3>
+    <ul class="tests" id="nc-tests"></ul>
+  </div>
+</div>
+
+<script>
+  import { checkClientConfig } from '../../lib/lab-network';
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.querySelector<HTMLFormElement>('.netcfg form');
+  if (form) {
+    const examples = [
+      { ip: '192.168.50.20', maske: '255.255.255.0', gateway: '192.168.50.1', dns: '192.168.50.2' },
+      { ip: '192.168.50.200', maske: '255.255.255.128', gateway: '192.168.50.1', dns: '192.168.50.2' },
+      { ip: '192.168.50.40', maske: '/24', gateway: '192.168.50.254', dns: '9.9.9.9' },
+    ];
+    let ex = 0;
+    const icon = (l: string) => (l === 'ok' ? '✓' : l === 'warnung' ? '!' : '✗');
+    function render() {
+      const r = checkClientConfig({ ip: $('nc-ip').value, maske: $('nc-mask').value, gateway: $('nc-gw').value, dns: $('nc-dns').value });
+      document.getElementById('nc-checks')!.innerHTML = r.checks
+        .map((c) => `<li class="lv-${c.level}"><span class="sym" aria-hidden="true">${icon(c.level)}</span><span class="sr-only">${c.level}: </span>${c.text}</li>`)
+        .join('');
+      const t = (ok: boolean, cmd: string, yes: string, no: string) =>
+        `<li class="${ok ? 'lv-ok' : 'lv-fehler'}"><code>${cmd}</code> <span>${ok ? yes : no}</span></li>`;
+      document.getElementById('nc-tests')!.innerHTML = [
+        t(r.pingGateway, 'ping 192.168.50.1', 'Antwort vom Router', 'keine Antwort'),
+        t(r.pingInternet, 'ping 9.9.9.9', 'Antwort aus dem Internet', 'nicht erreichbar'),
+        t(r.dnsIntern, 'nslookup fileserver.buero.local', 'wird aufgelöst', 'Name nicht gefunden'),
+        t(r.dnsExtern, 'nslookup www.example.org', 'wird aufgelöst', 'keine Auflösung'),
+      ].join('');
+      document.getElementById('nc-result')!.hidden = false;
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      render();
+    });
+    document.getElementById('nc-example')!.addEventListener('click', () => {
+      const e = examples[ex++ % examples.length];
+      $('nc-ip').value = e.ip;
+      $('nc-mask').value = e.maske;
+      $('nc-gw').value = e.gateway;
+      $('nc-dns').value = e.dns;
+      render();
+    });
+  }
+</script>
+
+<style>
+  .netcfg {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 860px) {
+    .netcfg {
+      grid-template-columns: 1fr 1fr;
+    }
+    .result {
+      grid-column: 1 / -1;
+    }
+  }
+  h3 {
+    font-size: 0.95rem;
+    margin: 0 0 var(--space-2);
+  }
+  .plan th {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .cfg {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .checks,
+  .tests {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-4);
+    display: grid;
+    gap: 0.4rem;
+  }
+  .checks :global(li),
+  .tests :global(li) {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    border-left: 3px solid var(--border-strong);
+    font-size: 0.9rem;
+  }
+  .checks :global(.sym) {
+    font-weight: 700;
+    width: 1em;
+    flex: none;
+  }
+  .checks :global(li.lv-ok),
+  .tests :global(li.lv-ok) {
+    border-left-color: var(--green);
+  }
+  .checks :global(li.lv-ok .sym) {
+    color: var(--green);
+  }
+  .checks :global(li.lv-warnung),
+  .tests :global(li.lv-warnung) {
+    border-left-color: var(--amber);
+  }
+  .checks :global(li.lv-warnung .sym) {
+    color: var(--amber);
+  }
+  .checks :global(li.lv-fehler),
+  .tests :global(li.lv-fehler) {
+    border-left-color: var(--red);
+  }
+  .checks :global(li.lv-fehler .sym) {
+    color: var(--red);
+  }
+  .tests :global(li) {
+    flex-wrap: wrap;
+  }
+  @media (min-width: 640px) {
+    .tests :global(code) {
+      min-width: 16rem;
+    }
+  }
+  .tests :global(li.lv-ok span) {
+    color: var(--green);
+  }
+  .tests :global(li.lv-fehler span) {
+    color: var(--red);
+  }
+</style>

@@ -1,0 +1,411 @@
+[
+  {
+    "id": "erm-kardinalitaeten",
+    "title": "Kardinalitäten bestimmen",
+    "topics": ["er-modell"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jeder Beziehung die passende Kardinalität zu (Annahmen wie im Unternehmensalltag üblich).",
+    "type": "match",
+    "pairs": [
+      { "left": "Mitarbeiter – Firmenausweis (jede Person hat genau einen Ausweis, jeder Ausweis gehört genau einer Person)", "right": "1:1" },
+      { "left": "Abteilung – Mitarbeiter (eine Person gehört genau einer Abteilung an)", "right": "1:n" },
+      { "left": "Mitarbeiter – Schulung (Personen besuchen mehrere Schulungen, Schulungen haben mehrere Teilnehmende)", "right": "n:m" }
+    ],
+    "explanation": "Lies jede Beziehung **in beide Richtungen**: Wie viele Ausweise hat eine Person? Wie viele Personen hat ein Ausweis? Sind beide Antworten „eins“, ist es 1:1. Ist eine Seite „viele“, ist es 1:n; sind beide Seiten „viele“, ist es n:m."
+  },
+  {
+    "id": "erm-nm-aufloesen",
+    "title": "n:m-Beziehung umsetzen",
+    "topics": ["er-modell"],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Zwischen den Tabellen `auftrag` und `artikel` besteht eine n:m-Beziehung. Wie wird sie im relationalen Modell umgesetzt?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die Tabelle `auftrag` erhält eine Spalte `artikel_nr` als Fremdschlüssel." },
+      { "id": "b", "text": "Beide Tabellen erhalten gegenseitig einen Fremdschlüssel auf die andere Tabelle." },
+      { "id": "c", "text": "Es wird eine Zuordnungstabelle mit den Fremdschlüsseln `auftrag_nr` und `artikel_nr` angelegt; beide zusammen bilden den Primärschlüssel." },
+      { "id": "d", "text": "Die Artikelnummern eines Auftrags werden kommagetrennt in einer Spalte gespeichert." }
+    ],
+    "correct": "c",
+    "explanation": "Eine n:m-Beziehung lässt sich nicht mit einem einzelnen Fremdschlüssel abbilden. Man legt eine **Zuordnungstabelle** (z. B. `auftragsposition`) an. Antwort d verletzt zudem die **1. Normalform** (Werte nicht atomar)."
+  },
+  {
+    "id": "erm-in-tabellen",
+    "title": "ER-Modell in Tabellen überführen",
+    "topics": ["er-modell", "normalisierung"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Ein Händler modelliert: **Kunde** (1) *erteilt* (n) **Auftrag**; **Auftrag** (n) *enthält* (m) **Artikel**. Zu jeder Position soll die bestellte **Menge** gespeichert werden.",
+    "prompt": "Überführen Sie das Modell in Tabellen und beantworten Sie die Fragen.",
+    "type": "fields",
+    "fields": [
+      { "id": "anzahl", "label": "Wie viele Tabellen entstehen insgesamt?", "kind": "number", "answer": 4, "points": 1 },
+      { "id": "fk", "label": "In welcher Tabelle steht die Kundennummer als Fremdschlüssel?", "kind": "text", "answer": ["Auftrag", "auftrag", "Tabelle Auftrag"], "points": 1.5 },
+      { "id": "menge", "label": "In welche Tabelle gehört das Attribut Menge?", "kind": "text", "answer": ["Zuordnungstabelle", "Auftragsposition", "Position", "Auftrag_Artikel", "Auftragsartikel", "Bestellposition", "Verbindungstabelle", "Zwischentabelle"], "points": 1.5 }
+    ],
+    "explanation": "Kunde, Auftrag und Artikel werden je eine Tabelle; die n:m-Beziehung *enthält* wird zur **vierten Tabelle** (z. B. `auftragsposition(auftrag_nr, artikel_nr, menge)`). Bei 1:n wandert der Schlüssel der 1-Seite als Fremdschlüssel auf die n-Seite – also `kunde_nr` in die Tabelle **Auftrag**. Die Menge beschreibt weder den Auftrag allein noch den Artikel allein, sondern **die Kombination** – sie gehört in die Zuordnungstabelle."
+  },
+  {
+    "id": "normalform-verletzt",
+    "title": "Welche Normalform ist verletzt?",
+    "topics": ["normalisierung"],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "scenario": "| kunde_nr | name | telefon |\n|---|---|---|\n| 17 | Meyer GmbH | 0241 1234, 0241 5678 |\n| 18 | Özkan KG | 0221 9876 |",
+    "prompt": "Welche Normalform verletzt die Tabelle?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Die 1. Normalform, weil die Spalte telefon nicht atomar ist." },
+      { "id": "b", "text": "Die 2. Normalform, weil der Name nicht vom Schlüssel abhängt." },
+      { "id": "c", "text": "Die 3. Normalform, weil eine transitive Abhängigkeit besteht." },
+      { "id": "d", "text": "Keine – mehrere Telefonnummern in einer Zelle sind zulässig." }
+    ],
+    "correct": "a",
+    "explanation": "Die **1. NF** verlangt atomare Werte: In jeder Zelle steht genau ein Wert. Zwei Telefonnummern in einer Zelle verletzen das. Lösung: eigene Tabelle `telefon(kunde_nr, nummer)` mit 1:n-Beziehung."
+  },
+  {
+    "id": "normalisierung-3nf",
+    "title": "Transitive Abhängigkeit erkennen",
+    "topics": ["normalisierung"],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "scenario": "`mitarbeiter(ma_id, name, abteilungs_nr, abteilungs_name)` – Primärschlüssel ist `ma_id`. Jede Abteilungsnummer hat genau einen Abteilungsnamen.",
+    "prompt": "Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "abteilungs_name hängt transitiv über abteilungs_nr von ma_id ab." },
+      { "id": "b", "text": "Die Tabelle ist in der 3. Normalform." },
+      { "id": "c", "text": "Wird eine Abteilung umbenannt, müssen mehrere Zeilen geändert werden (Änderungsanomalie)." },
+      { "id": "d", "text": "Lösung: eigene Tabelle abteilung(abteilungs_nr, abteilungs_name); mitarbeiter behält abteilungs_nr als Fremdschlüssel." },
+      { "id": "e", "text": "Die 2. Normalform ist verletzt, weil der Primärschlüssel zusammengesetzt ist." }
+    ],
+    "correct": ["a", "c", "d"],
+    "explanation": "Ein Nicht-Schlüsselattribut (Abteilungsname) hängt von einem anderen Nicht-Schlüsselattribut (Abteilungsnummer) ab – das ist eine **transitive Abhängigkeit**, die 3. NF ist verletzt. Die 2. NF ist erfüllt, denn der Schlüssel `ma_id` besteht nur aus einer Spalte (Aussage e ist falsch)."
+  },
+  {
+    "id": "anomalien-erklaeren",
+    "title": "Anomalien durch Redundanz",
+    "topics": ["normalisierung", "er-modell"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "scenario": "Ein Betrieb speichert Projekte in einer einzigen Tabelle: `projekt_nr, projekt_name, ma_id, ma_name, ma_telefon`. Jede Zeile steht für eine Person in einem Projekt.",
+    "prompt": "Erläutern Sie zwei Anomalien, die bei dieser Tabelle auftreten können, jeweils mit einem Beispiel.",
+    "type": "text",
+    "modelAnswer": "**Änderungsanomalie:** Die Telefonnummer einer Person steht in jeder Zeile, in der sie einem Projekt zugeordnet ist. Ändert sich die Nummer und wird sie nicht in allen Zeilen geändert, sind die Daten widersprüchlich.\n\n**Löschanomalie:** Wird die letzte Person aus einem Projekt gelöscht, gehen auch Projektnummer und Projektname verloren, obwohl das Projekt weiter existiert.\n\n(Ebenfalls richtig: **Einfügeanomalie** – ein neues Projekt kann erst gespeichert werden, wenn ihm eine Person zugeordnet ist.)",
+    "expected": [
+      "Zwei der drei Anomalien benannt: Änderungs-, Lösch- oder Einfügeanomalie",
+      "Je Anomalie ein konkretes Beispiel aus der Tabelle (Telefonnummer, Projekt ohne Mitarbeitende …)",
+      "Ursache: dieselbe Information ist mehrfach gespeichert (Redundanz)"
+    ],
+    "criteria": [
+      { "text": "Erste Anomalie richtig benannt und beschrieben", "points": 1, "keywords": ["aenderungsanomalie", "update-anomalie", "loeschanomalie", "einfuegeanomalie", "anomalie"] },
+      { "text": "Passendes Beispiel zur ersten Anomalie", "points": 1, "keywords": ["telefon", "nummer", "widerspr", "mehrere zeilen", "allen zeilen"] },
+      { "text": "Zweite Anomalie richtig benannt und beschrieben", "points": 1, "keywords": ["loesch", "einfueg", "geloescht", "verloren"] },
+      { "text": "Passendes Beispiel zur zweiten Anomalie", "points": 1, "keywords": ["projekt", "letzte person", "projektname"] }
+    ],
+    "typicalErrors": [
+      "Nur „Redundanz“ oder „doppelte Daten“ schreiben, ohne die Folge (Anomalie) zu erklären",
+      "Zweimal dieselbe Anomalie mit anderen Worten beschreiben",
+      "Kein Bezug zur gegebenen Tabelle – die Aufgabe verlangt ein Beispiel"
+    ],
+    "explanation": "Alle drei Anomalien haben dieselbe Ursache: Daten zu verschiedenen Dingen (Projekt, Person) stehen gemeinsam in einer Tabelle. Die Lösung ist die Aufteilung in `projekt`, `mitarbeiter` und eine Zuordnungstabelle."
+  },
+  {
+    "id": "sql-join-zeilen",
+    "title": "Ergebnis von INNER und LEFT JOIN",
+    "topics": ["sql-join"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "**mitarbeiter**\n\n| ma_id | name | abteilung |\n|---|---|---|\n| 1 | Arslan | Vertrieb |\n| 2 | Becker | IT |\n| 3 | Chen | Vertrieb |\n| 4 | Dvorak | Einkauf |\n\n**geraet**\n\n| inv_nr | typ | preis | ma_id |\n|---|---|---|---|\n| 101 | Notebook | 1200 | 1 |\n| 102 | Monitor | 250 | 1 |\n| 103 | Notebook | 1100 | 2 |\n| 104 | Drucker | 400 | NULL |\n| 105 | Monitor | 250 | 3 |\n| 106 | Monitor | 300 | 2 |",
+    "prompt": "Wie viele Zeilen liefern die beiden Abfragen?\n\n```sql\n-- Abfrage A\nSELECT m.name, g.inv_nr FROM geraet g\nINNER JOIN mitarbeiter m ON g.ma_id = m.ma_id;\n\n-- Abfrage B\nSELECT m.name, g.inv_nr FROM mitarbeiter m\nLEFT JOIN geraet g ON g.ma_id = m.ma_id;\n```",
+    "type": "fields",
+    "fields": [
+      { "id": "a", "label": "Zeilen Abfrage A", "kind": "number", "answer": 5, "points": 2 },
+      { "id": "b", "label": "Zeilen Abfrage B", "kind": "number", "answer": 6, "points": 2 }
+    ],
+    "explanation": "**A (INNER JOIN):** Nur Geräte mit passendem Mitarbeiter. Der Drucker 104 hat `ma_id = NULL` und fällt weg → **5 Zeilen**.\n\n**B (LEFT JOIN von mitarbeiter):** Jede Person erscheint mindestens einmal. Arslan 2 Geräte, Becker 2, Chen 1, Dvorak keines (eine Zeile mit `NULL`) → 2 + 2 + 1 + 1 = **6 Zeilen**. Ergebnisse mit SQLite nachgeprüft."
+  },
+  {
+    "id": "sql-group-having",
+    "title": "Gruppieren und filtern",
+    "topics": ["sql-select"],
+    "points": 2,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Gesucht sind alle Gerätetypen der Tabelle `geraet`, von denen es **mindestens zwei** Geräte gibt, mit der jeweiligen Anzahl. Welche Abfrage ist richtig?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "`SELECT typ, COUNT(*) FROM geraet WHERE COUNT(*) >= 2 GROUP BY typ;`" },
+      { "id": "b", "text": "`SELECT typ, COUNT(*) FROM geraet GROUP BY typ HAVING COUNT(*) >= 2;`" },
+      { "id": "c", "text": "`SELECT typ, COUNT(*) FROM geraet HAVING COUNT(*) >= 2;`" },
+      { "id": "d", "text": "`SELECT typ FROM geraet GROUP BY COUNT(*) >= 2;`" }
+    ],
+    "correct": "b",
+    "explanation": "`WHERE` filtert **Zeilen vor** der Gruppierung und darf keine Aggregatfunktion enthalten (a ist ein Fehler). Bedingungen an **Gruppen** stehen in `HAVING` nach `GROUP BY`. Mit den Beispieldaten liefert b: Monitor 3, Notebook 2."
+  },
+  {
+    "id": "sql-aggregat-werte",
+    "title": "Aggregatfunktionen berechnen",
+    "topics": ["sql-select"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "| inv_nr | typ | preis |\n|---|---|---|\n| 102 | Monitor | 250 |\n| 105 | Monitor | 250 |\n| 106 | Monitor | 300 |\n| 101 | Notebook | 1200 |",
+    "prompt": "Welche Werte liefert `SELECT SUM(preis), AVG(preis), COUNT(*) FROM geraet WHERE typ = 'Monitor';`?",
+    "type": "fields",
+    "fields": [
+      { "id": "sum", "label": "SUM(preis)", "kind": "number", "answer": 800, "unit": "€" },
+      { "id": "avg", "label": "AVG(preis), auf 2 Stellen", "kind": "number", "answer": 266.67, "tolerance": 0.01, "unit": "€" },
+      { "id": "cnt", "label": "COUNT(*)", "kind": "number", "answer": 3 }
+    ],
+    "explanation": "Die WHERE-Bedingung lässt nur die drei Monitore übrig: 250 + 250 + 300 = **800**; 800 / 3 = **266,67**; Anzahl **3**. Das Notebook zählt nicht mit."
+  },
+  {
+    "id": "sql-befehle-zuordnen",
+    "title": "SQL-Befehle zuordnen",
+    "topics": ["sql-dml", "sql-select"],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jeder Aufgabe den passenden SQL-Befehl zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Ein neues Gerät in die Tabelle aufnehmen", "right": "INSERT INTO" },
+      { "left": "Den Preis eines vorhandenen Geräts ändern", "right": "UPDATE … SET" },
+      { "left": "Ein ausgemustertes Gerät entfernen", "right": "DELETE FROM" },
+      { "left": "Die Tabelle geraet erstmals anlegen", "right": "CREATE TABLE" }
+    ],
+    "explanation": "`INSERT`, `UPDATE` und `DELETE` ändern **Daten** (DML), `CREATE TABLE` legt die **Struktur** an (DDL). Bei UPDATE und DELETE nie die `WHERE`-Bedingung vergessen – sonst sind alle Zeilen betroffen."
+  },
+  {
+    "id": "sql-abfrage-schreiben",
+    "title": "Abfrage formulieren",
+    "topics": ["sql-select", "sql-join"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "formulieren",
+    "scenario": "Tabellen wie in der JOIN-Aufgabe: `mitarbeiter(ma_id, name, abteilung)` und `geraet(inv_nr, typ, preis, ma_id)`.",
+    "prompt": "Formulieren Sie eine SQL-Abfrage, die **Name** und **Inventarnummer** aller Notebooks ausgibt, die Mitarbeitenden der Abteilung **Vertrieb** zugeordnet sind, sortiert nach Name.",
+    "type": "text",
+    "modelAnswer": "```sql\nSELECT m.name, g.inv_nr\nFROM geraet g\nINNER JOIN mitarbeiter m ON g.ma_id = m.ma_id\nWHERE g.typ = 'Notebook' AND m.abteilung = 'Vertrieb'\nORDER BY m.name;\n```",
+    "expected": [
+      "SELECT mit den Spalten name und inv_nr",
+      "Verknüpfung beider Tabellen über ma_id (JOIN … ON oder Bedingung in WHERE)",
+      "Zwei Bedingungen mit AND: Typ Notebook und Abteilung Vertrieb",
+      "Sortierung mit ORDER BY name"
+    ],
+    "criteria": [
+      { "text": "Richtige Spaltenauswahl mit SELECT", "points": 0.5, "keywords": ["select"] },
+      { "text": "Tabellen korrekt über ma_id verknüpft", "points": 1.5, "keywords": ["join", "ma_id ="] },
+      { "text": "Beide Filterbedingungen mit AND", "points": 1.5, "keywords": ["and"] },
+      { "text": "Sortierung nach Name", "points": 0.5, "keywords": ["order by"] }
+    ],
+    "typicalErrors": [
+      "Verknüpfungsbedingung vergessen – dann entsteht ein kartesisches Produkt (jede Zeile mit jeder)",
+      "Textwerte ohne Hochkommas schreiben (`WHERE typ = Notebook`)",
+      "OR statt AND verwenden – dann erscheinen auch Notebooks anderer Abteilungen",
+      "`ORDER BY` vor `WHERE` setzen"
+    ],
+    "explanation": "Auch richtig ist die ältere Schreibweise `FROM geraet g, mitarbeiter m WHERE g.ma_id = m.ma_id AND …`. Entscheidend sind Verknüpfung, beide Bedingungen und die Sortierung."
+  },
+  {
+    "id": "st-summe-zaehler",
+    "title": "Schreibtischtest: Summe und Zähler",
+    "topics": ["schreibtischtest", "kontrollstrukturen"],
+    "points": 3,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "```text\nwerte ← [4, 9, 2, 7, 5]\nsumme ← 0\nanzahl ← 0\nFÜR i ← 0 BIS 4\n    WENN werte[i] > 4 DANN\n        summe ← summe + werte[i]\n        anzahl ← anzahl + 1\n    ENDE WENN\nENDE FÜR\nAUSGABE summe, anzahl\n```",
+    "prompt": "Führen Sie einen Schreibtischtest durch. Welche Werte werden ausgegeben?",
+    "type": "fields",
+    "fields": [
+      { "id": "summe", "label": "summe", "kind": "number", "answer": 21, "points": 2 },
+      { "id": "anzahl", "label": "anzahl", "kind": "number", "answer": 3, "points": 1 }
+    ],
+    "explanation": "| i | werte[i] | > 4 ? | summe | anzahl |\n|---|---|---|---|---|\n| 0 | 4 | falsch | 0 | 0 |\n| 1 | 9 | wahr | 9 | 1 |\n| 2 | 2 | falsch | 9 | 1 |\n| 3 | 7 | wahr | 16 | 2 |\n| 4 | 5 | wahr | 21 | 3 |\n\nDie 4 zählt **nicht**, weil `>` (echt größer) verlangt ist."
+  },
+  {
+    "id": "st-quersumme",
+    "title": "Schreibtischtest: kopfgesteuerte Schleife mit MOD und DIV",
+    "topics": ["schreibtischtest", "algorithmen"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "```text\nn ← 1234\nq ← 0\nk ← 0\nSOLANGE n > 0\n    q ← q + (n MOD 10)\n    n ← n DIV 10\n    k ← k + 1\nENDE SOLANGE\nAUSGABE q, k\n```\n`MOD` = Rest der ganzzahligen Division, `DIV` = ganzzahliger Anteil (1234 DIV 10 = 123).",
+    "prompt": "Ermitteln Sie die Ausgabe und den Wert von n nach der Schleife.",
+    "type": "fields",
+    "fields": [
+      { "id": "q", "label": "q", "kind": "number", "answer": 10, "points": 2 },
+      { "id": "k", "label": "k", "kind": "number", "answer": 4, "points": 1 },
+      { "id": "n", "label": "n nach der Schleife", "kind": "number", "answer": 0, "points": 1 }
+    ],
+    "explanation": "| Durchlauf | n MOD 10 | q | n | k |\n|---|---|---|---|---|\n| Start | | 0 | 1234 | 0 |\n| 1 | 4 | 4 | 123 | 1 |\n| 2 | 3 | 7 | 12 | 2 |\n| 3 | 2 | 9 | 1 | 3 |\n| 4 | 1 | 10 | 0 | 4 |\n\nDanach ist `n > 0` falsch. Der Algorithmus berechnet die **Quersumme** (q) und die **Anzahl der Ziffern** (k)."
+  },
+  {
+    "id": "st-maximum-fehler",
+    "title": "Fehler im Maximum-Algorithmus",
+    "topics": ["schreibtischtest", "algorithmen", "debugging"],
+    "points": 2,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "scenario": "```text\nmax ← 0\nFÜR JEDES t IN temperaturen\n    WENN t > max DANN\n        max ← t\n    ENDE WENN\nENDE FÜR\nAUSGABE max\n```",
+    "prompt": "Das Programm soll die höchste Temperatur einer Winternacht ausgeben. Bei den Messwerten `[-6, -3, -8]` liefert es 0. Was ist die richtige Korrektur?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Den Vergleich in `t >= max` ändern." },
+      { "id": "b", "text": "`max` mit dem ersten Messwert der Liste initialisieren." },
+      { "id": "c", "text": "Die Schleife durch eine fußgesteuerte Schleife ersetzen." },
+      { "id": "d", "text": "`max ← t` vor die WENN-Abfrage ziehen." }
+    ],
+    "correct": "b",
+    "explanation": "Kein Messwert ist größer als der Startwert 0, also bleibt `max = 0` – ein Wert, der nicht in der Liste steht (**logischer Fehler**). Mit `max ← temperaturen[0]` ergibt der Schreibtischtest korrekt **−3**. Antwort d würde immer den letzten Wert ausgeben."
+  },
+  {
+    "id": "st-bubblesort-durchlauf",
+    "title": "Bubblesort: erster Durchlauf",
+    "topics": ["algorithmen", "schreibtischtest"],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Die Liste `[6, 3, 9, 1, 4]` wird aufsteigend mit Bubblesort sortiert. Geben Sie die Liste **nach dem ersten Durchlauf** an (Werte durch Komma getrennt), die Zahl der Tausche im ersten Durchlauf und die Zahl der Vergleiche im schlechtesten Fall für eine Liste mit 5 Elementen.",
+    "type": "fields",
+    "fields": [
+      { "id": "liste", "label": "Liste nach Durchlauf 1", "kind": "text", "answer": ["3, 6, 1, 4, 9", "3,6,1,4,9", "[3, 6, 1, 4, 9]", "[3,6,1,4,9]", "3 6 1 4 9"], "points": 2 },
+      { "id": "tausch", "label": "Tausche in Durchlauf 1", "kind": "number", "answer": 3, "points": 1 },
+      { "id": "vgl", "label": "Vergleiche gesamt (schlechtester Fall, n = 5)", "kind": "number", "answer": 10, "points": 1 }
+    ],
+    "explanation": "Durchlauf 1: 6↔3 tauschen → [3, 6, 9, 1, 4]; 6↔9 nein; 9↔1 tauschen → [3, 6, 1, 9, 4]; 9↔4 tauschen → **[3, 6, 1, 4, 9]** – **3 Tausche**, die 9 steht am Ende. Im schlechtesten Fall: n·(n−1)/2 = 5·4/2 = **10 Vergleiche**."
+  },
+  {
+    "id": "st-fussgesteuert",
+    "title": "Fußgesteuerte Schleife",
+    "topics": ["kontrollstrukturen", "schreibtischtest"],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "```text\nx ← 10\nz ← 0\nWIEDERHOLE\n    x ← x - 3\n    z ← z + 1\nBIS x <= 0\nAUSGABE x, z\n```",
+    "prompt": "Welche Werte werden ausgegeben? Wie oft würde die Schleife laufen, wenn x mit −1 startet?",
+    "type": "fields",
+    "fields": [
+      { "id": "x", "label": "x", "kind": "number", "answer": -2, "points": 1 },
+      { "id": "z", "label": "z", "kind": "number", "answer": 4, "points": 1 },
+      { "id": "neg", "label": "Durchläufe bei Startwert x = −1", "kind": "number", "answer": 1, "points": 1 }
+    ],
+    "explanation": "x: 10 → 7 → 4 → 1 → −2; nach dem vierten Durchlauf ist `x <= 0` wahr → Ausgabe **−2, 4**. Eine **fußgesteuerte** Schleife prüft die Bedingung erst am Ende und läuft deshalb **mindestens einmal** – auch bei x = −1 (danach x = −4)."
+  },
+  {
+    "id": "kontrollstrukturen-zuordnen",
+    "title": "Schleifenarten und Verzweigung",
+    "topics": ["kontrollstrukturen", "pseudocode"],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Bedingung wird vor jedem Durchlauf geprüft; Rumpf läuft eventuell nie", "right": "kopfgesteuerte Schleife" },
+      { "left": "Rumpf läuft mindestens einmal, Bedingung wird am Ende geprüft", "right": "fußgesteuerte Schleife" },
+      { "left": "Anzahl der Durchläufe steht vor Beginn fest", "right": "Zählschleife" },
+      { "left": "Je nach Bedingung wird einer von zwei Zweigen ausgeführt", "right": "zweiseitige Verzweigung" }
+    ],
+    "explanation": "Pseudocode-Entsprechungen: `SOLANGE … ENDE SOLANGE` (kopfgesteuert), `WIEDERHOLE … BIS` (fußgesteuert), `FÜR i ← 1 BIS n` (Zählschleife), `WENN … DANN … SONST` (zweiseitige Verzweigung)."
+  },
+  {
+    "id": "pap-symbole",
+    "title": "Symbole im Programmablaufplan",
+    "topics": ["pseudocode", "kontrollstrukturen"],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie den PAP-Symbolen nach DIN 66001 ihre Bedeutung zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Raute", "right": "Verzweigung (Bedingung)" },
+      { "left": "Rechteck", "right": "Operation / Anweisung" },
+      { "left": "Parallelogramm", "right": "Ein- oder Ausgabe" },
+      { "left": "Oval (abgerundetes Rechteck)", "right": "Start oder Ende" }
+    ],
+    "explanation": "Im PAP verbinden Pfeile die Symbole; die Ausgänge einer Raute werden mit **ja/nein** beschriftet. Ein **Struktogramm** nach DIN 66261 kommt dagegen ohne Pfeile aus."
+  },
+  {
+    "id": "struktogramm-vs-pap",
+    "title": "Struktogramm oder PAP?",
+    "topics": ["pseudocode"],
+    "points": 3,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Aussagen zu Struktogramm und Programmablaufplan treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Ein Struktogramm erzwingt strukturierte Programmierung, weil es keine beliebigen Sprünge darstellen kann." },
+      { "id": "b", "text": "Im Struktogramm wird eine Schleife als Block dargestellt, der den Schleifenrumpf umschließt." },
+      { "id": "c", "text": "Ein PAP darf keine Verzweigungen enthalten." },
+      { "id": "d", "text": "Pfeile zwischen den Elementen gehören zum Programmablaufplan, nicht zum Struktogramm." },
+      { "id": "e", "text": "Struktogramme sind nur für eine bestimmte Programmiersprache verwendbar." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Struktogramme (Nassi-Shneiderman) bestehen aus geschachtelten Blöcken und kennen keine Sprünge – darum gelten sie als Werkzeug der strukturierten Programmierung. Beide Darstellungen sind **sprachunabhängig**; der PAP enthält Verzweigungen als Rauten."
+  },
+  {
+    "id": "pseudocode-schwellwert",
+    "title": "Pseudocode erstellen",
+    "topics": ["pseudocode", "kontrollstrukturen", "algorithmen"],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erstellen",
+    "scenario": "Ein Monitoring-Skript erhält eine Liste `belegung` mit der Festplattenbelegung aller Server in Prozent.",
+    "prompt": "Erstellen Sie Pseudocode, der zählt, wie viele Server über 90 % belegt sind, und die Anzahl ausgibt. Ist mindestens ein Server betroffen, soll zusätzlich „Warnung“ ausgegeben werden.",
+    "type": "text",
+    "modelAnswer": "```text\nanzahl ← 0\nFÜR JEDES wert IN belegung\n    WENN wert > 90 DANN\n        anzahl ← anzahl + 1\n    ENDE WENN\nENDE FÜR\nAUSGABE anzahl\nWENN anzahl > 0 DANN\n    AUSGABE \"Warnung\"\nENDE WENN\n```",
+    "expected": [
+      "Zählvariable mit 0 initialisiert",
+      "Schleife über alle Elemente der Liste",
+      "Verzweigung mit der Bedingung > 90 und Erhöhen des Zählers",
+      "Ausgabe der Anzahl nach der Schleife",
+      "Zweite Verzweigung für die Warnung nach der Schleife"
+    ],
+    "criteria": [
+      { "text": "Zähler initialisiert (anzahl ← 0)", "points": 1, "keywords": ["← 0", "<- 0", "= 0", ":= 0"] },
+      { "text": "Schleife über alle Werte", "points": 1, "keywords": ["fuer", "solange", "for", "while", "wiederhole"] },
+      { "text": "Bedingung > 90 und Zähler erhöhen", "points": 1.5, "keywords": ["> 90", ">90", "+ 1", "+1"] },
+      { "text": "Ausgabe der Anzahl nach der Schleife", "points": 0.5, "keywords": ["ausgabe", "print", "ausgeben"] },
+      { "text": "Warnung nur bei anzahl > 0, nach der Schleife", "points": 1, "keywords": ["warnung"] }
+    ],
+    "typicalErrors": [
+      "Zähler innerhalb der Schleife auf 0 setzen – dann zählt er nie über 1",
+      "Die Warnung innerhalb der Schleife ausgeben – sie erscheint dann mehrfach",
+      ">= 90 statt > 90 verwenden („über 90 %“ heißt echt größer)",
+      "Die Anzahl nicht ausgeben"
+    ],
+    "explanation": "Das ist das Muster **Zählen mit Bedingung**. Die Warnung gehört hinter die Schleife, weil erst dann feststeht, ob mindestens ein Server betroffen ist. Pseudocode muss keiner festen Syntax folgen, aber eindeutig und vollständig sein."
+  }
+]

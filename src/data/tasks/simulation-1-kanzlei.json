@@ -1,0 +1,826 @@
+[
+  {
+    "id": "s1-bedarf-offene-fragen",
+    "title": "Bedarfsanalyse mit offenen Fragen",
+    "topics": [
+      "bedarfsanalyse",
+      "kommunikationsmodelle"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "formulieren",
+    "prompt": "Sie führen das Bedarfsgespräch mit Frau Berger. Formulieren Sie **zwei offene Fragen**, mit denen Sie den Bedarf für den Arbeitsplatz von Frau Yilmaz ermitteln, und begründen Sie, warum offene Fragen in dieser Gesprächsphase geeignet sind.",
+    "type": "text",
+    "modelAnswer": "Beispiele:\n- „Welche Aufgaben wird Frau Yilmaz an ihrem Arbeitsplatz hauptsächlich erledigen?“\n- „Mit welchen Programmen und an welchen Orten (Büro, Homeoffice, beim Mandanten) wird sie arbeiten?“\n\nBegründung: Offene Fragen (W-Fragen) lassen sich nicht mit ja oder nein beantworten. Die Kundin erzählt ausführlich, sodass auch Anforderungen sichtbar werden, an die man selbst nicht gedacht hat. Am Anfang einer Bedarfsanalyse ist das wichtiger als schnelle Detailantworten.",
+    "criteria": [
+      {
+        "text": "Erste Frage ist offen (W-Frage) und bezieht sich auf den Bedarf",
+        "points": 1.5,
+        "keywords": [
+          "welche",
+          "wie ",
+          "was ",
+          "wo ",
+          "wofuer",
+          "womit"
+        ]
+      },
+      {
+        "text": "Zweite Frage ist offen und bezieht sich auf einen anderen Aspekt des Bedarfs",
+        "points": 1.5,
+        "keywords": [
+          "welche",
+          "wie ",
+          "was ",
+          "wo ",
+          "wofuer",
+          "womit"
+        ]
+      },
+      {
+        "text": "Begründung: Kundin antwortet ausführlich, umfassende Informationen, keine Vorgabe der Antwort",
+        "points": 1,
+        "keywords": [
+          "ausfuehrlich",
+          "nicht mit ja",
+          "ja oder nein",
+          "informationen",
+          "erzaehl"
+        ]
+      }
+    ],
+    "explanation": "Geschlossene Fragen („Brauchen Sie ein Notebook?“) erhalten hier keine Punkte, auch wenn sie inhaltlich sinnvoll sind.",
+    "expected": [
+      "Zwei offene Fragen (W-Fragen) zu unterschiedlichen Aspekten des Bedarfs",
+      "Begründung: ausführliche Antworten, keine vorgegebenen Antworten, mehr Informationen"
+    ],
+    "typicalErrors": [
+      "Geschlossene Fragen formulieren („Braucht sie ein Notebook?“)",
+      "Suggestivfragen stellen („Sie wollen doch sicher …?“)",
+      "Beide Fragen zum gleichen Aspekt stellen"
+    ]
+  },
+  {
+    "id": "s1-angebotsvergleich",
+    "title": "Bezugspreise zweier Angebote",
+    "topics": [
+      "angebotsvergleich"
+    ],
+    "points": 9,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Für den neuen Arbeitsplatz (Notebook mit Dockingstation) liegen zwei Angebote vor (Nettopreise):\n\n| | Angebot X | Angebot Y |\n|---|---|---|\n| Listenpreis | 1.240,00 € | 1.189,00 € |\n| Rabatt | 8 % | – |\n| Skonto | 2 % | 3 % |\n| Versand | 15,00 € | frei |",
+    "prompt": "Berechnen Sie die geforderten Werte (auf zwei Nachkommastellen) und geben Sie an, welches Angebot quantitativ günstiger ist (X oder Y).",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "zep",
+        "label": "Zieleinkaufspreis X",
+        "kind": "number",
+        "answer": 1140.8,
+        "tolerance": 0.02,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "bep",
+        "label": "Bareinkaufspreis X",
+        "kind": "number",
+        "answer": 1117.98,
+        "tolerance": 0.02,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "bzpx",
+        "label": "Bezugspreis X",
+        "kind": "number",
+        "answer": 1132.98,
+        "tolerance": 0.02,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "bzpy",
+        "label": "Bezugspreis Y",
+        "kind": "number",
+        "answer": 1153.33,
+        "tolerance": 0.02,
+        "unit": "€",
+        "points": 2
+      },
+      {
+        "id": "wahl",
+        "label": "Günstigeres Angebot",
+        "kind": "text",
+        "answer": [
+          "X",
+          "Angebot X"
+        ],
+        "points": 1
+      }
+    ],
+    "explanation": "**Angebot X**\n- Listenpreis 1.240,00 € − 8 % Rabatt (99,20 €) = **1.140,80 €** Zieleinkaufspreis\n- − 2 % Skonto (22,82 €) = **1.117,98 €** Bareinkaufspreis\n- + 15,00 € Versand = **1.132,98 €** Bezugspreis\n\n**Angebot Y**\n- 1.189,00 € − 3 % Skonto (35,67 €) = **1.153,33 €** Bezugspreis (Versand frei)\n\nAngebot **X** ist um 20,35 € günstiger, obwohl sein Listenpreis höher ist."
+  },
+  {
+    "id": "s1-nutzwertanalyse",
+    "title": "Nutzwertanalyse durchführen",
+    "topics": [
+      "nutzwertanalyse"
+    ],
+    "points": 8,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Die Kanzlei möchte neben dem Preis weitere Kriterien berücksichtigen:\n\n| Kriterium | Gewichtung | X (Punkte 1–10) | Y (Punkte 1–10) |\n|---|---|---|---|\n| Preis | 35 % | 8 | 6 |\n| Leistung | 25 % | 7 | 9 |\n| Garantie / Service | 25 % | 6 | 9 |\n| Ergonomie | 15 % | 9 | 7 |",
+    "prompt": "Berechnen Sie die Nutzwerte beider Angebote und geben Sie an, welches Angebot nach der Nutzwertanalyse empfohlen wird.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "nx",
+        "label": "Nutzwert X",
+        "kind": "number",
+        "answer": 7.4,
+        "tolerance": 0.01,
+        "points": 3
+      },
+      {
+        "id": "ny",
+        "label": "Nutzwert Y",
+        "kind": "number",
+        "answer": 7.65,
+        "tolerance": 0.01,
+        "points": 3
+      },
+      {
+        "id": "wahl",
+        "label": "Empfohlenes Angebot",
+        "kind": "text",
+        "answer": [
+          "Y",
+          "Angebot Y"
+        ],
+        "points": 2
+      }
+    ],
+    "explanation": "- X: 0,35 · 8 + 0,25 · 7 + 0,25 · 6 + 0,15 · 9 = 2,80 + 1,75 + 1,50 + 1,35 = **7,40**\n- Y: 0,35 · 6 + 0,25 · 9 + 0,25 · 9 + 0,15 · 7 = 2,10 + 2,25 + 2,25 + 1,05 = **7,65**\n\nEmpfehlung: **Angebot Y**. Es ist zwar 20,35 € teurer, punktet aber bei Leistung und Service deutlich – für einen Arbeitsplatz, an dem Fristen eingehalten werden müssen, ist ein schneller Garantieservice wichtig."
+  },
+  {
+    "id": "s1-umsatzsteuer",
+    "title": "Umsatzsteuer und Bruttopreis",
+    "topics": [
+      "brutto-netto"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Die Kanzlei entscheidet sich für Angebot Y (Bezugspreis netto 1.153,33 €). Berechnen Sie die Umsatzsteuer (19 %) und den Bruttobetrag.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "ust",
+        "label": "Umsatzsteuer",
+        "kind": "number",
+        "answer": 219.13,
+        "tolerance": 0.02,
+        "unit": "€"
+      },
+      {
+        "id": "brutto",
+        "label": "Bruttobetrag",
+        "kind": "number",
+        "answer": 1372.46,
+        "tolerance": 0.02,
+        "unit": "€"
+      }
+    ],
+    "explanation": "Umsatzsteuer = 1.153,33 € · 0,19 = **219,13 €**\n\nBrutto = 1.153,33 € · 1,19 = **1.372,46 €**"
+  },
+  {
+    "id": "s1-stromkosten",
+    "title": "Energiekosten eines Arbeitsplatzes",
+    "topics": [
+      "energie"
+    ],
+    "points": 8,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Ein Arbeitsplatz besteht aus einem PC mit durchschnittlich 45 W und zwei Monitoren mit je 18 W. Er wird 9 Stunden täglich an 220 Arbeitstagen genutzt. Der Strompreis beträgt 0,34 €/kWh. Standby-Verbrauch bleibt unberücksichtigt.",
+    "prompt": "Berechnen Sie die Werte. Runden Sie Geldbeträge auf zwei Nachkommastellen.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "p",
+        "label": "Gesamtleistung des Arbeitsplatzes",
+        "kind": "number",
+        "answer": 81,
+        "tolerance": 0,
+        "unit": "W"
+      },
+      {
+        "id": "w",
+        "label": "Energiebedarf pro Jahr",
+        "kind": "number",
+        "answer": 160.38,
+        "tolerance": 0.01,
+        "unit": "kWh"
+      },
+      {
+        "id": "k",
+        "label": "Stromkosten pro Jahr",
+        "kind": "number",
+        "answer": 54.53,
+        "tolerance": 0.02,
+        "unit": "€"
+      },
+      {
+        "id": "k14",
+        "label": "Stromkosten pro Jahr für 14 gleiche Arbeitsplätze",
+        "kind": "number",
+        "answer": 763.41,
+        "tolerance": 0.02,
+        "unit": "€"
+      }
+    ],
+    "explanation": "1. Leistung: 45 W + 2 · 18 W = **81 W**\n2. Betriebsstunden: 9 h · 220 = 1.980 h\n3. Energie: 81 W · 1.980 h = 160.380 Wh = **160,38 kWh**\n4. Kosten: 160,38 kWh · 0,34 €/kWh = **54,53 €**\n5. 14 Arbeitsplätze: 160,38 kWh · 14 · 0,34 €/kWh = **763,41 €** (mit dem gerundeten Einzelwert 54,53 € · 14 = 763,42 € – beide Ergebnisse werden akzeptiert)"
+  },
+  {
+    "id": "s1-netzteil-wirkungsgrad",
+    "title": "Netzteil und Wirkungsgrad",
+    "topics": [
+      "netzteil",
+      "energie"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Die Komponenten des neuen Servers benötigen 360 W. Das Netzteil hat bei dieser Last einen Wirkungsgrad von 92 %. Berechnen Sie die aus dem Stromnetz aufgenommene Leistung und die Verlustleistung (jeweils auf zwei Nachkommastellen).",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "pzu",
+        "label": "Aufgenommene Leistung",
+        "kind": "number",
+        "answer": 391.3,
+        "tolerance": 0.05,
+        "unit": "W",
+        "points": 3
+      },
+      {
+        "id": "pv",
+        "label": "Verlustleistung",
+        "kind": "number",
+        "answer": 31.3,
+        "tolerance": 0.05,
+        "unit": "W",
+        "points": 2
+      }
+    ],
+    "explanation": "P<sub>zu</sub> = P<sub>ab</sub> / η = 360 W / 0,92 = **391,30 W**\n\nVerlust = 391,30 W − 360 W = **31,30 W** (wird als Wärme abgegeben).\n\nTypischer Fehler: 360 W · 0,92 = 331,2 W – die Aufnahme muss aber größer sein als die Abgabe."
+  },
+  {
+    "id": "s1-raid-kapazitaet",
+    "title": "RAID-Level für den Kanzleiserver",
+    "topics": [
+      "raid"
+    ],
+    "points": 6,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Der neue Server erhält vier SSDs mit je 2 TB. Ermitteln Sie die Nutzkapazität für RAID 5 und RAID 10 sowie die Anzahl der Laufwerke, die bei RAID 6 garantiert gleichzeitig ausfallen dürfen.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "r5",
+        "label": "Nutzkapazität RAID 5",
+        "kind": "number",
+        "answer": 6,
+        "tolerance": 0,
+        "unit": "TB"
+      },
+      {
+        "id": "r10",
+        "label": "Nutzkapazität RAID 10",
+        "kind": "number",
+        "answer": 4,
+        "tolerance": 0,
+        "unit": "TB"
+      },
+      {
+        "id": "r6",
+        "label": "Garantierte Ausfalltoleranz RAID 6",
+        "kind": "number",
+        "answer": 2,
+        "tolerance": 0,
+        "unit": "Laufwerke"
+      }
+    ],
+    "explanation": "- RAID 5: (n − 1) · C = 3 · 2 TB = **6 TB**\n- RAID 10: n · C / 2 = 8 TB / 2 = **4 TB**\n- RAID 6 hat zwei Paritätsblöcke je Zeile → **2** beliebige Laufwerke dürfen ausfallen (Nutzkapazität hier ebenfalls 4 TB)."
+  },
+  {
+    "id": "s1-schnittstellen",
+    "title": "Schnittstellen zuordnen",
+    "topics": [
+      "schnittstellen",
+      "mainboard"
+    ],
+    "points": 6,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie den Beschreibungen die passende Schnittstelle zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Verdrehsicherer Stecker, überträgt Daten, Bild und Strom; Grundlage vieler Dockingstationen",
+        "right": "USB-C"
+      },
+      {
+        "left": "Digitale Bild- und Tonübertragung, verbreitet bei Fernsehern und Beamern",
+        "right": "HDMI"
+      },
+      {
+        "left": "Bildschnittstelle aus dem PC-Bereich, unterstützt das Hintereinanderschalten mehrerer Monitore (MST)",
+        "right": "DisplayPort"
+      },
+      {
+        "left": "Kabelgebundene Netzwerkverbindung über Twisted-Pair-Kabel",
+        "right": "RJ45"
+      },
+      {
+        "left": "Steckplatz auf dem Mainboard für kompakte NVMe-SSDs",
+        "right": "M.2"
+      },
+      {
+        "left": "Erweiterungssteckplatz für Grafik- und Netzwerkkarten",
+        "right": "PCIe"
+      }
+    ],
+    "explanation": "USB-C ist zunächst eine Steckerform; welche Funktionen (Daten, DisplayPort-Alternate-Mode, Power Delivery, Thunderbolt) unterstützt werden, hängt vom Gerät ab. DisplayPort erlaubt per Multi-Stream-Transport (MST) mehrere Monitore an einem Anschluss."
+  },
+  {
+    "id": "s1-subnetting-kanzlei",
+    "title": "Netz der Kanzlei aufteilen",
+    "topics": [
+      "subnetting",
+      "netzwerkplanung"
+    ],
+    "points": 10,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "scenario": "Die Kanzlei nutzt das Netz `192.168.40.0/24`. Es soll in **vier gleich große Subnetze** für Mitarbeitende, Server, Drucker/Telefonie und Gäste geteilt werden.",
+    "prompt": "Ermitteln Sie das neue Präfix, die Subnetzmaske sowie Netzadresse und Broadcastadresse des **dritten** Subnetzes und die Anzahl nutzbarer Hosts je Subnetz.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "pfx",
+        "label": "Neues Präfix",
+        "kind": "text",
+        "answer": [
+          "/26",
+          "26"
+        ]
+      },
+      {
+        "id": "mask",
+        "label": "Subnetzmaske",
+        "kind": "ip",
+        "answer": "255.255.255.192"
+      },
+      {
+        "id": "net3",
+        "label": "Netzadresse 3. Subnetz",
+        "kind": "ip",
+        "answer": "192.168.40.128"
+      },
+      {
+        "id": "bc3",
+        "label": "Broadcastadresse 3. Subnetz",
+        "kind": "ip",
+        "answer": "192.168.40.191"
+      },
+      {
+        "id": "hosts",
+        "label": "Nutzbare Hosts je Subnetz",
+        "kind": "number",
+        "answer": 62,
+        "tolerance": 0
+      }
+    ],
+    "explanation": "4 Subnetze = 2² → 2 Bits leihen → **/26**, Maske **255.255.255.192**, Blockgröße 64.\n\nSubnetze: .0, .64, **.128**, .192 → drittes Subnetz 192.168.40.128/26 mit Broadcast **192.168.40.191**.\n\nHosts: 2⁶ − 2 = **62**."
+  },
+  {
+    "id": "s1-apipa-erklaeren",
+    "title": "Keine Netzwerkverbindung am neuen Notebook",
+    "topics": [
+      "dhcp",
+      "netzwerkdiagnose"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Nach dem Anschluss an die Dockingstation zeigt `ipconfig` beim Notebook von Frau Yilmaz die Adresse `169.254.12.7`. Erläutern Sie die Ursache und nennen Sie zwei sinnvolle Prüfschritte.",
+    "type": "text",
+    "modelAnswer": "Ursache: Das Notebook hat keine Antwort von einem DHCP-Server erhalten und sich daher selbst eine APIPA- bzw. Link-Local-Adresse aus 169.254.0.0/16 zugewiesen. Mit dieser Adresse ist keine Verbindung zu Servern oder ins Internet möglich.\n\nPrüfschritte (zwei davon):\n- Physische Verbindung prüfen: Netzwerkkabel an der Dockingstation, Link-LED, Netzwerkadapter der Dockingstation aktiv/Treiber installiert.\n- Switchport und VLAN prüfen (Port aktiv, richtiges VLAN für Mitarbeitende).\n- DHCP-Server prüfen: Dienst läuft, Bereich nicht erschöpft, ggf. DHCP-Relay vorhanden.\n- Anschließend `ipconfig /renew` ausführen und Ergebnis kontrollieren.",
+    "criteria": [
+      {
+        "text": "Ursache: kein DHCP-Server erreicht / keine DHCP-Antwort",
+        "points": 1,
+        "keywords": [
+          "dhcp"
+        ]
+      },
+      {
+        "text": "Erklärung: automatische APIPA- bzw. Link-Local-Adresse (169.254.0.0/16), daher keine Verbindung",
+        "points": 1,
+        "keywords": [
+          "apipa",
+          "link-local",
+          "link local",
+          "169.254",
+          "selbst zugewiesen",
+          "automatisch"
+        ]
+      },
+      {
+        "text": "Erster sinnvoller Prüfschritt",
+        "points": 1.5,
+        "keywords": [
+          "kabel",
+          "link",
+          "led",
+          "dockingstation",
+          "port",
+          "verbindung"
+        ]
+      },
+      {
+        "text": "Zweiter sinnvoller Prüfschritt",
+        "points": 1.5,
+        "keywords": [
+          "ipconfig",
+          "renew",
+          "release",
+          "dhcp-server",
+          "vlan",
+          "neu anfordern"
+        ]
+      }
+    ],
+    "explanation": "Nicht ausreichend ist z. B. „Netzwerkkarte defekt“ – die Selbstzuweisung zeigt, dass der Netzwerkstack arbeitet.",
+    "expected": [
+      "Ursache: kein DHCP-Server erreicht",
+      "169.254.0.0/16 ist eine automatisch vergebene APIPA-/Link-Local-Adresse – keine Verbindung zu Servern/Internet",
+      "Zwei Prüfschritte (Kabel/Link, DHCP-Server erreichbar, ipconfig /renew, VLAN/Port der Dockingstation)"
+    ],
+    "typicalErrors": [
+      "Von einer „falschen festen IP“ sprechen – die Adresse wurde automatisch vergeben",
+      "Nur „Internet prüfen“ als Prüfschritt nennen",
+      "Den Adressbereich 169.254.0.0/16 nicht erklären"
+    ]
+  },
+  {
+    "id": "s1-ports-dienste",
+    "title": "Ports für die Firewall-Freigaben",
+    "topics": [
+      "ports-protokolle",
+      "firewall-regeln"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Für die Firewall-Dokumentation sollen den Diensten die Standardports zugeordnet werden.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Verschlüsselter Webzugriff auf das Mandantenportal",
+        "right": "443"
+      },
+      {
+        "left": "E-Mail-Abruf per IMAP über TLS",
+        "right": "993"
+      },
+      {
+        "left": "Fernzugriff per Remotedesktop",
+        "right": "3389"
+      },
+      {
+        "left": "Namensauflösung",
+        "right": "53"
+      },
+      {
+        "left": "Verschlüsselte Kommandozeilen-Fernwartung",
+        "right": "22"
+      }
+    ],
+    "explanation": "HTTPS 443, IMAPS 993, RDP 3389, DNS 53, SSH 22. RDP sollte nicht direkt aus dem Internet erreichbar sein, sondern nur über VPN."
+  },
+  {
+    "id": "s1-diagnose-dns",
+    "title": "Fehler eingrenzen",
+    "topics": [
+      "netzwerkdiagnose",
+      "dns"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "scenario": "Diagnose am Arbeitsplatz:\n\n```text\nping 192.168.40.1        → Antwort erhalten\nping 9.9.9.9             → Antwort erhalten\nping www.datev.de        → Ping-Anforderung konnte Host \"www.datev.de\" nicht finden.\n```",
+    "prompt": "Welche Ursache ist am wahrscheinlichsten?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Das Default Gateway ist falsch eingetragen."
+      },
+      {
+        "id": "b",
+        "text": "Die Namensauflösung funktioniert nicht, z. B. falscher oder nicht erreichbarer DNS-Server."
+      },
+      {
+        "id": "c",
+        "text": "Die Netzwerkkarte ist defekt."
+      },
+      {
+        "id": "d",
+        "text": "Die Firewall blockiert ICMP-Pakete ins Internet."
+      }
+    ],
+    "correct": "b",
+    "explanation": "Gateway und eine externe IP-Adresse sind erreichbar – Verkabelung, IP-Konfiguration und Routing funktionieren also. Nur der Name kann nicht aufgelöst werden: ein DNS-Problem. Nächster Schritt: `ipconfig /all` (DNS-Server prüfen) und `nslookup www.datev.de`."
+  },
+  {
+    "id": "s1-schutzbedarf-mandantendaten",
+    "title": "Schutzbedarf der Mandantendaten",
+    "topics": [
+      "schutzbedarf",
+      "schutzziele"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "begründen",
+    "prompt": "Auf dem Server liegt die Anwendung „Mandantenbuchhaltung“. Stufen Sie den Schutzbedarf hinsichtlich **Vertraulichkeit** und **Verfügbarkeit** nach den BSI-Kategorien ein und begründen Sie jeweils mit einem Schadensszenario.",
+    "type": "text",
+    "modelAnswer": "**Vertraulichkeit: hoch** (vertretbar auch sehr hoch). Es werden personenbezogene Finanzdaten der Mandanten verarbeitet, die zudem der beruflichen Schweigepflicht unterliegen. Eine Offenlegung wäre ein Verstoß gegen die DSGVO, könnte Bußgelder und Schadensersatzforderungen auslösen und das Vertrauen der Mandanten erheblich beschädigen.\n\n**Verfügbarkeit: normal bis hoch**, je nach Begründung. Beispiel für „hoch“: Fällt die Anwendung in Fristzeiten (z. B. Abgabe von Steuererklärungen) längere Zeit aus, drohen Fristversäumnisse, Haftungsansprüche und Imageschäden. Beispiel für „normal“: Ein Ausfall von wenigen Stunden ist durch Ausweichen auf spätere Bearbeitung überbrückbar.",
+    "criteria": [
+      {
+        "text": "Vertraulichkeit mindestens „hoch“ eingestuft",
+        "points": 1,
+        "keywords": [
+          "vertraulichkeit"
+        ]
+      },
+      {
+        "text": "Begründung Vertraulichkeit mit Schadensszenario (z. B. DSGVO-Verstoß, Schweigepflicht, Ansehensverlust)",
+        "points": 2,
+        "keywords": [
+          "dsgvo",
+          "schweigepflicht",
+          "bussgeld",
+          "ansehen",
+          "personenbezogen",
+          "vertrauen"
+        ]
+      },
+      {
+        "text": "Verfügbarkeit nachvollziehbar in eine BSI-Kategorie eingestuft",
+        "points": 1,
+        "keywords": [
+          "verfuegbarkeit"
+        ]
+      },
+      {
+        "text": "Begründung Verfügbarkeit mit Schadensszenario (z. B. Fristen, Haftung, Ausweichmöglichkeiten)",
+        "points": 2,
+        "keywords": [
+          "frist",
+          "haftung",
+          "ausweich",
+          "ausfall",
+          "stunden",
+          "tage",
+          "termin"
+        ]
+      }
+    ],
+    "explanation": "Bei der Verfügbarkeit sind unterschiedliche Einstufungen vertretbar – bewertet wird die Schlüssigkeit der Begründung.",
+    "expected": [
+      "Vertraulichkeit mindestens „hoch“",
+      "Begründung mit Schadensszenario (DSGVO-Verstoß, Schweigepflicht, Ansehensverlust)",
+      "Verfügbarkeit in eine BSI-Kategorie (normal, hoch, sehr hoch) eingestuft",
+      "Begründung mit Schadensszenario (Fristen, Haftung, Ausweichmöglichkeiten)"
+    ],
+    "typicalErrors": [
+      "Kategorien erfinden („mittel“) – das BSI nutzt normal, hoch, sehr hoch",
+      "Einstufen, ohne ein konkretes Schadensszenario zu nennen",
+      "Vertraulichkeit und Integrität verwechseln"
+    ]
+  },
+  {
+    "id": "s1-backup-wiederherstellung",
+    "title": "Benötigte Sicherungen bei inkrementeller Strategie",
+    "topics": [
+      "backup"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "scenario": "Der Server wird freitags um 23 Uhr vollständig gesichert, montags bis donnerstags jeweils um 23 Uhr **inkrementell**. Am Donnerstag um 10 Uhr fällt der Datenträger aus.",
+    "prompt": "Welche Sicherungen werden für die Wiederherstellung des letztmöglichen Stands benötigt?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "fr",
+        "text": "Vollsicherung vom Freitag"
+      },
+      {
+        "id": "mo",
+        "text": "Inkrementelle Sicherung vom Montag"
+      },
+      {
+        "id": "di",
+        "text": "Inkrementelle Sicherung vom Dienstag"
+      },
+      {
+        "id": "mi",
+        "text": "Inkrementelle Sicherung vom Mittwoch"
+      },
+      {
+        "id": "do",
+        "text": "Inkrementelle Sicherung vom Donnerstag"
+      }
+    ],
+    "correct": [
+      "fr",
+      "mo",
+      "di",
+      "mi"
+    ],
+    "explanation": "Inkrementell bedeutet: jede Sicherung enthält nur die Änderungen seit der vorherigen Sicherung. Benötigt wird die Vollsicherung und **die gesamte Kette** danach: Freitag + Montag + Dienstag + Mittwoch. Die Donnerstagssicherung (23 Uhr) existiert zum Ausfallzeitpunkt (10 Uhr) noch nicht."
+  },
+  {
+    "id": "s1-backup-datenverlust",
+    "title": "Maximaler Datenverlust",
+    "topics": [
+      "backup"
+    ],
+    "points": 2,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Wie viele Stunden Arbeit gehen bei dem Ausfall am Donnerstag um 10 Uhr höchstens verloren?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "h",
+        "label": "Zeitraum ohne Sicherung",
+        "kind": "number",
+        "answer": 11,
+        "tolerance": 0,
+        "unit": "Stunden"
+      }
+    ],
+    "explanation": "Die letzte Sicherung lief am Mittwoch um 23 Uhr. Bis zum Ausfall am Donnerstag um 10 Uhr vergehen **11 Stunden**. Änderungen aus diesem Zeitraum sind verloren. Ist das zu viel, muss häufiger gesichert werden (kleineres RPO)."
+  },
+  {
+    "id": "s1-tom-kategorien",
+    "title": "Maßnahmen einordnen",
+    "topics": [
+      "sicherheitskonzept",
+      "zugriffskontrolle"
+    ],
+    "points": 6,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Maßnahmen der passenden Maßnahmenart zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Festplattenverschlüsselung mit BitLocker",
+        "right": "technisch"
+      },
+      {
+        "left": "Automatische Bildschirmsperre nach 5 Minuten per Gruppenrichtlinie",
+        "right": "technisch"
+      },
+      {
+        "left": "Passwortrichtlinie in der IT-Sicherheitsleitlinie festlegen",
+        "right": "organisatorisch"
+      },
+      {
+        "left": "Phishing-Schulung für alle Mitarbeitenden",
+        "right": "personell"
+      },
+      {
+        "left": "Verpflichtung neuer Mitarbeitender auf Vertraulichkeit",
+        "right": "personell"
+      },
+      {
+        "left": "Zutrittskontrolle mit Chipkartenleser am Serverraum",
+        "right": "infrastrukturell"
+      }
+    ],
+    "explanation": "Technische Maßnahmen setzt die IT um (Verschlüsselung, Sperre per GPO). Organisatorische Maßnahmen sind Regeln und Abläufe (Richtlinien). Personelle Maßnahmen richten sich an Menschen (Schulung, Verpflichtung). Infrastrukturelle bzw. bauliche Maßnahmen betreffen Gebäude und Räume. Die Grenzen sind nicht immer scharf – in der Prüfung zählt eine nachvollziehbare Begründung."
+  },
+  {
+    "id": "s1-abnahmeprotokoll",
+    "title": "Abnahme des Arbeitsplatzes",
+    "topics": [
+      "abnahme",
+      "dokumentation",
+      "vertragsarten"
+    ],
+    "points": 7,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "nennen, erläutern",
+    "prompt": "Nach der Einrichtung soll die Leistung abgenommen werden. Nennen Sie **fünf** Inhalte eines Abnahmeprotokolls und erläutern Sie die rechtliche Bedeutung der Abnahme bei einem Werkvertrag.",
+    "type": "text",
+    "modelAnswer": "Inhalte:\n- Gegenstand der Abnahme (erbrachte Leistung, ggf. mit Verweis auf Auftrag/Pflichtenheft)\n- beteiligte Personen (Auftraggeber, Auftragnehmer, ggf. Zeugen)\n- Ort, Datum und Uhrzeit\n- Ergebnis der Prüfung bzw. Funktionstests, festgestellte Mängel und Restarbeiten mit Fristen\n- Unterschriften beider Parteien\n\nBedeutung: Mit der Abnahme bestätigt der Auftraggeber, dass das Werk im Wesentlichen vertragsgemäß ist. Die Vergütung wird fällig, die Gefahr geht auf den Auftraggeber über und die Verjährungsfrist für Mängelansprüche beginnt.",
+    "criteria": [
+      {
+        "text": "Gegenstand / Leistungsbeschreibung",
+        "points": 1,
+        "keywords": [
+          "gegenstand",
+          "leistung",
+          "auftrag",
+          "pflichtenheft"
+        ]
+      },
+      {
+        "text": "Beteiligte Personen",
+        "points": 1,
+        "keywords": [
+          "beteiligt",
+          "person",
+          "teilnehm",
+          "auftraggeber"
+        ]
+      },
+      {
+        "text": "Ort, Datum, Uhrzeit",
+        "points": 1,
+        "keywords": [
+          "datum",
+          "ort",
+          "uhrzeit"
+        ]
+      },
+      {
+        "text": "Prüfergebnis inkl. Mängeln bzw. Restarbeiten",
+        "points": 1,
+        "keywords": [
+          "maengel",
+          "mangel",
+          "restarbeit",
+          "pruefergebnis",
+          "test"
+        ]
+      },
+      {
+        "text": "Unterschriften beider Parteien",
+        "points": 1,
+        "keywords": [
+          "unterschrift",
+          "unterzeichn"
+        ]
+      },
+      {
+        "text": "Bedeutung: Bestätigung der vertragsgemäßen Leistung, Vergütung fällig, Gefahrübergang und/oder Beginn der Verjährung von Mängelansprüchen",
+        "points": 2,
+        "keywords": [
+          "verguetung",
+          "faellig",
+          "gefahr",
+          "verjaehrung",
+          "gewaehrleistung",
+          "beweislast"
+        ]
+      }
+    ],
+    "explanation": "Grundlage: §§ 640, 641, 644, 634a BGB. Für die volle Punktzahl bei der Bedeutung genügen zwei der genannten Rechtsfolgen.",
+    "expected": [
+      "Fünf Inhalte: Gegenstand, Beteiligte, Ort/Datum/Uhrzeit, Prüfergebnis mit Mängeln/Restarbeiten, Unterschriften",
+      "Rechtliche Bedeutung: vertragsgemäße Leistung bestätigt, Vergütung fällig, Gefahrübergang, Beginn der Verjährung"
+    ],
+    "typicalErrors": [
+      "Nur Inhalte nennen und die rechtliche Bedeutung weglassen",
+      "„Abnahme = Lieferung“ – die Abnahme ist die Billigung der Leistung (Werkvertrag)",
+      "Mängel nicht ins Protokoll aufnehmen – dann sind Ansprüche schwer nachweisbar"
+    ]
+  }
+]

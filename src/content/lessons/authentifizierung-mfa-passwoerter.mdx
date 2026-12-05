@@ -1,0 +1,121 @@
+---
+title: Authentifizierung, MFA, Passwörter und Rechtekonzept
+description: Authentifizierung und Autorisierung, Faktoren und MFA (TOTP, FIDO2/Passkeys), moderne Passwortrichtlinien, Least Privilege und rollenbasierte Rechte.
+area: sicherheit
+topics: [authentifizierung, mfa, passwortrichtlinien, rechteverwaltung, zugriffskontrolle]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 18
+sources:
+  - title: BSI IT-Grundschutz-Kompendium, Baustein ORP.4 Identitäts- und Berechtigungsmanagement
+  - title: NIST Special Publication 800-63B – Digital Identity Guidelines, Authentication
+    url: https://pages.nist.gov/800-63-3/sp800-63b.html
+  - title: "RFC 6238 – TOTP: Time-Based One-Time Password Algorithm"
+    url: https://www.rfc-editor.org/rfc/rfc6238
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Jeder Zugriff auf ein IT-System beginnt mit zwei Fragen: **Wer bist du?** und **Was darfst du?** Die erste beantwortet die **Authentifizierung**, die zweite die **Autorisierung**. Gestohlene Zugangsdaten sind einer der häufigsten Einstiegspunkte für Angriffe. Mehr-Faktor-Authentifizierung, sinnvolle Passwortregeln und ein sauberes Rechtekonzept verhindern einen großen Teil davon – und gehören zur Einrichtung jedes Arbeitsplatzes.
+
+## Grundlagen
+
+### Begriffe
+
+- **Identifizierung:** Jemand gibt an, wer er ist (Benutzername).
+- **Authentifizierung:** Diese Angabe wird überprüft (Passwort, Token, Fingerabdruck).
+- **Autorisierung:** Der authentifizierten Identität werden Rechte zugeteilt bzw. sie werden geprüft (Darf sie den Ordner „Personal“ öffnen?).
+
+### Die drei Faktoren
+
+| Faktor | Beispiel |
+|---|---|
+| **Wissen** | Passwort, PIN, Sicherheitsfrage |
+| **Besitz** | Smartphone mit Authenticator-App, Hardware-Token, Smartcard, FIDO2-Sicherheitsschlüssel |
+| **Inhärenz** (Sein) | Fingerabdruck, Gesichtserkennung |
+
+**Mehr-Faktor-Authentifizierung (MFA)** kombiniert mindestens **zwei verschiedene** Faktoren. Passwort + PIN ist keine MFA, weil beides Wissen ist.
+
+## Ausführliche Erklärung
+
+### MFA-Verfahren im Vergleich
+
+| Verfahren | Funktionsweise | Bewertung |
+|---|---|---|
+| SMS-Code | Einmalcode per SMS | besser als nur Passwort, aber anfällig (SIM-Tausch, Phishing) |
+| **TOTP-App** | App erzeugt alle 30 Sekunden einen Code aus gemeinsamem Geheimnis und Uhrzeit | verbreitet, gut; Code kann aber auf Phishing-Seiten abgefangen werden |
+| Push-Bestätigung | Anmeldung in der App bestätigen | bequem; Gefahr durch „MFA-Müdigkeit“ (wiederholte Anfragen) – Nummernabgleich aktivieren |
+| **FIDO2 / Passkeys** | kryptografisches Schlüsselpaar, an die echte Webadresse gebunden | **phishing-resistent**, sehr sicher |
+
+<Callout type="merke">
+MFA ist besonders wichtig für alle Zugänge, die **aus dem Internet erreichbar** sind: E-Mail und Cloud-Dienste, VPN, Fernwartung, Administratorkonten.
+</Callout>
+
+### Moderne Passwortrichtlinien
+
+Die Empfehlungen haben sich in den letzten Jahren deutlich geändert (u. a. BSI IT-Grundschutz seit 2020, NIST SP 800-63B):
+
+- **Länge vor Komplexität:** lange Passphrasen (mehrere zufällige Wörter) sind stärker und besser zu merken als kurze Zeichensalate.
+- **Keine erzwungenen regelmäßigen Wechsel** ohne Anlass – sie führen zu Mustern wie „Sommer2026!“ → „Herbst2026!“. Gewechselt wird bei Verdacht auf Kompromittierung.
+- **Bekannte und kompromittierte Passwörter sperren** (Abgleich mit Sperrlisten).
+- **Für jeden Dienst ein eigenes Passwort** – mit einem **Passwortmanager**.
+- Begrenzung von Fehlversuchen bzw. Verzögerung gegen Rateangriffe.
+- Standardpasswörter von Geräten (Router, Drucker, Access Points) sofort ändern.
+
+### Least Privilege und Rechtekonzept
+
+- **Least Privilege (minimale Rechte):** Jede Person und jeder Dienst erhält nur die Rechte, die für die Aufgabe nötig sind.
+- **Need-to-know:** Zugriff auf Informationen nur, wenn man sie für die Aufgabe braucht.
+- **Trennung von Admin- und Alltagskonto:** Administratoren arbeiten im Alltag mit einem normalen Konto und nutzen das privilegierte Konto nur für Verwaltungsaufgaben. Schadsoftware erhält so nicht automatisch Admin-Rechte.
+- **Rollenbasierte Zugriffskontrolle (RBAC):** Rechte werden Rollen bzw. Gruppen zugeordnet („Buchhaltung“, „Vertrieb“), Benutzer erhalten Rollen.
+- **Funktionstrennung:** Kritische Vorgänge (z. B. Lieferanten anlegen und Zahlungen freigeben) liegen bei verschiedenen Personen.
+
+### Lebenszyklus von Benutzerkonten
+
+1. **Eintritt:** Konto nach Rollen anlegen, Erstpasswort nur einmal gültig, MFA einrichten.
+2. **Wechsel der Abteilung:** alte Rechte entziehen, neue zuweisen (sonst sammeln sich Rechte an).
+3. **Austritt:** Konto sofort sperren, Zugänge (VPN, Cloud, Smartphone) entziehen, Daten übergeben, später löschen.
+4. **Regelmäßige Rezertifizierung:** Vorgesetzte bestätigen, dass die Rechte noch benötigt werden.
+
+**Single Sign-On (SSO)** erlaubt die Anmeldung an vielen Diensten mit einer zentralen Identität – komfortabel und gut kontrollierbar, macht diese Identität aber besonders schützenswert (MFA!).
+
+## Praxisbeispiel
+
+Bei einem neuen Mitarbeiter im Vertrieb richtet der Support ein:
+
+- Konto im Active Directory aus der Vorlage „Vertrieb“ (Gruppen: GG_Vertrieb, GG_CRM-Benutzer), keine lokalen Administratorrechte,
+- Erstpasswort mit Pflicht zur Änderung bei der ersten Anmeldung,
+- MFA mit Authenticator-App für E-Mail und VPN, alternativ FIDO2-Schlüssel,
+- Passwortmanager-Zugang und eine kurze Einweisung („Wir fragen nie nach Ihrem Passwort“),
+- Dokumentation im Ticket inklusive der zugewiesenen Rollen.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt Authentifizierung, Autorisierung, MFA, Passwortrichtlinien, Zugriffskontrolle und Rechtekonzepte unter IT-Sicherheit. Typisch: Faktoren zuordnen, MFA begründen, eine Passwortrichtlinie bewerten, Least Privilege erklären, Maßnahmen beim Austritt eines Mitarbeiters nennen.
+
+## Typische Prüfungsfragen
+
+- Unterscheiden Sie Authentifizierung und Autorisierung.
+- Ist die Kombination aus Passwort und PIN eine Zwei-Faktor-Authentifizierung? Begründen Sie.
+- Bewerten Sie die Regel „Passwort alle 30 Tage ändern“.
+- Erläutern Sie das Prinzip der minimalen Rechte.
+- Welche Maßnahmen sind beim Ausscheiden eines Mitarbeiters zu treffen?
+
+## Häufige Fehler
+
+- **Authentifizierung und Autorisierung vertauschen.**
+- **Zwei Wissensfaktoren als MFA** bezeichnen.
+- **Regelmäßigen Zwangswechsel** als moderne Empfehlung nennen.
+- **Rechte direkt an Personen** statt an Rollen vergeben.
+- **Admin-Konto im Alltag** verwenden.
+
+## Zusammenfassung
+
+- Identifizierung (wer?) → Authentifizierung (beweisen) → Autorisierung (was darf ich?).
+- Faktoren: Wissen, Besitz, Inhärenz; MFA = mindestens zwei verschiedene Faktoren.
+- FIDO2/Passkeys sind phishing-resistent, TOTP-Apps besser als SMS.
+- Passwörter: lang, einzigartig, Passwortmanager, kein Zwangswechsel ohne Anlass.
+- Least Privilege, getrennte Admin-Konten, Rollen statt Einzelrechte, geregelter Konto-Lebenszyklus.

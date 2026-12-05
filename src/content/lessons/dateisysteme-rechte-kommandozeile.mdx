@@ -1,0 +1,166 @@
+---
+title: Dateisysteme, Berechtigungen und Kommandozeile
+description: NTFS, FAT32, exFAT und ext4 im Vergleich, NTFS- und Freigabeberechtigungen, Linux-Rechte mit chmod und die wichtigsten Konsolenbefehle für Windows und Linux.
+area: software
+topics: [dateisysteme, berechtigungen, kommandozeile, netzwerkdiagnose, rechteverwaltung]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 10
+sources:
+  - title: Microsoft Learn – Windows-Befehle (Referenz)
+    url: https://learn.microsoft.com/de-de/windows-server/administration/windows-commands/windows-commands
+  - title: GNU Coreutils – chmod
+    url: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Beim Einrichten eines Arbeitsplatzes werden Datenträger formatiert, Freigaben angelegt und Rechte vergeben – und wenn etwas nicht funktioniert, beginnt die Fehlersuche oft in der Kommandozeile. Drei Fragen stehen im Mittelpunkt: Welches **Dateisystem** passt? Wer darf **was** mit welchen Dateien? Und mit welchen **Befehlen** prüfe und konfiguriere ich das System schnell und reproduzierbar?
+
+## Grundlagen
+
+### Dateisysteme im Vergleich
+
+| Dateisystem | Typischer Einsatz | Eigenschaften |
+|---|---|---|
+| **NTFS** | Windows-Systemlaufwerk, interne Datenträger | Rechteverwaltung (ACL), Journaling, Komprimierung, Verschlüsselung (EFS), sehr große Dateien und Volumes |
+| **FAT32** | ältere USB-Sticks, Kompatibilität mit vielen Geräten | keine Rechte, kein Journaling, **maximale Dateigröße 4 GiB** |
+| **exFAT** | USB-Sticks, SD-Karten, externe Festplatten | große Dateien, auf Windows und macOS les- und schreibbar, keine Rechteverwaltung |
+| **ext4** | Linux-Systeme | Journaling, Linux-Rechte (rwx), große Dateien |
+| **APFS** | macOS | Snapshots, Verschlüsselung |
+
+<Callout type="praxis">
+Klassischer Supportfall: „Die 6-GB-Videodatei lässt sich nicht auf den USB-Stick kopieren, obwohl 30 GB frei sind.“ Ursache ist FAT32 mit seiner Dateigrößengrenze. Lösung: Stick (nach Datensicherung) mit exFAT oder NTFS formatieren.
+</Callout>
+
+**Journaling** bedeutet: Änderungen werden zuerst in einem Protokoll (Journal) vermerkt. Nach einem Absturz kann das Dateisystem schnell in einen konsistenten Zustand gebracht werden.
+
+### Grundprinzipien der Rechtevergabe
+
+- **Least Privilege:** Jede Person erhält nur die Rechte, die sie für ihre Aufgabe braucht.
+- **Rechte an Gruppen, nicht an Einzelpersonen** vergeben (z. B. Gruppe „Buchhaltung“ statt Benutzer „mmeier“). Wechselt jemand die Abteilung, wird nur die Gruppenmitgliedschaft geändert.
+- Rechte **dokumentieren** (Berechtigungskonzept).
+
+## Ausführliche Erklärung
+
+### NTFS-Berechtigungen
+
+Die wichtigsten Standardberechtigungen:
+
+| Berechtigung | erlaubt |
+|---|---|
+| Lesen | Inhalte und Attribute anzeigen |
+| Lesen, Ausführen | zusätzlich Programme starten |
+| Ordnerinhalt anzeigen | Dateinamen in Ordnern auflisten |
+| Schreiben | neue Dateien anlegen, Inhalte ändern (nicht löschen) |
+| Ändern | Lesen, Schreiben **und Löschen** |
+| Vollzugriff | alles, inklusive Rechte ändern und Besitz übernehmen |
+
+Wichtige Regeln:
+
+- Rechte werden von übergeordneten Ordnern **vererbt**, sofern die Vererbung nicht unterbrochen wird.
+- Rechte aus mehreren Gruppen **addieren** sich.
+- Ein ausdrückliches **Verweigern** hat Vorrang vor einem Zulassen.
+
+### Freigabe- und NTFS-Rechte kombiniert
+
+Greift ein Benutzer über das Netzwerk auf einen freigegebenen Ordner zu (`\\server\daten`), werden **Freigaberechte** und **NTFS-Rechte** geprüft. Es gilt die **restriktivere** der beiden Berechtigungen.
+
+| Freigaberecht | NTFS-Recht | effektiv über das Netz |
+|---|---|---|
+| Vollzugriff | Lesen | Lesen |
+| Lesen | Ändern | Lesen |
+| Ändern | Ändern | Ändern |
+
+In der Praxis gibt man auf der Freigabe oft großzügig „Ändern“ bzw. „Vollzugriff“ für authentifizierte Benutzer und steuert die tatsächlichen Rechte fein über NTFS.
+
+### Linux-Rechte und chmod
+
+Jede Datei hat einen **Besitzer** (user), eine **Gruppe** (group) und Rechte für **alle anderen** (others). Je Kategorie gibt es Lesen (**r** = 4), Schreiben (**w** = 2) und Ausführen (**x** = 1). Die Summe ergibt eine Oktalziffer:
+
+```text
+-rwxr-x---  1 anna  vertrieb  bericht.sh
+ │└┬┘└┬┘└┬┘
+ │ │  │  └── others: ---  = 0
+ │ │  └───── group:  r-x  = 4+0+1 = 5
+ │ └──────── user:   rwx  = 4+2+1 = 7
+ └────────── Dateityp (- = Datei, d = Verzeichnis)
+```
+
+`chmod 750 bericht.sh` setzt genau diese Rechte. Weitere Beispiele: `644` (rw-r--r--, typisch für Dateien), `755` (rwxr-xr-x, typisch für Programme und Verzeichnisse), `600` (rw-------, z. B. private SSH-Schlüssel). Symbolisch geht es auch: `chmod g+w datei` gibt der Gruppe Schreibrecht. Besitzer ändert man mit `chown anna:vertrieb datei`.
+
+<Callout type="achtung">
+Bei **Verzeichnissen** bedeutet `x`, das Verzeichnis betreten zu dürfen, und `r`, seinen Inhalt auflisten zu dürfen. Ein Verzeichnis mit `r` ohne `x` lässt sich nicht sinnvoll nutzen.
+</Callout>
+
+### Die wichtigsten Konsolenbefehle
+
+| Aufgabe | Windows (cmd / PowerShell) | Linux (Bash) |
+|---|---|---|
+| Verzeichnisinhalt anzeigen | `dir` / `Get-ChildItem` | `ls -l` |
+| Verzeichnis wechseln / anlegen | `cd`, `mkdir` | `cd`, `mkdir` |
+| Datei kopieren / verschieben | `copy`, `move` | `cp`, `mv` |
+| Datei löschen | `del` | `rm` |
+| IP-Konfiguration anzeigen | `ipconfig /all` | `ip addr` (veraltet: `ifconfig`) |
+| DHCP-Adresse erneuern | `ipconfig /release`, `ipconfig /renew` | `dhclient -r`, `dhclient` (je nach Distribution) |
+| Erreichbarkeit testen | `ping` | `ping` |
+| Weg zum Ziel verfolgen | `tracert` | `traceroute` |
+| Namensauflösung testen | `nslookup` | `nslookup`, `dig` |
+| ARP-Cache anzeigen | `arp -a` | `ip neigh` (`arp`) |
+| offene Verbindungen und Ports | `netstat -ano` | `ss -tulpn` |
+| Routingtabelle | `route print` | `ip route` |
+| angemeldeter Benutzer | `whoami` | `whoami` |
+| Befehl als Administrator | „Als Administrator ausführen“ | `sudo` |
+
+### Systematische Netzwerkdiagnose mit der Konsole
+
+1. `ipconfig /all` – Hat der PC eine gültige Adresse, Maske, Gateway, DNS? (169.254.x.x = DHCP-Problem)
+2. `ping 127.0.0.1` – Funktioniert der TCP/IP-Stack?
+3. `ping <eigenes Gateway>` – Ist das lokale Netz in Ordnung?
+4. `ping 8.8.8.8` (oder eine andere bekannte externe IP) – Funktioniert das Routing ins Internet?
+5. `nslookup www.beispiel.de` – Funktioniert die Namensauflösung?
+6. `tracert <Ziel>` – An welchem Hop bricht der Weg ab?
+
+<Callout type="pruefung">
+Antwortet ein Rechner nicht auf `ping`, heißt das nicht zwingend, dass er nicht läuft – viele Firewalls (auch die Windows-Firewall in öffentlichen Netzen) blockieren ICMP. Begründe deshalb Diagnoseschritte immer mit mehreren Tests.
+</Callout>
+
+## Praxisbeispiel
+
+Die Abteilung Vertrieb soll auf `\\fs01\vertrieb` Dateien anlegen und ändern dürfen, die Geschäftsführung soll lesen dürfen, alle anderen gar nicht.
+
+1. Gruppen anlegen bzw. nutzen: `GG_Vertrieb`, `GG_Geschaeftsfuehrung`.
+2. Freigabe `vertrieb`: Freigaberecht „Ändern“ für „Authentifizierte Benutzer“.
+3. NTFS auf `D:\Daten\Vertrieb`: Vererbung unterbrechen, „Ändern“ für `GG_Vertrieb`, „Lesen, Ausführen“ für `GG_Geschaeftsfuehrung`, Vollzugriff nur für Administratoren.
+4. Test mit einem Benutzerkonto je Gruppe; Ergebnis im Berechtigungskonzept dokumentieren.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog nennt Dateisysteme bei den Hardwarekomponenten, Partitionierung und Formatierung bei der Installation sowie ausdrücklich Konsolenbefehle für Dateioperationen und Netzwerk-Troubleshooting (u. a. dir, ls, mkdir, ipconfig, ifconfig, iproute2, copy, chmod, arp, del, ping, traceroute), außerdem Zugriffskontrolle und Rechtekonzepte.
+
+## Typische Prüfungsfragen
+
+- Warum lässt sich eine 5-GB-Datei nicht auf einen FAT32-Stick kopieren?
+- Ein Benutzer hat Freigaberecht „Vollzugriff“ und NTFS-Recht „Lesen“. Welche effektive Berechtigung hat er über das Netzwerk?
+- Welche Rechte setzt `chmod 640 datei`? Geben Sie sie symbolisch an.
+- Nennen Sie den Befehl, mit dem Sie unter Windows die vollständige IP-Konfiguration anzeigen.
+- Beschreiben Sie eine sinnvolle Reihenfolge von Befehlen zur Diagnose eines fehlenden Internetzugangs.
+
+## Häufige Fehler
+
+- **Die großzügigere** statt der restriktiveren Berechtigung als effektiv angeben.
+- **Oktalwerte falsch addieren:** r = 4, w = 2, x = 1.
+- **Rechte an Einzelpersonen** vergeben, wo Gruppen sinnvoll sind.
+- **`ifconfig` als einzigen Linux-Befehl** nennen – aktuell ist `ip` (iproute2).
+- **FAT32 für große Dateien** empfehlen.
+
+## Zusammenfassung
+
+- NTFS: Rechte, Journaling, große Dateien; FAT32: max. 4 GiB pro Datei; exFAT: plattformübergreifend für Wechseldatenträger; ext4: Linux.
+- NTFS-Rechte werden vererbt und addieren sich, Verweigern hat Vorrang.
+- Über das Netz gilt die restriktivere Kombination aus Freigabe- und NTFS-Recht.
+- Linux-Rechte: r = 4, w = 2, x = 1 für Besitzer, Gruppe, andere (z. B. 750).
+- Diagnose: ipconfig → ping lokal → ping Gateway → ping extern → nslookup → tracert.

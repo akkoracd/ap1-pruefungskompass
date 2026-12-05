@@ -1,3 +1,13 @@
+# Vorbereitet für ein späteres kostenloses Deployment auf Netlify.
+# SITE_URL im Netlify-Dashboard setzen, z. B. https://it-pruefungskompass.netlify.app
 [build]
-  command = "npm run build"
+  command = "npm run verify"
   publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

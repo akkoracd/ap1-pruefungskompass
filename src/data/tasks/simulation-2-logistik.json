@@ -1,0 +1,762 @@
+[
+  {
+    "id": "s2-netzplan-umzug",
+    "title": "Netzplan für den Standortumzug",
+    "topics": [
+      "netzplan"
+    ],
+    "points": 10,
+    "difficulty": 3,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Für den Umzug sind folgende Vorgänge geplant (Dauer in Arbeitstagen, Start bei Tag 0):\n\n| Vorgang | Beschreibung | Dauer | Vorgänger |\n|---|---|---|---|\n| A | Ist-Aufnahme | 3 | – |\n| B | Netzwerkplanung | 4 | A |\n| C | Verkabelung am neuen Standort | 6 | B |\n| D | Hardwarebeschaffung | 7 | A |\n| E | Servermigration vorbereiten | 5 | A |\n| F | Umzug und Installation | 4 | C, D, E |\n| G | Test und Abnahme | 2 | F |",
+    "prompt": "Ermitteln Sie die Projektdauer, den frühesten Anfangszeitpunkt von F, die Gesamtpuffer von D und E sowie den kritischen Pfad (z. B. in der Form A-B-…).",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "dauer",
+        "label": "Projektdauer",
+        "kind": "number",
+        "answer": 19,
+        "tolerance": 0,
+        "unit": "Tage",
+        "points": 2
+      },
+      {
+        "id": "fazf",
+        "label": "FAZ von F",
+        "kind": "number",
+        "answer": 13,
+        "tolerance": 0,
+        "points": 2
+      },
+      {
+        "id": "gpd",
+        "label": "Gesamtpuffer D",
+        "kind": "number",
+        "answer": 3,
+        "tolerance": 0,
+        "unit": "Tage",
+        "points": 2
+      },
+      {
+        "id": "gpe",
+        "label": "Gesamtpuffer E",
+        "kind": "number",
+        "answer": 5,
+        "tolerance": 0,
+        "unit": "Tage",
+        "points": 2
+      },
+      {
+        "id": "pfad",
+        "label": "Kritischer Pfad",
+        "kind": "text",
+        "answer": [
+          "A-B-C-F-G",
+          "A - B - C - F - G",
+          "ABCFG",
+          "A B C F G",
+          "A,B,C,F,G",
+          "A, B, C, F, G",
+          "A→B→C→F→G",
+          "A → B → C → F → G",
+          "A-B-C-F-G."
+        ],
+        "points": 2
+      }
+    ],
+    "explanation": "**Vorwärtsrechnung:** A 0–3; B 3–7; D 3–10; E 3–8; C 7–13; F beginnt beim **größten** FEZ der Vorgänger: max(13; 10; 8) = **13**, endet 17; G 17–**19**.\n\n**Rückwärtsrechnung:** G 17–19; F 13–17; C SAZ 7; D SAZ 13 − 7 = 6; E SAZ 13 − 5 = 8; B SAZ 3; A SAZ 0.\n\n**Puffer:** GP(D) = 6 − 3 = **3**, GP(E) = 8 − 3 = **5**, alle übrigen 0.\n\n**Kritischer Pfad:** A → B → C → F → G (19 Tage)."
+  },
+  {
+    "id": "s2-vertragsarten",
+    "title": "Vertragsarten im Umzugsprojekt",
+    "topics": [
+      "vertragsarten"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jeder Leistung die passende Vertragsart zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Lieferung von 40 Monitoren gegen Zahlung des Kaufpreises",
+        "right": "Kaufvertrag"
+      },
+      {
+        "left": "Verkabelung des Gebäudes einschließlich Messprotokoll; Bezahlung nach Abnahme",
+        "right": "Werkvertrag"
+      },
+      {
+        "left": "Monatlich 20 Stunden Vor-Ort-Support, abgerechnet nach Aufwand",
+        "right": "Dienstvertrag"
+      },
+      {
+        "left": "40 Notebooks für 36 Monate gegen monatliche Raten; Instandhaltung trägt der Nutzer",
+        "right": "Leasingvertrag"
+      },
+      {
+        "left": "Nutzungsrecht an der Lagerverwaltungssoftware für 40 Benutzer",
+        "right": "Lizenzvertrag"
+      },
+      {
+        "left": "Kopierer gegen monatliches Entgelt; Wartung übernimmt der Überlassende",
+        "right": "Mietvertrag"
+      }
+    ],
+    "explanation": "Entscheidend ist, was geschuldet wird: eine Sache (Kauf), ein Erfolg (Werk – erkennbar an Messprotokoll und Abnahme), eine Tätigkeit (Dienst), Gebrauchsüberlassung mit Instandhaltung beim Vermieter (Miete) bzw. beim Nutzer (Leasing), ein Nutzungsrecht (Lizenz)."
+  },
+  {
+    "id": "s2-maengelarten",
+    "title": "Mängel bei der Lieferung",
+    "topics": [
+      "maengelarten",
+      "vertragsstoerungen"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Lieferprobleme der passenden Mangelart zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Statt 40 wurden nur 36 Dockingstationen geliefert.",
+        "right": "Minderlieferung"
+      },
+      {
+        "left": "Geliefert wurden Switches mit 24 statt der bestellten 48 Ports.",
+        "right": "Falschlieferung"
+      },
+      {
+        "left": "Zwei Monitore zeigen Streifen im Bild.",
+        "right": "Sachmangel (Schlechtleistung)"
+      },
+      {
+        "left": "Der Lieferant hat das Serverrack so montiert, dass die Tür nicht schließt.",
+        "right": "Montagemangel"
+      },
+      {
+        "left": "Die gelieferten gebrauchten Lizenzen dürfen laut Lizenzvertrag nicht übertragen werden.",
+        "right": "Rechtsmangel"
+      }
+    ],
+    "explanation": "Minderlieferung = zu wenig, Falschlieferung = etwas anderes als bestellt, Sachmangel = Ware fehlerhaft, Montagemangel = unsachgemäß montiert, Rechtsmangel = Rechte Dritter stehen entgegen."
+  },
+  {
+    "id": "s2-lieferverzug",
+    "title": "Notebooks kommen nicht",
+    "topics": [
+      "vertragsstoerungen"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Im Kaufvertrag ist „Lieferung am 15. März“ vereinbart. Am 16. März sind die Notebooks noch nicht da. Beurteilen Sie, ob die Hansen Logistik GmbH den Lieferanten mahnen muss, und nennen Sie die Rechte, die ihr zustehen.",
+    "type": "text",
+    "modelAnswer": "Eine Mahnung ist **nicht erforderlich**, weil der Liefertermin kalendermäßig bestimmt ist; der Lieferant ist mit Ablauf des 15. März in Verzug (Verschulden wird vermutet).\n\nRechte: Hansen kann weiterhin auf **Lieferung** bestehen und den **Verzugsschaden** ersetzt verlangen. Nach Setzen einer **angemessenen Nachfrist** kann sie zusätzlich vom Vertrag **zurücktreten** und/oder **Schadensersatz statt der Leistung** verlangen (z. B. Mehrkosten eines Deckungskaufs).",
+    "criteria": [
+      {
+        "text": "Mahnung entbehrlich, weil Termin kalendermäßig bestimmt ist",
+        "points": 2,
+        "keywords": [
+          "mahnung",
+          "kalender"
+        ]
+      },
+      {
+        "text": "Rechte: Lieferung + Verzugsschaden; nach Nachfrist Rücktritt und/oder Schadensersatz statt der Leistung",
+        "points": 2,
+        "keywords": [
+          "verzugsschaden",
+          "nachfrist",
+          "ruecktritt",
+          "schadensersatz",
+          "lieferung bestehen"
+        ]
+      }
+    ],
+    "explanation": "Rechtsgrundlagen: § 286 Abs. 2 Nr. 1 BGB (Mahnung entbehrlich), §§ 280, 281, 323 BGB.",
+    "expected": [
+      "Mahnung entbehrlich, weil der Termin kalendermäßig bestimmt ist",
+      "Rechte: Lieferung und Verzugsschaden; nach Nachfrist Rücktritt bzw. Schadensersatz statt der Leistung"
+    ],
+    "typicalErrors": [
+      "Eine Mahnung verlangen, obwohl der Termin kalendermäßig bestimmt ist",
+      "Sofort vom Vertrag zurücktreten, ohne Nachfrist",
+      "Verzug mit Mangel (Schlechtleistung) verwechseln"
+    ]
+  },
+  {
+    "id": "s2-uebertragungsdauer-migration",
+    "title": "Dauer der Datenmigration",
+    "topics": [
+      "speichereinheiten"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Für die Migration müssen 1,2 TB Daten über eine Verbindung mit 1 Gbit/s übertragen werden. Effektiv nutzbar sind 75 % der Bandbreite. Berechnen Sie die Übertragungsdauer.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "s",
+        "label": "Dauer in Sekunden",
+        "kind": "number",
+        "answer": 12800,
+        "tolerance": 1,
+        "unit": "s"
+      },
+      {
+        "id": "h",
+        "label": "Dauer in Stunden (zwei Nachkommastellen)",
+        "kind": "number",
+        "answer": 3.56,
+        "tolerance": 0.01,
+        "unit": "h"
+      }
+    ],
+    "explanation": "Datenmenge: 1,2 TB = 1,2 · 10¹² Byte · 8 = 9,6 · 10¹² Bit\n\nNutzbare Rate: 0,75 · 10⁹ Bit/s = 7,5 · 10⁸ Bit/s\n\nt = 9,6 · 10¹² / 7,5 · 10⁸ = **12.800 s** = 12.800 / 3.600 ≈ **3,56 h** (rund 3 h 33 min)."
+  },
+  {
+    "id": "s2-bildspeicher-kamera",
+    "title": "Speicherbedarf von Kamerabildern",
+    "topics": [
+      "bildschirm",
+      "speichereinheiten"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "Eine Kamera an der Warenannahme speichert Einzelbilder mit 2560 × 1440 Pixeln und 24 Bit Farbtiefe **unkomprimiert**. Berechnen Sie den Speicherbedarf eines Bildes und wie viele vollständige Bilder auf einen Datenträger mit 1 TB (10¹² Byte) passen.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "b",
+        "label": "Speicherbedarf je Bild in Byte",
+        "kind": "number",
+        "answer": 11059200,
+        "tolerance": 0,
+        "unit": "Byte",
+        "points": 2
+      },
+      {
+        "id": "mb",
+        "label": "Speicherbedarf je Bild in MB (zwei Nachkommastellen)",
+        "kind": "number",
+        "answer": 11.06,
+        "tolerance": 0.01,
+        "unit": "MB",
+        "points": 1
+      },
+      {
+        "id": "n",
+        "label": "Anzahl vollständiger Bilder auf 1 TB",
+        "kind": "number",
+        "answer": 90422,
+        "tolerance": 0,
+        "points": 2
+      }
+    ],
+    "explanation": "2560 · 1440 = 3.686.400 Pixel · 24 Bit = 88.473.600 Bit / 8 = **11.059.200 Byte** ≈ **11,06 MB**.\n\n10¹² Byte / 11.059.200 Byte ≈ 90.422,45 → **90.422** vollständige Bilder (abrunden, weil nur ganze Bilder gespeichert werden)."
+  },
+  {
+    "id": "s2-si-iec-umrechnung",
+    "title": "Dezimale und binäre Präfixe",
+    "topics": [
+      "speichereinheiten"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "umrechnen",
+    "prompt": "Rechnen Sie um.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "tib",
+        "label": "4 TB in TiB (zwei Nachkommastellen)",
+        "kind": "number",
+        "answer": 3.64,
+        "tolerance": 0.01,
+        "unit": "TiB"
+      },
+      {
+        "id": "byte",
+        "label": "16 GiB in Byte",
+        "kind": "number",
+        "answer": 17179869184,
+        "tolerance": 0,
+        "unit": "Byte"
+      }
+    ],
+    "explanation": "- 4 TB = 4 · 10¹² Byte; 1 TiB = 2⁴⁰ Byte = 1.099.511.627.776 Byte → 4 · 10¹² / 2⁴⁰ ≈ **3,64 TiB**\n- 16 GiB = 16 · 2³⁰ Byte = 16 · 1.073.741.824 = **17.179.869.184 Byte**"
+  },
+  {
+    "id": "s2-cloud-virtualisierung",
+    "title": "Cloud-Modelle und Hypervisoren",
+    "topics": [
+      "cloud",
+      "virtualisierung"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Beschreibungen zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Gemietete virtuelle Server; Betriebssystem und Anwendungen verwaltet der Kunde selbst",
+        "right": "IaaS"
+      },
+      {
+        "left": "Laufzeitumgebung für eigene Anwendungen, ohne Server selbst zu verwalten",
+        "right": "PaaS"
+      },
+      {
+        "left": "Webbasierte E-Mail- und Office-Anwendung im Abonnement",
+        "right": "SaaS"
+      },
+      {
+        "left": "Hypervisor läuft direkt auf der Serverhardware (Bare Metal)",
+        "right": "Typ-1-Hypervisor"
+      },
+      {
+        "left": "Virtualisierungssoftware läuft als Programm auf einem Windows-PC",
+        "right": "Typ-2-Hypervisor"
+      }
+    ],
+    "explanation": "Je weiter von IaaS über PaaS zu SaaS, desto mehr übernimmt der Anbieter. Typ-1-Hypervisoren (z. B. Hyper-V Server, VMware ESXi, Proxmox VE) laufen direkt auf der Hardware, Typ-2-Hypervisoren (z. B. VirtualBox, VMware Workstation) auf einem Wirtsbetriebssystem."
+  },
+  {
+    "id": "s2-gpl-lizenz",
+    "title": "Open-Source-Lizenz GPL",
+    "topics": [
+      "lizenzmodelle"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Für die Lagerverwaltung wird eine Software unter der GNU General Public License (GPL) eingesetzt. Welche Aussage trifft zu?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Die Software darf nur privat, nicht in Unternehmen genutzt werden."
+      },
+      {
+        "id": "b",
+        "text": "Die Software darf verändert und weitergegeben werden; wer eine veränderte Version weitergibt, muss sie wieder unter der GPL mit Quellcode zur Verfügung stellen."
+      },
+      {
+        "id": "c",
+        "text": "Der Quellcode darf nicht eingesehen werden."
+      },
+      {
+        "id": "d",
+        "text": "Für jeden Arbeitsplatz muss eine kostenpflichtige Lizenz erworben werden."
+      }
+    ],
+    "correct": "b",
+    "explanation": "Die GPL ist eine Copyleft-Lizenz: Nutzung (auch kommerziell), Studium, Veränderung und Weitergabe sind erlaubt. Bei Weitergabe abgeleiteter Werke müssen diese wieder unter der GPL samt Quellcode bereitgestellt werden. Interne Nutzung ohne Weitergabe löst diese Pflicht nicht aus."
+  },
+  {
+    "id": "s2-ipv6-standort",
+    "title": "IPv6 am neuen Standort",
+    "topics": [
+      "ipv6"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Der Provider stellt `2001:db8:3c00::/48` bereit. Beantworten Sie die Fragen.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "n",
+        "label": "Anzahl möglicher /64-Subnetze",
+        "kind": "number",
+        "answer": 65536,
+        "tolerance": 0
+      },
+      {
+        "id": "k",
+        "label": "Maximal gekürzte Form von 2001:0db8:3c00:0010:0000:0000:0000:00a5",
+        "kind": "text",
+        "answer": "2001:db8:3c00:10::a5"
+      },
+      {
+        "id": "t",
+        "label": "Adresstyp von fe80::5efe:a00:1",
+        "kind": "text",
+        "answer": [
+          "Link-Local",
+          "Link Local",
+          "Linklocal",
+          "Link-Local-Adresse",
+          "Link-Local Unicast",
+          "verbindungslokal"
+        ]
+      }
+    ],
+    "explanation": "- /48 bis /64 = 16 Bit → 2¹⁶ = **65.536** Subnetze\n- Führende Nullen weg: 2001:db8:3c00:10:0:0:0:a5, dann die drei Nullblöcke durch :: ersetzen → **2001:db8:3c00:10::a5**\n- fe80::/10 = **Link-Local** (nur im eigenen Segment gültig)"
+  },
+  {
+    "id": "s2-vlan-routing",
+    "title": "VLANs verbinden",
+    "topics": [
+      "vlan",
+      "routing",
+      "netzwerkgeraete"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "beurteilen",
+    "prompt": "Am neuen Standort werden Lager (VLAN 20, 10.20.20.0/24) und Büro (VLAN 30, 10.20.30.0/24) getrennt. Büro-PCs sollen den Etikettendrucker im Lager erreichen. Was ist dafür erforderlich?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nichts – Geräte am selben Switch können immer miteinander kommunizieren."
+      },
+      {
+        "id": "b",
+        "text": "Ein Router bzw. Layer-3-Switch, der zwischen den VLANs routet, ggf. mit Firewall-Regel nur für den Drucker."
+      },
+      {
+        "id": "c",
+        "text": "Ein Hub, der beide VLANs verbindet."
+      },
+      {
+        "id": "d",
+        "text": "Die Subnetzmaske der Büro-PCs auf 255.255.0.0 ändern."
+      }
+    ],
+    "correct": "b",
+    "explanation": "VLANs sind getrennte Broadcastdomänen bzw. getrennte IP-Netze. Für die Kommunikation zwischen ihnen braucht es Routing (Router oder Layer-3-Switch). Sicherheitsbewusst gibt man per Regel nur den Zugriff auf den Drucker frei. Eine größere Maske allein hilft nicht, weil die Pakete auf Schicht 2 trotzdem nicht ins andere VLAN gelangen."
+  },
+  {
+    "id": "s2-chmod",
+    "title": "Linux-Dateirechte",
+    "topics": [
+      "berechtigungen"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "umrechnen",
+    "prompt": "Auf dem Linux-Server des Lagers werden Rechte gesetzt. Ergänzen Sie.",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "a",
+        "label": "`chmod 754` ergibt symbolisch",
+        "kind": "text",
+        "answer": [
+          "rwxr-xr--",
+          "-rwxr-xr--"
+        ],
+        "placeholder": "z. B. rw-r--r--"
+      },
+      {
+        "id": "b",
+        "label": "`rw-r-----` als Oktalzahl",
+        "kind": "text",
+        "answer": "640"
+      },
+      {
+        "id": "c",
+        "label": "`rwx------` als Oktalzahl",
+        "kind": "text",
+        "answer": "700"
+      }
+    ],
+    "explanation": "r = 4, w = 2, x = 1, je für Besitzer – Gruppe – andere.\n\n- 7 = rwx, 5 = r-x, 4 = r-- → **rwxr-xr--**\n- rw- = 6, r-- = 4, --- = 0 → **640**\n- rwx = 7, --- = 0, --- = 0 → **700**"
+  },
+  {
+    "id": "s2-befehle",
+    "title": "Konsolenbefehle zuordnen",
+    "topics": [
+      "kommandozeile",
+      "netzwerkdiagnose"
+    ],
+    "points": 5,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie jeder Aufgabe den passenden Befehl zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Vollständige IP-Konfiguration unter Windows anzeigen",
+        "right": "ipconfig /all"
+      },
+      {
+        "left": "Weg eines Pakets zum Ziel unter Windows verfolgen",
+        "right": "tracert"
+      },
+      {
+        "left": "Namensauflösung eines Hostnamens testen",
+        "right": "nslookup"
+      },
+      {
+        "left": "Dateirechte unter Linux ändern",
+        "right": "chmod"
+      },
+      {
+        "left": "ARP-Cache unter Windows anzeigen",
+        "right": "arp -a"
+      }
+    ],
+    "explanation": "ipconfig /all zeigt u. a. MAC-Adresse, DHCP-Server und DNS-Server. tracert (Linux: traceroute) zeigt die Router auf dem Weg. nslookup fragt DNS-Server ab. chmod setzt Rechte, arp -a zeigt die IP-MAC-Zuordnungen."
+  },
+  {
+    "id": "s2-ntfs-freigabe",
+    "title": "Effektive Rechte über das Netzwerk",
+    "topics": [
+      "berechtigungen",
+      "rechteverwaltung"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "ermitteln",
+    "prompt": "Ein Lagermitarbeiter greift über `\\\\fs01\\lager` auf einen Ordner zu. Freigaberecht der Gruppe: **Lesen**. NTFS-Recht der Gruppe: **Ändern**. Welche effektive Berechtigung hat er über das Netzwerk?",
+    "type": "single",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ändern"
+      },
+      {
+        "id": "b",
+        "text": "Lesen"
+      },
+      {
+        "id": "c",
+        "text": "Vollzugriff"
+      },
+      {
+        "id": "d",
+        "text": "Kein Zugriff"
+      }
+    ],
+    "correct": "b",
+    "explanation": "Beim Zugriff über das Netzwerk werden Freigabe- und NTFS-Rechte geprüft; es gilt die **restriktivere** Berechtigung – hier **Lesen**. Lokal am Server angemeldet hätte er dagegen „Ändern“."
+  },
+  {
+    "id": "s2-itil-kategorien",
+    "title": "Meldungen kategorisieren",
+    "topics": [
+      "incident-management",
+      "service-request",
+      "problem-management",
+      "change-management"
+    ],
+    "points": 6,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "zuordnen",
+    "prompt": "Ordnen Sie die Meldungen im Ticketsystem der richtigen Kategorie zu.",
+    "type": "match",
+    "pairs": [
+      {
+        "left": "Ein Mitarbeiter hat sein Passwort vergessen.",
+        "right": "Service Request"
+      },
+      {
+        "left": "Der Lagerverwaltungsserver reagiert seit 7:30 Uhr nicht mehr.",
+        "right": "Incident"
+      },
+      {
+        "left": "Seit Wochen stürzt der Scannertreiber an allen Packplätzen ab; die Ursache soll ermittelt werden.",
+        "right": "Problem"
+      },
+      {
+        "left": "Am Wochenende soll die Firmware der Firewall aktualisiert werden.",
+        "right": "Change"
+      },
+      {
+        "left": "Eine neue Mitarbeiterin benötigt einen zweiten Monitor.",
+        "right": "Service Request"
+      },
+      {
+        "left": "Ein Nutzer kann seit heute Morgen keine E-Mails versenden.",
+        "right": "Incident"
+      }
+    ],
+    "explanation": "Incident = Störung eines Services, Problem = (unbekannte) Ursache wiederkehrender Störungen, Service Request = Standardanfrage, Change = geplante Änderung."
+  },
+  {
+    "id": "s2-verfuegbarkeit-sla",
+    "title": "Verfügbarkeit laut SLA",
+    "topics": [
+      "sla"
+    ],
+    "points": 6,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "scenario": "Das SLA für die Lagerverwaltung garantiert **99,5 % Verfügbarkeit** innerhalb der Servicezeit **Montag bis Samstag, 6 bis 22 Uhr** (bezogen auf eine Woche).",
+    "prompt": "Berechnen Sie die zulässige Ausfallzeit pro Woche in Minuten und die tatsächliche Verfügbarkeit in einer Woche mit 40 Minuten Ausfall innerhalb der Servicezeit (zwei Nachkommastellen).",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "zul",
+        "label": "Zulässige Ausfallzeit pro Woche",
+        "kind": "number",
+        "answer": 28.8,
+        "tolerance": 0.05,
+        "unit": "min"
+      },
+      {
+        "id": "ist",
+        "label": "Tatsächliche Verfügbarkeit",
+        "kind": "number",
+        "answer": 99.31,
+        "tolerance": 0.01,
+        "unit": "%"
+      }
+    ],
+    "explanation": "Servicezeit: 16 h · 6 Tage = 96 h = 5.760 min.\n\nZulässig: 0,5 % · 5.760 min = **28,8 min**.\n\nTatsächlich: (5.760 − 40) / 5.760 · 100 % ≈ **99,31 %** → das SLA ist in dieser Woche verletzt."
+  },
+  {
+    "id": "s2-schluesselanzahl",
+    "title": "Anzahl benötigter Schlüssel",
+    "topics": [
+      "verschluesselung"
+    ],
+    "points": 4,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "berechnen",
+    "prompt": "12 Standorte sollen paarweise verschlüsselt miteinander kommunizieren. Wie viele geheime Schlüssel werden bei einem rein **symmetrischen** Verfahren benötigt, wie viele **Schlüsselpaare** bei einem asymmetrischen Verfahren?",
+    "type": "fields",
+    "fields": [
+      {
+        "id": "sym",
+        "label": "Symmetrische Schlüssel",
+        "kind": "number",
+        "answer": 66,
+        "tolerance": 0
+      },
+      {
+        "id": "asym",
+        "label": "Asymmetrische Schlüsselpaare",
+        "kind": "number",
+        "answer": 12,
+        "tolerance": 0
+      }
+    ],
+    "explanation": "Symmetrisch braucht jedes Paar einen eigenen Schlüssel: n · (n − 1) / 2 = 12 · 11 / 2 = **66**.\n\nAsymmetrisch genügt ein Schlüsselpaar je Teilnehmer: **12** Paare (24 Schlüssel)."
+  },
+  {
+    "id": "s2-phishing-merkmale",
+    "title": "Phishing erkennen",
+    "topics": [
+      "phishing",
+      "social-engineering"
+    ],
+    "points": 4,
+    "difficulty": 1,
+    "origin": "eigen",
+    "operator": "auswählen",
+    "prompt": "Welche Merkmale deuten auf eine Phishing-E-Mail hin?",
+    "type": "multi",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hoher Zeitdruck („Ihr Konto wird in 24 Stunden gesperrt“)"
+      },
+      {
+        "id": "b",
+        "text": "Das tatsächliche Linkziel weicht von der angezeigten Adresse ab."
+      },
+      {
+        "id": "c",
+        "text": "Absenderdomain ähnelt der echten, ist aber leicht verändert (z. B. hansen-logistlk.de)."
+      },
+      {
+        "id": "d",
+        "text": "Aufforderung, Zugangsdaten über einen Link einzugeben"
+      },
+      {
+        "id": "e",
+        "text": "Die interne Kollegin sendet wie angekündigt das Protokoll der gestrigen Besprechung."
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "explanation": "Typische Phishing-Merkmale: Druck und Angst, abweichende Linkziele, gefälschte oder ähnliche Absenderdomains, Abfrage von Zugangsdaten. Eine angekündigte interne E-Mail ist kein Indiz – aber auch hier gilt: bei Auffälligkeiten über einen zweiten Kanal rückfragen."
+  },
+  {
+    "id": "s2-hybride-verschluesselung",
+    "title": "Hybride Verschlüsselung bei HTTPS",
+    "topics": [
+      "verschluesselung",
+      "signatur-zertifikate"
+    ],
+    "points": 5,
+    "difficulty": 2,
+    "origin": "eigen",
+    "operator": "erläutern",
+    "prompt": "Das neue Kundenportal wird per HTTPS bereitgestellt. Erläutern Sie, warum dabei ein **hybrides** Verschlüsselungsverfahren eingesetzt wird.",
+    "type": "text",
+    "modelAnswer": "Symmetrische Verfahren (z. B. AES) sind schnell und eignen sich für große Datenmengen, haben aber das Problem, dass der gemeinsame Schlüssel vorher sicher ausgetauscht werden muss. Asymmetrische Verfahren lösen dieses Problem, weil der öffentliche Schlüssel offen übertragen werden darf, sind aber für große Datenmengen zu langsam. Beim hybriden Verfahren wird daher asymmetrisch (bzw. per Schlüsselaustauschverfahren) nur ein zufälliger **Sitzungsschlüssel** vereinbart; die eigentlichen Daten werden anschließend schnell **symmetrisch** verschlüsselt. Das Serverzertifikat stellt sicher, dass man mit dem echten Server kommuniziert.",
+    "criteria": [
+      {
+        "text": "Symmetrisch: schnell, aber Schlüsselaustausch problematisch",
+        "points": 1.5,
+        "keywords": [
+          "symmetrisch",
+          "aes",
+          "schnell"
+        ]
+      },
+      {
+        "text": "Asymmetrisch: löst Schlüsselaustausch, aber langsam",
+        "points": 1.5,
+        "keywords": [
+          "asymmetrisch",
+          "rsa",
+          "oeffentlich",
+          "langsam"
+        ]
+      },
+      {
+        "text": "Hybrid: Sitzungsschlüssel asymmetrisch vereinbart, Daten symmetrisch verschlüsselt",
+        "points": 2,
+        "keywords": [
+          "sitzungsschluessel",
+          "session",
+          "kombin",
+          "hybrid"
+        ]
+      }
+    ],
+    "explanation": "Für die volle Punktzahl müssen die Vor- und Nachteile beider Verfahren zur Begründung des Kombinationsverfahrens genutzt werden.",
+    "expected": [
+      "Symmetrisch: schnell, aber sicherer Schlüsselaustausch ist das Problem",
+      "Asymmetrisch: löst den Schlüsselaustausch, ist aber langsam",
+      "Hybrid: Sitzungsschlüssel asymmetrisch vereinbaren/übertragen, Daten symmetrisch verschlüsseln"
+    ],
+    "typicalErrors": [
+      "Behaupten, bei HTTPS werde alles asymmetrisch verschlüsselt",
+      "Öffentlichen und privaten Schlüssel vertauschen",
+      "Nur die Verfahren beschreiben, ohne zu erklären, wie sie kombiniert werden"
+    ]
+  }
+]

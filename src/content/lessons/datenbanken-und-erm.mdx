@@ -1,0 +1,149 @@
+---
+title: Datenbanken, ER-Modell und Normalisierung
+description: Entitäten, Attribute, Beziehungen und Kardinalitäten im ER-Modell, Primär- und Fremdschlüssel, n:m-Auflösung und die Normalformen 1 bis 3.
+area: programmierung
+topics: [er-modell, normalisierung]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 20
+sources:
+  - title: Chen, P. P.-S. (1976) – The Entity-Relationship Model. ACM Transactions on Database Systems 1(1)
+  - title: Codd, E. F. (1970) – A Relational Model of Data for Large Shared Data Banks. Communications of the ACM 13(6)
+  - title: ISO/IEC 9075 – Database languages SQL
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Ein IT-Dienstleister verwaltet Geräte, Mitarbeitende und Projekte bisher in einer großen Excel-Tabelle. Jede Zeile enthält den Namen, die Abteilung, das Gerät und das Projekt – Namen stehen zigfach doppelt, Tippfehler erzeugen „neue“ Personen, und wer eine Abteilung umbenennt, muss hundert Zellen ändern. Eine **relationale Datenbank** löst das: Jede Information steht genau einmal in einer passenden Tabelle, und Tabellen sind über **Schlüssel** verbunden.
+
+Bevor Tabellen angelegt werden, entwirft man das Datenmodell als **Entity-Relationship-Modell (ERM)**. Es ist in der AP1 eines der punktstärksten Themen: Häufig muss ein ER-Modell ergänzt, eine Kardinalität bestimmt oder ein Modell in Tabellen überführt werden.
+
+## Grundlagen
+
+### Begriffe des ER-Modells
+
+| Begriff | Bedeutung | Beispiel |
+|---|---|---|
+| **Entität** | ein eindeutig unterscheidbares Objekt der realen Welt | das Notebook mit Inventarnummer 101 |
+| **Entitätstyp** | Zusammenfassung gleichartiger Entitäten (wird zur Tabelle) | Gerät |
+| **Attribut** | Eigenschaft eines Entitätstyps (wird zur Spalte) | Typ, Hersteller, Preis |
+| **Schlüsselattribut** | identifiziert jede Entität eindeutig | Inventarnummer |
+| **Beziehung** | Zusammenhang zwischen Entitätstypen | Mitarbeiter *nutzt* Gerät |
+| **Kardinalität** | wie viele Entitäten an einer Beziehung beteiligt sein können | 1:n |
+
+### Kardinalitäten
+
+- **1:1** – Jeder Mitarbeitende hat genau einen Firmenausweis, jeder Ausweis gehört genau einer Person.
+- **1:n** – Eine Abteilung hat viele Mitarbeitende, jede Person gehört genau einer Abteilung.
+- **n:m** – Eine Person arbeitet in mehreren Projekten, ein Projekt hat mehrere Beteiligte.
+
+Gelesen wird immer **in beide Richtungen**: „Ein Mitarbeiter nutzt *n* Geräte; ein Gerät wird von *einem* Mitarbeiter genutzt.“ Die Zahl steht dabei auf der Seite des Entitätstyps, über den die Aussage gemacht wird.
+
+<Callout type="info" title="Notationen">
+Prüfungen und Schulbücher nutzen verschiedene Schreibweisen: die **Chen-Notation** (Rechtecke, Rauten, Ellipsen; Kardinalitäten 1, n, m), die **(min,max)-Notation** (z. B. (0,n) – ein Mitarbeiter nutzt null bis viele Geräte) und die **Krähenfuß-Notation** aus Datenbankwerkzeugen. Die Aussage ist dieselbe; lies die Legende der Aufgabe genau.
+</Callout>
+
+### Schlüssel
+
+- **Primärschlüssel (PK):** identifiziert jeden Datensatz eindeutig, darf nicht leer sein und sich nicht ändern. Oft eine künstliche ID (`ma_id`, `inv_nr`).
+- **Fremdschlüssel (FK):** Spalte, die auf den Primärschlüssel einer anderen Tabelle verweist und so die Beziehung herstellt.
+- **Zusammengesetzter Schlüssel:** Primärschlüssel aus mehreren Spalten, typisch in Zuordnungstabellen.
+- **Referenzielle Integrität:** Ein Fremdschlüssel darf nur auf existierende Datensätze zeigen. Die Datenbank verhindert z. B., dass ein Gerät einem nicht existierenden Mitarbeiter zugeordnet wird.
+
+## Ausführliche Erklärung
+
+### Vom ER-Modell zu Tabellen
+
+| Beziehung | Umsetzung in Tabellen |
+|---|---|
+| 1:1 | Fremdschlüssel in einer der beiden Tabellen (mit Eindeutigkeit), oder beide Tabellen zusammenlegen |
+| 1:n | Fremdschlüssel auf der **n-Seite**: Die Tabelle *Gerät* erhält die Spalte `ma_id` |
+| n:m | eigene **Zuordnungstabelle** mit beiden Fremdschlüsseln, die zusammen den Primärschlüssel bilden |
+
+<Figure caption="ER-Modell in Chen-Notation: Mitarbeiter nutzt Geräte (1:n) und arbeitet in Projekten (n:m). Darunter die Umsetzung als Tabellen.">
+<svg viewBox="0 0 720 300" width="720" role="img" aria-label="ER-Modell mit den Entitätstypen Mitarbeiter, Gerät und Projekt sowie den Beziehungen nutzt (1 zu n) und arbeitet in (n zu m)">
+  <style>{`.e{fill:var(--bg-sunken);stroke:var(--accent);stroke-width:1.8} .r{fill:var(--surface-2);stroke:var(--border-strong);stroke-width:1.5} .t{fill:var(--text);font:600 13px var(--font-sans);text-anchor:middle} .k{fill:var(--amber);font:600 13px var(--font-mono);text-anchor:middle} .l{stroke:var(--border-strong);stroke-width:1.5} .m{fill:var(--text-muted);font:12px var(--font-mono)}`}</style>
+  <rect x="290" y="20" width="140" height="44" rx="4" class="e"/><text x="360" y="47" class="t">Mitarbeiter</text>
+  <polygon points="190,120 250,95 310,120 250,145" class="r"/><text x="250" y="124" class="t">nutzt</text>
+  <polygon points="410,120 485,95 560,120 485,145" class="r"/><text x="485" y="124" class="t">arbeitet in</text>
+  <rect x="60" y="190" width="140" height="44" rx="4" class="e"/><text x="130" y="217" class="t">Gerät</text>
+  <rect x="520" y="190" width="140" height="44" rx="4" class="e"/><text x="590" y="217" class="t">Projekt</text>
+  <line x1="320" y1="64" x2="270" y2="100" class="l"/><line x1="230" y1="140" x2="150" y2="190" class="l"/>
+  <line x1="400" y1="64" x2="460" y2="100" class="l"/><line x1="510" y1="140" x2="570" y2="190" class="l"/>
+  <text x="300" y="88" class="k">1</text><text x="178" y="172" class="k">n</text>
+  <text x="440" y="88" class="k">n</text><text x="556" y="172" class="k">m</text>
+  <text x="20" y="270" class="m">mitarbeiter(ma_id PK, name, abteilung)   geraet(inv_nr PK, typ, preis, ma_id FK)</text>
+  <text x="20" y="290" class="m">projekt(projekt_id PK, titel)   mitarbeit(ma_id FK, projekt_id FK, rolle)  PK = (ma_id, projekt_id)</text>
+</svg>
+</Figure>
+
+Attribute einer n:m-Beziehung (hier: `rolle` im Projekt) gehören in die Zuordnungstabelle – sie beschreiben weder die Person allein noch das Projekt allein.
+
+### Normalisierung: Redundanz vermeiden
+
+Redundante Daten verursachen **Anomalien**:
+
+- **Änderungsanomalie:** Die Abteilung „Vertrieb“ wird umbenannt, aber nicht in allen Zeilen – die Daten widersprechen sich.
+- **Einfügeanomalie:** Ein neues Projekt lässt sich erst speichern, wenn ihm jemand zugeordnet ist.
+- **Löschanomalie:** Wird die letzte Person eines Projekts gelöscht, verschwindet das Projekt mit.
+
+Die **Normalformen** beseitigen diese Probleme schrittweise:
+
+| Normalform | Bedingung | Typischer Verstoß |
+|---|---|---|
+| **1. NF** | Jede Spalte enthält nur **atomare** Werte, keine Wiederholungsgruppen | `geraete = "Notebook, Monitor"` in einer Zelle |
+| **2. NF** | 1. NF und jedes Nichtschlüsselattribut hängt **vom ganzen** (zusammengesetzten) Schlüssel ab | In `mitarbeit(ma_id, projekt_id, name, rolle)` hängt `name` nur von `ma_id` ab |
+| **3. NF** | 2. NF und **keine transitiven Abhängigkeiten** (Nichtschlüssel hängt nicht von Nichtschlüssel ab) | `mitarbeiter(ma_id, name, abt_nr, abt_name)`: `abt_name` hängt von `abt_nr` ab |
+
+<Callout type="merke">
+Kurzformel: **„Der Schlüssel, der ganze Schlüssel und nichts als der Schlüssel.“** 1. NF: atomar und ein Schlüssel. 2. NF: abhängig vom *ganzen* Schlüssel. 3. NF: abhängig von *nichts* anderem als dem Schlüssel.
+</Callout>
+
+### Beispiel: eine Tabelle normalisieren
+
+Ausgangstabelle (nicht normalisiert):
+
+| ma_id | name | abt_nr | abt_name | geraete |
+|---|---|---|---|---|
+| 1 | Arslan | 20 | Vertrieb | 101 Notebook, 102 Monitor |
+| 3 | Chen | 20 | Vertrieb | 106 Notebook |
+
+1. **1. NF:** Gerätespalte aufteilen – jedes Gerät eine eigene Zeile in einer Tabelle `geraet(inv_nr, typ, ma_id)`.
+2. **2. NF:** Der Schlüssel der Mitarbeitertabelle ist einteilig (`ma_id`), also automatisch erfüllt.
+3. **3. NF:** `abt_name` hängt von `abt_nr` ab → eigene Tabelle `abteilung(abt_nr, abt_name)`; in `mitarbeiter` bleibt `abt_nr` als Fremdschlüssel.
+
+Ergebnis: `abteilung(abt_nr PK, abt_name)`, `mitarbeiter(ma_id PK, name, abt_nr FK)`, `geraet(inv_nr PK, typ, ma_id FK)`.
+
+## Praxisbeispiel
+
+Für die Inventarverwaltung eines Kunden soll festgehalten werden, welche Software auf welchem Gerät installiert ist. Ein Gerät hat viele Programme, ein Programm ist auf vielen Geräten – also **n:m**. Die Zuordnungstabelle `installation(inv_nr, software_id, installiert_am, lizenzschluessel)` nimmt zusätzlich das Installationsdatum und den Lizenzschlüssel auf. Damit lässt sich später per SQL beantworten, wie viele Lizenzen eines Produkts tatsächlich genutzt werden (siehe Kapitel [SQL-Grundlagen](/lernen/sql-grundlagen)).
+
+## Prüfungsrelevanz
+
+Laut der externen Auswertung im [Themen-Radar](/ap1/themen-radar) war das ERM eines der häufigsten und punktstärksten Einzelthemen der bisherigen AP1-Prüfungen. Typisch sind Szenarien aus dem Betrieb (Inventar, Tickets, Schulungen, Buchungen), in denen Entitätstypen, Attribute und Kardinalitäten ergänzt oder in Tabellen überführt werden.
+
+## Typische Prüfungsfragen
+
+- Ergänzen Sie im ER-Modell die fehlenden Kardinalitäten.
+- Erstellen Sie aus dem Sachverhalt ein ER-Modell mit Entitätstypen, Primärschlüsseln und Beziehungen.
+- Überführen Sie die n:m-Beziehung in ein Tabellenmodell.
+- Erläutern Sie, warum die Tabelle nicht in der 3. Normalform ist, und normalisieren Sie sie.
+- Erklären Sie den Unterschied zwischen Primär- und Fremdschlüssel.
+
+## Häufige Fehler
+
+- **Fremdschlüssel auf der falschen Seite:** Bei 1:n gehört er immer auf die n-Seite.
+- **n:m direkt in eine Tabelle schreiben** (Liste von IDs in einer Spalte) statt eine Zuordnungstabelle zu bilden.
+- **Kardinalität nur in eine Richtung gelesen** – „ein Mitarbeiter hat viele Geräte“ allein reicht nicht für 1:n.
+- **Attribute der Beziehung** (Rolle, Datum) in eine der beiden Entitätstabellen statt in die Zuordnungstabelle legen.
+- **Berechenbare Werte speichern** (z. B. Alter statt Geburtsdatum) – erzeugt veraltete Daten.
+
+## Zusammenfassung
+
+- ER-Modell: Entitätstypen werden Tabellen, Attribute werden Spalten, Beziehungen werden über Schlüssel abgebildet.
+- 1:n → Fremdschlüssel auf der n-Seite; n:m → Zuordnungstabelle mit zusammengesetztem Primärschlüssel.
+- Normalisierung verhindert Änderungs-, Einfüge- und Löschanomalien: 1. NF atomar, 2. NF voll vom Schlüssel abhängig, 3. NF keine transitiven Abhängigkeiten.

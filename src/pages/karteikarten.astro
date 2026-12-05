@@ -1,0 +1,414 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import { flashcards } from '../lib/cards-data';
+import { learnerMeta, toJsonScript } from '../lib/learner-payload';
+import { md } from '../lib/markdown';
+import { BOX_INTERVAL } from '../lib/flashcards';
+import '../styles/prose.css';
+
+const meta = await learnerMeta();
+const ordered = [...flashcards].sort(
+  (a, b) => meta.lessons.findIndex((l) => l.id === a.lesson) - meta.lessons.findIndex((l) => l.id === b.lesson) || (a.quelle === b.quelle ? 0 : a.quelle === 'karte' ? -1 : 1),
+);
+const payload = {
+  cards: ordered.map((c) => ({ id: c.id, lesson: c.lesson, front: c.front, quelle: c.quelle })),
+  lessons: meta.lessons.map((l) => ({ id: l.id, title: l.title, area: l.area })),
+  areas: meta.areas,
+};
+const ownCount = flashcards.filter((c) => c.quelle === 'karte').length;
+---
+
+<BaseLayout
+  title="Karteikarten für die AP1 – mit Wiederholungssystem"
+  description={`${flashcards.length} Karteikarten zu allen AP1-Kapiteln mit ausführlichen Antworten. Schwierige Karten kommen häufiger dran – kostenlos, ohne Anmeldung.`}
+  breadcrumbs={[{ label: 'Karteikarten', href: '/karteikarten' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Trainieren</p>
+      <h1>Karteikarten</h1>
+      <p class="lead">
+        {flashcards.length} Karten zu {meta.lessons.length} Kapiteln ({ownCount} ausführliche Prüfungskarten, {flashcards.length - ownCount} Begriffe aus dem Glossar). Bewerte nach jeder
+        Antwort ehrlich, ob du sie wusstest – schwierige Karten kommen dann häufiger, sichere seltener.
+      </p>
+    </header>
+
+    <section class="deck-stats" aria-label="Dein Kartenstand">
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-v" id="s-due">–</span><span class="stat-k">heute fällig</span></div>
+        <div class="stat"><span class="stat-v" id="s-new">–</span><span class="stat-k">noch neu</span></div>
+        <div class="stat"><span class="stat-v" id="s-safe">–</span><span class="stat-k">sicher (Fach 4–5)</span></div>
+        <div class="stat"><span class="stat-v">{flashcards.length}</span><span class="stat-k">Karten insgesamt</span></div>
+      </div>
+      <div class="boxes" id="s-boxes" aria-label="Karten je Fach"></div>
+      <details class="how">
+        <summary>Wie funktioniert das Wiederholungssystem?</summary>
+        <p>
+          Die Karten wandern durch fünf Fächer (Leitner-System). <strong>Gewusst</strong> schiebt eine Karte ein Fach weiter, <strong>Unsicher</strong> lässt sie im Fach und zeigt
+          sie morgen wieder, <strong>Nicht gewusst</strong> legt sie zurück in Fach 1 – sie kommt in derselben Runde noch einmal. Abstände bis zur nächsten Wiederholung:
+          {BOX_INTERVAL.slice(1).map((d, i) => `Fach ${i + 1}: ${d} ${d === 1 ? 'Tag' : 'Tage'}`).join(' · ')}.
+        </p>
+        <p>Der Stand wird nur in deinem Browser gespeichert und ist Teil von Export und Import auf der Seite <a href="/fortschritt">Lernstand</a>.</p>
+      </details>
+    </section>
+
+    <form class="filter-bar" id="c-form" onsubmit="return false">
+      <div class="field">
+        <label for="c-area">Bereich</label>
+        <select id="c-area"><option value="">Alle Bereiche</option>{meta.areas.map((a) => <option value={a.id}>{a.title}</option>)}</select>
+      </div>
+      <div class="field">
+        <label for="c-lesson">Kapitel</label>
+        <select id="c-lesson"><option value="">Alle Kapitel</option>{meta.lessons.map((l) => <option value={l.id}>{l.title}</option>)}</select>
+      </div>
+      <div class="field">
+        <label for="c-mode">Auswahl</label>
+        <select id="c-mode">
+          <option value="faellig">Fällige und neue Karten</option>
+          <option value="schwer">Nur schwierige Karten (Fach 1–2)</option>
+          <option value="markiert">Kapitel, die ich als schwierig markiert habe</option>
+          <option value="alle">Alle Karten der Auswahl</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="button" id="c-start"><Icon name="play" size={16} /> Lernrunde starten</button>
+    </form>
+    <p class="muted small" id="c-info" aria-live="polite"></p>
+
+    <section class="session" id="c-session" hidden aria-live="polite">
+      <div class="sess-top">
+        <span class="small muted" id="c-pos"></span>
+        <a class="small" id="c-lesson-link" href="#"></a>
+      </div>
+      <div class="progress"><span id="c-bar" style="width:0%"></span></div>
+      <article class="card-face">
+        <p class="eyebrow" id="c-src"></p>
+        <h2 class="front" id="c-front"></h2>
+        <div class="back prose" id="c-back" hidden></div>
+      </article>
+      <div class="sess-actions">
+        <button class="btn btn-primary" type="button" id="c-flip">Antwort zeigen <span class="kbd-hint">Leertaste</span></button>
+        <div class="rate" id="c-rate" hidden>
+          <button class="btn r-nicht" type="button" data-rate="nicht">Nicht gewusst <span class="kbd-hint">1</span></button>
+          <button class="btn r-unsicher" type="button" data-rate="unsicher">Unsicher <span class="kbd-hint">2</span></button>
+          <button class="btn r-gewusst" type="button" data-rate="gewusst">Gewusst <span class="kbd-hint">3</span></button>
+        </div>
+      </div>
+      <button class="btn btn-ghost small" type="button" id="c-stop">Runde beenden</button>
+    </section>
+
+    <section class="summary" id="c-summary" hidden aria-live="polite">
+      <h2>Runde beendet</h2>
+      <p id="c-sum-text"></p>
+      <div id="c-sum-lessons"></div>
+      <p><button class="btn btn-primary" type="button" id="c-again">Neue Runde</button> <a class="btn btn-ghost" href="/lernplan">Zum Lernplan</a></p>
+    </section>
+
+    <section class="all-cards">
+      <h2 class="section-title">Alle Karten nach Kapitel</h2>
+      <p class="muted small">Zum Nachlesen ohne Bewertung. Die Lernrunde oben nutzt dieselben Karten.</p>
+      {
+        meta.lessons.map((l) => {
+          const cs = ordered.filter((c) => c.lesson === l.id);
+          return cs.length ? (
+            <details class="lesson-cards" id={`kapitel-${l.id}`}>
+              <summary>
+                {l.title} <span class="muted small">({cs.length})</span>
+              </summary>
+              <dl>
+                {cs.map((c) => (
+                  <div class="qa" id={c.id}>
+                    <dt>{c.front}</dt>
+                    <dd data-card-back={c.id} set:html={md(c.back)} />
+                  </div>
+                ))}
+              </dl>
+              <p class="small">
+                <a href={`/lernen/${l.id}`}>Zum Kapitel</a> · <a href={`/karteikarten?kapitel=${l.id}`}>Diese Karten lernen</a>
+              </p>
+            </details>
+          ) : null;
+        })
+      }
+    </section>
+  </div>
+  <script type="application/json" id="cards-data" set:html={toJsonScript(payload)} />
+</BaseLayout>
+
+<script>
+  import { localProgressStore, recordCard } from '../lib/progress';
+  import { buildSession, dayString, deckStats, requeue, type Flashcard, type Rating } from '../lib/flashcards';
+  type Lite = Pick<Flashcard, 'id' | 'lesson' | 'front' | 'quelle'>;
+  const data = JSON.parse(document.getElementById('cards-data')!.textContent!) as {
+    cards: Lite[];
+    lessons: { id: string; title: string; area: string }[];
+    areas: { id: string; title: string }[];
+  };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const lessonTitle = Object.fromEntries(data.lessons.map((l) => [l.id, l.title]));
+  const lessonArea = Object.fromEntries(data.lessons.map((l) => [l.id, l.area]));
+  const today = dayString(new Date());
+  const cards = data.cards as Flashcard[];
+
+  function states() {
+    return localProgressStore.load().cards ?? {};
+  }
+  function renderStats() {
+    const st = deckStats(cards, states(), today);
+    $('s-due').textContent = String(st.faellig);
+    $('s-new').textContent = String(st.neu);
+    $('s-safe').textContent = String(st.sicher);
+    const max = Math.max(1, ...st.boxes);
+    $('s-boxes').innerHTML = st.boxes
+      .map((n, i) => `<div class="box"><span class="bar"><span style="height:${(n / max) * 100}%"></span></span><span class="small">Fach ${i + 1}</span><span class="mono small">${n}</span></div>`)
+      .join('');
+  }
+
+  // Formular aus URL vorbelegen
+  const params = new URLSearchParams(location.search);
+  const area = $<HTMLSelectElement>('c-area');
+  const lessonSel = $<HTMLSelectElement>('c-lesson');
+  const mode = $<HTMLSelectElement>('c-mode');
+  if (params.get('kapitel') && lessonTitle[params.get('kapitel')!]) {
+    lessonSel.value = params.get('kapitel')!;
+    mode.value = 'alle';
+  }
+  if (params.get('bereich')) area.value = params.get('bereich')!;
+  if (params.get('auswahl')) mode.value = params.get('auswahl')!;
+  area.addEventListener('change', () => {
+    [...lessonSel.options].forEach((o) => (o.hidden = !!o.value && !!area.value && lessonArea[o.value] !== area.value));
+    if (lessonSel.value && area.value && lessonArea[lessonSel.value] !== area.value) lessonSel.value = '';
+    updateInfo();
+  });
+
+  function selection(): Flashcard[] {
+    const st = states();
+    const flagged = localProgressStore.load().flaggedLessons ?? {};
+    let pool = cards.filter((c) => (!area.value || lessonArea[c.lesson] === area.value) && (!lessonSel.value || c.lesson === lessonSel.value));
+    if (mode.value === 'markiert') pool = pool.filter((c) => flagged[c.lesson]);
+    if (mode.value === 'schwer') return pool.filter((c) => st[c.id] && st[c.id].box <= 2);
+    if (mode.value === 'alle') return pool;
+    return buildSession(pool, st, today, { maxNew: 10, limit: 40, lessonOrder: data.lessons.map((l) => l.id) });
+  }
+  function updateInfo() {
+    const n = selection().length;
+    $('c-info').textContent =
+      n === 0
+        ? mode.value === 'markiert'
+          ? 'Du hast noch keine Kapitel als schwierig markiert (Schaltfläche im Kapitel).'
+          : 'Für diese Auswahl ist heute nichts fällig. Wähle „Alle Karten der Auswahl“ oder ein anderes Kapitel.'
+        : `${n} Karte${n === 1 ? '' : 'n'} in dieser Runde.`;
+    $<HTMLButtonElement>('c-start').disabled = n === 0;
+  }
+  [lessonSel, mode].forEach((el) => el.addEventListener('change', updateInfo));
+
+  let queue: Flashcard[] = [];
+  let doneCount = 0;
+  let total = 0;
+  const tally = { nicht: 0, unsicher: 0, gewusst: 0 };
+  const weakLessons = new Set<string>();
+  let current: Flashcard | null = null;
+
+  function show() {
+    current = queue[0] ?? null;
+    if (!current) return finish();
+    $('c-pos').textContent = `Karte ${doneCount + 1} · noch ${queue.length} in der Runde`;
+    $('c-bar').style.width = `${(doneCount / Math.max(total, doneCount + queue.length)) * 100}%`;
+    $('c-src').textContent = (current.quelle === 'glossar' ? 'Begriff · ' : '') + lessonTitle[current.lesson];
+    const link = $<HTMLAnchorElement>('c-lesson-link');
+    link.href = `/lernen/${current.lesson}`;
+    link.textContent = 'Kapitel öffnen';
+    $('c-front').textContent = current.front;
+    const back = document.querySelector(`[data-card-back="${current.id}"]`);
+    $('c-back').innerHTML = back ? back.innerHTML : '';
+    $('c-back').hidden = true;
+    $('c-flip').hidden = false;
+    $('c-rate').hidden = true;
+    $('c-flip').focus({ preventScroll: true });
+  }
+  function flip() {
+    if (!current) return;
+    $('c-back').hidden = false;
+    $('c-flip').hidden = true;
+    $('c-rate').hidden = false;
+  }
+  function rate(r: Rating) {
+    if (!current || $('c-rate').hidden) return;
+    recordCard(current.id, r, today);
+    tally[r]++;
+    doneCount++;
+    const c = queue.shift()!;
+    if (r === 'nicht') {
+      weakLessons.add(c.lesson);
+      queue = requeue(queue, c, 3);
+    }
+    if (r === 'unsicher') weakLessons.add(c.lesson);
+    show();
+  }
+  function start() {
+    queue = selection();
+    if (!queue.length) return updateInfo();
+    total = queue.length;
+    doneCount = 0;
+    tally.nicht = tally.unsicher = tally.gewusst = 0;
+    weakLessons.clear();
+    $('c-summary').hidden = true;
+    $('c-session').hidden = false;
+    $('c-session').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    show();
+  }
+  function finish() {
+    current = null;
+    $('c-session').hidden = true;
+    $('c-summary').hidden = false;
+    $('c-sum-text').textContent = `${doneCount} Bewertungen: ${tally.gewusst}× gewusst, ${tally.unsicher}× unsicher, ${tally.nicht}× nicht gewusst. Nicht gewusste Karten liegen wieder in Fach 1 und bleiben fällig, unsichere kommen morgen, gewusste wandern ein Fach weiter.`;
+    $('c-sum-lessons').innerHTML = weakLessons.size
+      ? `<p>Diese Kapitel lohnen sich zum Nachlesen:</p><ul>${[...weakLessons].map((l) => `<li><a href="/lernen/${l}">${lessonTitle[l]}</a></li>`).join('')}</ul>`
+      : '';
+    renderStats();
+    updateInfo();
+  }
+  $('c-start').addEventListener('click', start);
+  $('c-again').addEventListener('click', start);
+  $('c-flip').addEventListener('click', flip);
+  $('c-stop').addEventListener('click', finish);
+  document.querySelectorAll<HTMLButtonElement>('[data-rate]').forEach((b) => b.addEventListener('click', () => rate(b.dataset.rate as Rating)));
+  document.addEventListener('keydown', (e) => {
+    if ($('c-session').hidden || (e.target as HTMLElement).matches('input, select, textarea')) return;
+    if (e.key === ' ' && !$('c-flip').hidden) {
+      e.preventDefault();
+      flip();
+    } else if (['1', '2', '3'].includes(e.key)) rate((['nicht', 'unsicher', 'gewusst'] as Rating[])[Number(e.key) - 1]);
+  });
+  renderStats();
+  updateInfo();
+  if (params.get('start') === '1') start();
+  // Sprung zu einer Karte aus der Suche: zugehöriges Kapitel aufklappen
+  const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (target) {
+    const det = target.closest('details');
+    if (det) det.open = true;
+    target.scrollIntoView({ block: 'start' });
+  }
+</script>
+
+<style>
+  .deck-stats {
+    margin-bottom: var(--space-5);
+  }
+  .boxes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-2);
+    max-width: 26rem;
+    margin: var(--space-4) 0;
+  }
+  .boxes :global(.box) {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+  }
+  .boxes :global(.bar) {
+    width: 100%;
+    height: 3.5rem;
+    display: flex;
+    align-items: flex-end;
+    background: var(--bg-sunken);
+    border-radius: var(--radius-s);
+  }
+  .boxes :global(.bar span) {
+    width: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-s);
+    min-height: 2px;
+  }
+  .how {
+    max-width: 75ch;
+  }
+  .how summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #c-form {
+    align-items: end;
+  }
+  .session,
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-4) 0 var(--space-6);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .sess-top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .card-face {
+    margin: var(--space-4) 0;
+    min-height: 9rem;
+  }
+  .front {
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    margin: 0.3rem 0 var(--space-4);
+    max-width: 60ch;
+  }
+  .back {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-4);
+  }
+  .sess-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .rate {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .r-nicht {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .r-unsicher {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .r-gewusst {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .all-cards {
+    margin-top: var(--space-6);
+  }
+  .lesson-cards {
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-2) 0;
+  }
+  .lesson-cards summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0.3rem 0;
+  }
+  .qa {
+    padding: var(--space-3) 0;
+    border-top: 1px dashed var(--border);
+  }
+  .qa dt {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .qa dd {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 75ch;
+  }
+  .qa dd :global(table) {
+    font-size: 0.85rem;
+  }
+</style>

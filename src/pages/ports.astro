@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import portsData from '../data/ports.json';
+const { ports, protokolle } = portsData;
+---
+
+<BaseLayout
+  title="Ports und Protokolle – Übersicht für die AP1"
+  description="Die wichtigsten Netzwerkports und Protokolle mit Transportprotokoll, Zweck, OSI-Schicht und sicherer Alternative – filterbar und prüfungsnah."
+  breadcrumbs={[{ label: 'Ports und Protokolle', href: '/ports' }]}
+>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="eyebrow">Nachschlagen</p>
+      <h1>Ports und Protokolle</h1>
+      <p class="lead">{ports.length} Ports, die im Support, in Firewall-Regeln und in Prüfungsaufgaben immer wieder vorkommen – mit sicherer Alternative.</p>
+    </header>
+
+    <form class="filter-bar" onsubmit="return false" role="search">
+      <div class="field">
+        <label for="p-q">Port oder Dienst</label>
+        <input id="p-q" type="search" placeholder="z. B. 443, SMB, Mail" autocomplete="off" />
+      </div>
+      <label class="check"><input type="checkbox" id="p-core" /> nur Prüfungsklassiker</label>
+      <label class="check"><input type="checkbox" id="p-unsafe" /> nur unverschlüsselte</label>
+    </form>
+
+    <div class="table-wrap">
+      <table class="ports">
+        <thead><tr><th>Port</th><th>Transport</th><th>Dienst</th><th>Zweck</th><th>Sicherheit</th></tr></thead>
+        <tbody>
+          {
+            ports.map((p) => (
+              <tr id={p.port.split(',')[0].trim()} data-search={`${p.port} ${p.dienst} ${p.zweck} ${p.transport}`.toLowerCase()} data-core={p.wichtig ? '1' : '0'} data-safe={p.sicher ? '1' : '0'}>
+                <td class="mono port">{p.port}</td>
+                <td class="mono small">{p.transport}</td>
+                <td class="svc">
+                  {p.dienst}
+                  {p.wichtig && <span class="badge badge-accent">Klassiker</span>}
+                </td>
+                <td class="small">{p.zweck}</td>
+                <td class="small">
+                  {p.sicher ? <span class="ok">verschlüsselt</span> : <span class="warn">unverschlüsselt</span>}
+                  {p.alternative && <span class="alt"> → {p.alternative}</span>}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small" id="p-count" aria-live="polite"></p>
+
+    <section class="block">
+      <h2>Protokolle ohne festen Port</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Protokoll</th><th>OSI-Schicht</th><th>Zweck</th></tr></thead>
+          <tbody>{protokolle.map((p) => <tr><td>{p.name}</td><td class="mono">{p.schicht}</td><td class="small">{p.zweck}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted small">
+        Merkhilfe: Ports gehören zur Transportschicht (4). Anwendungsprotokolle wie HTTP, DNS oder SMTP sind Schicht 7 und nutzen einen Port von TCP oder UDP. Mehr dazu im Kapitel
+        <a href="/lernen/tcp-udp-ports">TCP, UDP und Ports</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById('p-q') as HTMLInputElement;
+  const core = document.getElementById('p-core') as HTMLInputElement;
+  const unsafe = document.getElementById('p-unsafe') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('.ports tbody tr')];
+  function apply() {
+    const t = q.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of rows) {
+      const ok = (!t || r.dataset.search!.includes(t)) && (!core.checked || r.dataset.core === '1') && (!unsafe.checked || r.dataset.safe === '0');
+      r.hidden = !ok;
+      if (ok) n++;
+    }
+    document.getElementById('p-count')!.textContent = `${n} von ${rows.length} Einträgen`;
+  }
+  [q, core, unsafe].forEach((el) => el.addEventListener('input', apply));
+  apply();
+</script>
+
+<style>
+  .narrow {
+    max-width: 60rem;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding-bottom: 0.65rem;
+  }
+  .check input {
+    accent-color: var(--accent);
+  }
+  .port {
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .svc {
+    font-weight: 500;
+  }
+  .svc .badge {
+    margin-left: 0.4rem;
+  }
+  .small {
+    font-size: 0.85rem;
+  }
+  .ok {
+    color: var(--green);
+  }
+  .warn {
+    color: var(--amber);
+  }
+  .alt {
+    color: var(--text-muted);
+  }
+  tr:target td {
+    background: var(--accent-soft);
+  }
+  .block {
+    margin-top: var(--space-7);
+  }
+</style>

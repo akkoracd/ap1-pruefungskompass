@@ -1,0 +1,123 @@
+---
+title: WLAN – Standards, Frequenzen und Sicherheit
+description: WLAN-Standards von 802.11n bis Wi-Fi 7, 2,4/5/6 GHz, Kanäle, Ausleuchtung sowie WPA2/WPA3 mit PSK und Enterprise-Authentifizierung.
+area: netzwerk
+topics: [wlan]
+level: einstieg
+status: geprueft
+updated: 2026-12-01
+order: 36
+sources:
+  - title: IEEE 802.11 – Wireless LAN (Standardfamilie)
+  - title: Wi-Fi Alliance – Generationenbezeichnungen Wi-Fi 4 bis Wi-Fi 7, WPA3
+    url: https://www.wi-fi.org/
+  - title: BSI IT-Grundschutz-Kompendium, Baustein NET.2.1 WLAN-Betrieb
+---
+
+import Callout from '../../components/content/Callout.astro';
+
+## Überblick
+
+Notebooks, Tablets und Smartphones verbinden sich meist per WLAN. Für den Arbeitsplatz entscheidet die WLAN-Planung darüber, ob Videokonferenzen flüssig laufen oder ständig abbrechen. Gleichzeitig ist Funk ein offenes Medium: Jeder in Reichweite kann mithören. Deshalb gehören zu einer WLAN-Einrichtung immer drei Fragen: **welcher Standard**, **welches Frequenzband** und **welche Verschlüsselung und Authentifizierung**.
+
+## Grundlagen
+
+### WLAN-Standards
+
+| IEEE-Standard | Wi-Fi-Bezeichnung | Frequenzband | max. Brutto-Datenrate (theoretisch) |
+|---|---|---|---|
+| 802.11b | – | 2,4 GHz | 11 Mbit/s |
+| 802.11a / g | – | 5 GHz / 2,4 GHz | 54 Mbit/s |
+| 802.11n | Wi-Fi 4 | 2,4 und 5 GHz | 600 Mbit/s |
+| 802.11ac | Wi-Fi 5 | 5 GHz | ca. 6,9 Gbit/s |
+| 802.11ax | Wi-Fi 6 / Wi-Fi 6E | 2,4 und 5 GHz / zusätzlich 6 GHz | ca. 9,6 Gbit/s |
+| 802.11be | Wi-Fi 7 | 2,4, 5 und 6 GHz | ca. 46 Gbit/s |
+
+<Callout type="achtung">
+Die Maximalwerte gelten nur unter Idealbedingungen mit vielen Antennen (MIMO-Streams) und breiten Kanälen. Ein einzelnes Notebook erreicht in der Praxis deutlich weniger – und alle Geräte an einem Access Point **teilen sich** die Funkzelle.
+</Callout>
+
+### Die drei Frequenzbänder
+
+| | 2,4 GHz | 5 GHz | 6 GHz |
+|---|---|---|---|
+| Reichweite / Durchdringung von Wänden | am besten | mittel | am geringsten |
+| Störungen | hoch (viele Netze, Bluetooth, Mikrowellen) | geringer | sehr gering |
+| Kanäle | wenige überlappungsfreie (in Europa z. B. 1, 5, 9, 13) | viele | sehr viele, breite Kanäle |
+| Datenrate | niedriger | hoch | sehr hoch |
+| Voraussetzung | – | – | Wi-Fi 6E oder 7 bei Client und AP |
+
+## Ausführliche Erklärung
+
+### Kanäle und Ausleuchtung
+
+Access Points in benachbarten Bereichen sollten auf **verschiedenen, nicht überlappenden Kanälen** senden, sonst stören sie sich gegenseitig. Bei mehreren Access Points spricht man von einer **Ausleuchtung**: Funkzellen überlappen leicht, damit Geräte beim Gehen nahtlos wechseln können (**Roaming**), nutzen aber unterschiedliche Kanäle. Vor größeren Installationen wird mit einer **WLAN-Messung** (Site Survey) geprüft, wo Access Points hängen müssen.
+
+Faktoren, die die Funkverbindung schwächen: Wände aus Stahlbeton, Metall (Regale, Aufzüge), Wasser (auch Menschen), Glas mit Metallbeschichtung, große Entfernung, viele gleichzeitige Nutzer.
+
+### SSID und Netztrennung
+
+Die **SSID** ist der Name des WLANs. Ein Access Point kann mehrere SSIDs aussenden und sie verschiedenen **VLANs** zuordnen – etwa „Firma“ (internes Netz) und „Gast“ (nur Internet, vom internen Netz getrennt). Eine **versteckte SSID** bietet keinen echten Schutz, weil sie mit einfachen Werkzeugen sichtbar wird.
+
+### Verschlüsselung und Authentifizierung
+
+| Verfahren | Bewertung |
+|---|---|
+| Offenes WLAN ohne Verschlüsselung | unsicher – jeder kann mitlesen |
+| WEP | gebrochen, nicht mehr verwenden |
+| WPA (TKIP) | veraltet, nicht mehr verwenden |
+| **WPA2** (AES-CCMP) | weit verbreitet, mit starkem Passwort noch akzeptabel |
+| **WPA3** (SAE) | aktueller Standard, schützt besser gegen Passwort-Rateangriffe |
+
+Für die Anmeldung gibt es zwei Modi:
+
+- **Personal (PSK / SAE):** Alle Geräte nutzen dasselbe Passwort (Pre-Shared Key). Einfach, geeignet für zu Hause und kleine Büros. Nachteil: Verlässt ein Mitarbeiter das Unternehmen, müsste das Passwort überall geändert werden.
+- **Enterprise (IEEE 802.1X):** Jeder Benutzer oder jedes Gerät meldet sich individuell an, geprüft durch einen **RADIUS-Server** (z. B. mit Benutzerkonto aus dem Active Directory oder mit Zertifikat). Zugänge lassen sich einzeln sperren und protokollieren – der Standard in Unternehmen.
+
+<Callout type="merke">
+**WPA3** (bzw. mindestens WPA2 mit AES) + **Enterprise-Anmeldung über RADIUS** für Mitarbeitende + **getrenntes Gäste-WLAN** = solide Grundkonfiguration im Unternehmen. WPS sollte deaktiviert werden.
+</Callout>
+
+### Weitere Sicherheitsmaßnahmen
+
+- Standardpasswörter der Access Points ändern, Firmware aktuell halten.
+- Gast-WLAN mit **Client Isolation** (Gäste sehen sich gegenseitig nicht) und zeitlich begrenzten Zugängen.
+- **MAC-Filter** gelten nur als schwacher Schutz, weil MAC-Adressen gefälscht werden können.
+- Sendeleistung so einstellen, dass das WLAN nicht unnötig weit über das Gebäude hinausreicht.
+
+## Praxisbeispiel
+
+Eine Arztpraxis wünscht WLAN für Personal und Wartezimmer. Lösung:
+
+- Zwei Access Points mit **Wi-Fi 6**, per PoE versorgt, auf den Kanälen 36 und 44 (5 GHz) bzw. 1 und 9 (2,4 GHz).
+- SSID **„Praxis-Intern“**: WPA3-Enterprise über RADIUS, VLAN 10, Zugriff auf Praxissoftware.
+- SSID **„Praxis-Gast“**: WPA2/WPA3-Personal mit regelmäßig wechselndem Passwort, VLAN 90, nur Internetzugang, Client Isolation.
+- Patientendaten laufen damit nie über das Gästenetz – wichtig für den Schutzbedarf „hoch“ bei der Vertraulichkeit.
+
+## Prüfungsrelevanz
+
+Der Prüfungskatalog führt WLAN bei den Netzwerkkomponenten und Übertragungsmedien sowie die WLAN-Verschlüsselung (WPA2, WPA3) bei der IT-Sicherheit auf. Typische Aufgaben: Frequenzbänder vergleichen, Standard für ein Szenario wählen, Personal- und Enterprise-Modus unterscheiden, Sicherheitsmaßnahmen für Gast-WLAN nennen.
+
+## Typische Prüfungsfragen
+
+- Nennen Sie je einen Vor- und Nachteil des 2,4-GHz- und des 5-GHz-Bandes.
+- Erläutern Sie den Unterschied zwischen WPA2-Personal und WPA2-Enterprise.
+- Welche Maßnahmen sichern ein Gäste-WLAN ab?
+- Warum ist eine versteckte SSID keine wirksame Sicherheitsmaßnahme?
+- Welcher Standard verbirgt sich hinter der Bezeichnung Wi-Fi 6?
+
+## Häufige Fehler
+
+- **Maximalwerte als echte Datenrate** angeben.
+- **2,4 GHz = schneller** annehmen, weil es „weiter reicht“.
+- **WEP oder WPA** als akzeptable Verschlüsselung nennen.
+- **MAC-Filter oder versteckte SSID** als Hauptschutz empfehlen.
+- **Gäste ins interne Netz** lassen.
+
+## Zusammenfassung
+
+- Wi-Fi 4 = 802.11n, Wi-Fi 5 = 802.11ac, Wi-Fi 6 = 802.11ax (6E mit 6 GHz), Wi-Fi 7 = 802.11be.
+- 2,4 GHz: Reichweite, aber störanfällig; 5 und 6 GHz: schneller, kürzere Reichweite.
+- Benachbarte Access Points auf nicht überlappenden Kanälen.
+- WPA3 (mindestens WPA2-AES); Personal = gemeinsames Passwort, Enterprise = 802.1X mit RADIUS.
+- Gast-WLAN in eigenem VLAN mit Client Isolation.

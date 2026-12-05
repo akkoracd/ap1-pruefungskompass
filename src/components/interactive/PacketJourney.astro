@@ -1,0 +1,225 @@
+---
+/**
+ * Animierter Weg eines Pakets vom Client zum Webserver.
+ * Didaktischer Kern: MAC-Adressen ändern sich bei jedem Hop, IP-Adressen bleiben
+ * Ende-zu-Ende gleich – außer dort, wo NAT die Quelladresse übersetzt.
+ * IP-Bereiche: 192.168.1.0/24 privat, 203.0.113.0/24 und 198.51.100.0/24 sind
+ * Dokumentationsnetze nach RFC 5737.
+ */
+const nodes = [
+  { id: 'pc', x: 60, label: 'PC A', sub: '192.168.1.10' },
+  { id: 'sw', x: 210, label: 'Switch', sub: 'Schicht 2' },
+  { id: 'r1', x: 370, label: 'Router R1', sub: 'mit NAT' },
+  { id: 'r2', x: 530, label: 'Router R2', sub: 'Provider' },
+  { id: 'srv', x: 680, label: 'Webserver', sub: '198.51.100.20' },
+];
+const steps = [
+  { at: 'pc', title: 'Ziel prüfen', text: 'PC A vergleicht die Ziel-IP 198.51.100.20 mit dem eigenen Netz 192.168.1.0/24. Sie liegt außerhalb – also geht das Paket an das Default Gateway 192.168.1.1. Per ARP-Broadcast fragt PC A nach dessen MAC-Adresse.', eth: ['AA-AA (PC A)', 'R1-LAN'], ip: ['192.168.1.10', '198.51.100.20'], ttl: 64, changed: [] },
+  { at: 'sw', title: 'Switch leitet weiter', text: 'Der Switch liest nur die Ziel-MAC-Adresse, schlägt in seiner MAC-Tabelle den passenden Port nach und leitet den Frame unverändert weiter. Nebenbei lernt er die Quell-MAC von PC A.', eth: ['AA-AA (PC A)', 'R1-LAN'], ip: ['192.168.1.10', '198.51.100.20'], ttl: 64, changed: [] },
+  { at: 'r1', title: 'Router R1: Routing und NAT', text: 'R1 entfernt den Ethernet-Rahmen, liest die Ziel-IP und wählt per Routingtabelle den nächsten Hop. NAT ersetzt die private Quell-IP durch die öffentliche Adresse 203.0.113.2. TTL sinkt um 1. Für den nächsten Abschnitt baut R1 einen neuen Frame mit neuen MAC-Adressen.', eth: ['R1-WAN', 'R2-A'], ip: ['203.0.113.2', '198.51.100.20'], ttl: 63, changed: ['eth0', 'eth1', 'ip0', 'ttl'] },
+  { at: 'r2', title: 'Router R2 leitet ins Zielnetz', text: 'R2 kennt das Zielnetz 198.51.100.0/24 direkt. Er ermittelt per ARP die MAC des Servers und verpackt das Paket in einen neuen Frame. IP-Adressen bleiben gleich, TTL sinkt erneut.', eth: ['R2-B', 'SV-SV (Server)'], ip: ['203.0.113.2', '198.51.100.20'], ttl: 62, changed: ['eth0', 'eth1', 'ttl'] },
+  { at: 'srv', title: 'Server empfängt', text: 'Der Server prüft Ziel-MAC und Ziel-IP, entpackt Schicht für Schicht und übergibt die Daten über den Zielport 443 an den Webserver-Prozess. Die Antwort geht an 203.0.113.2 – R1 übersetzt sie per NAT-Tabelle zurück an PC A.', eth: ['R2-B', 'SV-SV (Server)'], ip: ['203.0.113.2', '198.51.100.20'], ttl: 62, changed: [] },
+];
+---
+
+<div class="journey" data-steps={JSON.stringify(steps)} data-nodes={JSON.stringify(nodes)}>
+  <svg viewBox="0 0 740 160" role="img" aria-label="Netzwerkweg von PC A über Switch, Router R1 und Router R2 zum Webserver">
+    <line x1="60" y1="60" x2="680" y2="60" stroke="var(--border-strong)" stroke-width="2"></line>
+    
+    <text x="135" y="148" class="zone">LAN 192.168.1.0/24</text>
+    <text x="450" y="148" class="zone">Internet</text>
+    <text x="605" y="148" class="zone">Servernetz</text>
+    <line x1="290" y1="25" x2="290" y2="125" class="border-line"></line>
+    <line x1="605" y1="25" x2="605" y2="125" class="border-line"></line>
+    {
+      nodes.map((n) => (
+        <g class="node" data-node={n.id} transform={`translate(${n.x},60)`}>
+          <rect x="-46" y="-22" width="92" height="44" rx="8"></rect>
+          <text y="-3" class="nlabel">{n.label}</text>
+          <text y="13" class="nsub">{n.sub}</text>
+        </g>
+      ))
+    }
+    <line x1="60" y1="100" x2="680" y2="100" class="track"></line>
+    <circle class="pkt" r="7" cx="60" cy="100"></circle>
+  </svg>
+
+  <div class="jr-controls">
+    <button type="button" class="btn" data-act="prev">Zurück</button>
+    <button type="button" class="btn btn-primary" data-act="next">Nächster Hop</button>
+    <span class="mono faint" data-out="no"></span>
+  </div>
+
+  <div class="jr-info">
+    <p class="jr-title" data-out="title"></p>
+    <p class="jr-text" data-out="text"></p>
+    <div class="headers">
+      <table>
+        <thead><tr><th>Header</th><th>Quelle</th><th>Ziel</th></tr></thead>
+        <tbody>
+          <tr><td>Ethernet (Schicht 2)</td><td class="mono" data-cell="eth0"></td><td class="mono" data-cell="eth1"></td></tr>
+          <tr><td>IP (Schicht 3)</td><td class="mono" data-cell="ip0"></td><td class="mono" data-cell="ip1"></td></tr>
+          <tr><td>TTL</td><td class="mono" colspan="2" data-cell="ttl"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><span class="chg">markiert</span> = gegenüber dem vorherigen Abschnitt geändert</p>
+  </div>
+</div>
+
+<script>
+  type Step = { at: string; title: string; text: string; eth: string[]; ip: string[]; ttl: number; changed: string[] };
+  function setup(root: HTMLElement) {
+    const steps = JSON.parse(root.dataset.steps!) as Step[];
+    const nodes = JSON.parse(root.dataset.nodes!) as { id: string; x: number }[];
+    const pkt = root.querySelector<SVGCircleElement>('.pkt')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    let anim: number | null = null;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out=${k}]`)!;
+    const cell = (k: string) => root.querySelector<HTMLElement>(`[data-cell=${k}]`)!;
+
+    function moveTo(x: number) {
+      const from = Number(pkt.getAttribute('cx'));
+      if (anim) cancelAnimationFrame(anim);
+      if (reduce) return pkt.setAttribute('cx', String(x));
+      const start = performance.now();
+      const dur = 650;
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - start) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        pkt.setAttribute('cx', String(from + (x - from) * e));
+        if (p < 1) anim = requestAnimationFrame(tick);
+      };
+      anim = requestAnimationFrame(tick);
+    }
+    function render() {
+      const s = steps[i];
+      const node = nodes.find((n) => n.id === s.at)!;
+      moveTo(node.x);
+      root.querySelectorAll('.node').forEach((n) => n.classList.toggle('active', (n as SVGGElement).dataset.node === s.at));
+      out('title').textContent = s.title;
+      out('text').textContent = s.text;
+      out('no').textContent = `${i + 1} / ${steps.length}`;
+      const vals: Record<string, string> = { eth0: s.eth[0], eth1: s.eth[1], ip0: s.ip[0], ip1: s.ip[1], ttl: String(s.ttl) };
+      for (const [k, v] of Object.entries(vals)) {
+        const c = cell(k);
+        c.textContent = v;
+        c.classList.toggle('chg', s.changed.includes(k));
+      }
+      (root.querySelector('[data-act=prev]') as HTMLButtonElement).disabled = i === 0;
+      (root.querySelector('[data-act=next]') as HTMLButtonElement).textContent = i === steps.length - 1 ? 'Von vorn' : 'Nächster Hop';
+    }
+    root.querySelector('[data-act=prev]')!.addEventListener('click', () => {
+      i = Math.max(0, i - 1);
+      render();
+    });
+    root.querySelector('[data-act=next]')!.addEventListener('click', () => {
+      i = i === steps.length - 1 ? 0 : i + 1;
+      render();
+    });
+    render();
+  }
+  document.querySelectorAll<HTMLElement>('.journey').forEach(setup);
+</script>
+
+<style>
+  .journey {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin: var(--space-6) 0;
+  }
+  svg {
+    width: 100%;
+    min-width: 560px;
+    display: block;
+  }
+  .node rect {
+    fill: var(--bg-sunken);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    transition: stroke 0.2s, fill 0.2s;
+  }
+  .node.active rect {
+    stroke: var(--accent);
+    fill: var(--accent-soft);
+  }
+  .nlabel {
+    fill: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    text-anchor: middle;
+    font-family: var(--font-sans);
+  }
+  .nsub {
+    fill: var(--text-faint);
+    font-size: 9.5px;
+    text-anchor: middle;
+    font-family: var(--font-mono);
+  }
+  .zone {
+    fill: var(--text-faint);
+    font-size: 10px;
+    text-anchor: middle;
+    font-family: var(--font-mono);
+  }
+  .border-line {
+    stroke: var(--border-strong);
+    stroke-dasharray: 3 4;
+  }
+  .track {
+    stroke: var(--border);
+    stroke-dasharray: 2 5;
+  }
+  .pkt {
+    fill: var(--amber);
+    stroke: var(--bg);
+    stroke-width: 2;
+  }
+  .jr-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: var(--space-4) 0;
+  }
+  .jr-title {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .jr-text {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+  .headers {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  .headers table {
+    margin: 0;
+  }
+  td.chg,
+  .legend .chg {
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .legend {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    margin: var(--space-2) 0 0;
+  }
+  .legend .chg {
+    padding: 0 0.3rem;
+    border-radius: 3px;
+  }
+  .journey > svg {
+    overflow: visible;
+  }
+  @media (max-width: 640px) {
+    .journey {
+      overflow-x: auto;
+    }
+  }
+</style>

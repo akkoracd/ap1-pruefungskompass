@@ -1,0 +1,61 @@
+---
+/** Hinweisbox für Lernkapitel. type: merke | achtung | praxis | pruefung | info */
+import Icon from '../ui/Icon.astro';
+interface Props {
+  type?: 'merke' | 'achtung' | 'praxis' | 'pruefung' | 'info';
+  title?: string;
+}
+const { type = 'merke', title } = Astro.props;
+const conf = {
+  merke: { icon: 'lightbulb', label: 'Merke' },
+  achtung: { icon: 'triangle-alert', label: 'Achtung' },
+  praxis: { icon: 'hard-drive', label: 'Aus der Praxis' },
+  pruefung: { icon: 'graduation-cap', label: 'Prüfungstipp' },
+  info: { icon: 'info', label: 'Hinweis' },
+}[type];
+---
+
+<aside class={`callout callout-${type}`}>
+  <p class="callout-title"><Icon name={conf.icon} size={16} /> {title ?? conf.label}</p>
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--accent);
+    --c-soft: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c);
+    background: var(--c-soft);
+    border-radius: var(--radius);
+    padding: var(--space-4) var(--space-5);
+    margin: var(--space-5) 0;
+  }
+  .callout-achtung {
+    --c: var(--red);
+    --c-soft: var(--red-soft);
+  }
+  .callout-praxis {
+    --c: var(--blue);
+    --c-soft: var(--blue-soft);
+  }
+  .callout-pruefung {
+    --c: var(--amber);
+    --c-soft: var(--amber-soft);
+  }
+  .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--c);
+    margin: 0 0 var(--space-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .callout-body :global(p:last-child),
+  .callout-body :global(ul:last-child) {
+    margin-bottom: 0;
+  }
+</style>

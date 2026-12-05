@@ -1,0 +1,120 @@
+/* Typografie für Lernkapitel (MDX) */
+.prose {
+  font-size: 1.04rem;
+  line-height: 1.72;
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  /* Deutsche Komposita (z. B. „Schutzbedarfsfeststellung“) sprengen sonst auf Smartphones die Zeile */
+  .prose {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose table,
+.prose code,
+.prose :is(.fw, .osi, .raid, .journey, .v6, .bk, .subnet-tool) {
+  /* In Tabellen und interaktiven Elementen wirkt Silbentrennung unruhig */
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+.prose p,
+.prose li {
+  max-width: 70ch;
+}
+.prose > * + * {
+  margin-top: 0;
+}
+.prose h2 {
+  font-size: var(--step-3);
+  margin: var(--space-7) 0 var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.prose h2:first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+.prose h3 {
+  font-size: var(--step-1);
+  margin: var(--space-6) 0 var(--space-3);
+}
+.prose h2 a.anchor,
+.prose h3 a.anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+  margin: 0 0 var(--space-4);
+}
+.prose li {
+  margin-bottom: 0.35rem;
+}
+.prose li::marker {
+  color: var(--text-faint);
+}
+.prose strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.prose blockquote {
+  margin: var(--space-5) 0;
+  padding: 0 0 0 var(--space-4);
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-muted);
+}
+.prose table {
+  margin: var(--space-5) 0;
+  border: 1px solid var(--border);
+  display: table;
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.prose table th,
+.prose table td {
+  white-space: normal;
+}
+/* Zebrastreifen erleichtern das Lesen breiter Vergleichstabellen */
+.prose table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.prose table td:first-child {
+  color: var(--text);
+  font-weight: 500;
+}
+.prose td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  margin: var(--space-4) 0 var(--space-5);
+  font-size: 0.85rem;
+}
+.prose dl dt {
+  font-weight: 600;
+}
+.prose dl dd {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+.prose .lead {
+  font-size: var(--step-1);
+  color: var(--text-muted);
+}
+
+/* Tabellen in interaktiven Komponenten bringen eigenen Rahmen mit */
+.prose .table-wrap table {
+  margin: 0;
+  border: 0;
+}

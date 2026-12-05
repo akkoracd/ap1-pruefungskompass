@@ -1,0 +1,1441 @@
+{
+  "$hinweis": "Externe, nicht-amtliche Auswertung. Zahlen unverändert übernommen; Zuordnung zu Themen-IDs dieser Plattform ist eine eigene Zuordnung.",
+  "quelle": {
+    "titel": "Themen der schriftlichen IHK-Prüfungen der IT-Berufe – Abschnitt AP1",
+    "herausgeber": "IT-Berufe-Podcast (Stefan Macke)",
+    "url": "https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/themen-der-schriftlichen-ihk-pruefungen-der-it-berufe/#ap1_themen_punkte",
+    "stand": "2026-10-16",
+    "abgerufen": "2026-12-01",
+    "art": "extern",
+    "methodik": "Die Quelle ordnet jeder Prüfungsaufgabe ein oder mehrere Schlagwörter zu (z. B. „SQL“ und „INSERT“). Eine Aufgabe kann deshalb mehreren Themen und Clustern zählen; die Punktsummen überschneiden sich. Wie Punkte bei Mehrfachzuordnung verteilt werden, beschreibt die Quelle nicht.",
+    "einschraenkungen": [
+      "Keine Veröffentlichung der IHK, der AkA oder der ZPA, sondern eine private Auswertung.",
+      "Ob regionale Sonderprüfungen (z. B. Baden-Württemberg) enthalten sind, geht aus der Quelle nicht hervor.",
+      "Häufigkeiten vergangener Prüfungen sind keine Vorhersage für kommende Prüfungen."
+    ]
+  },
+  "katalogQuelle": {
+    "titel": "Mögliche Themen von Teil 1 der gestreckten Abschlussprüfung in den IT-Berufen",
+    "herausgeber": "IT-Berufe-Podcast (Stefan Macke)",
+    "url": "https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/moegliche-themen-von-teil-1-der-gestreckten-abschlusspruefung-gap-in-den-it-berufen/",
+    "stand": "2026-10-16",
+    "hinweis": "Gruppierung des Autors auf Basis des AP1-Prüfungskatalogs (Stand Oktober 2024, gültig ab Frühjahr 2025), der BIBB-Umsetzungshilfe und eigener Empfehlungen."
+  },
+  "pruefungen": [
+    {
+      "id": "2021-herbst",
+      "label": "Herbst 2021",
+      "datum": "2021-09-29"
+    },
+    {
+      "id": "2022-fruehjahr",
+      "label": "Frühjahr 2022",
+      "datum": "2022-03-30"
+    },
+    {
+      "id": "2022-herbst",
+      "label": "Herbst 2022",
+      "datum": "2022-09-21"
+    },
+    {
+      "id": "2023-fruehjahr",
+      "label": "Frühjahr 2023",
+      "datum": "2023-03-01"
+    },
+    {
+      "id": "2023-herbst",
+      "label": "Herbst 2023",
+      "datum": "2023-09-19"
+    },
+    {
+      "id": "2024-fruehjahr",
+      "label": "Frühjahr 2024",
+      "datum": "2024-02-28"
+    },
+    {
+      "id": "2024-herbst",
+      "label": "Herbst 2024",
+      "datum": "2024-09-17"
+    },
+    {
+      "id": "2025-fruehjahr",
+      "label": "Frühjahr 2025",
+      "datum": "2025-03-25"
+    },
+    {
+      "id": "2025-herbst",
+      "label": "Herbst 2025",
+      "datum": "2025-09-17"
+    },
+    {
+      "id": "2026-fruehjahr",
+      "label": "Frühjahr 2026",
+      "datum": "2026-02-25"
+    },
+    {
+      "id": "2026-herbst",
+      "label": "Herbst 2026",
+      "datum": "2026-09-30"
+    }
+  ],
+  "cluster": [
+    {
+      "name": "Hardware",
+      "pruefungen": 11,
+      "punkte": 142,
+      "topics": [
+        "cpu",
+        "ram-rom",
+        "hdd-ssd",
+        "mainboard",
+        "netzteil",
+        "grafikkarte",
+        "bios-uefi",
+        "raid",
+        "nas-san",
+        "server-client",
+        "peripherie",
+        "schnittstellen",
+        "energie",
+        "bildschirm",
+        "ergonomie",
+        "remotearbeit",
+        "normen-kennzeichen",
+        "nachhaltigkeit"
+      ]
+    },
+    {
+      "name": "Netzwerktechnik",
+      "pruefungen": 10,
+      "punkte": 140,
+      "topics": [
+        "osi-modell",
+        "tcp-ip-modell",
+        "ipv4",
+        "subnetting",
+        "cidr",
+        "subnetzmaske",
+        "default-gateway",
+        "ipv6",
+        "dns",
+        "dhcp",
+        "nat-pat",
+        "vlan",
+        "routing",
+        "switching",
+        "mac-adresse",
+        "arp",
+        "tcp-udp",
+        "ports-protokolle",
+        "wlan",
+        "ethernet",
+        "glasfaser",
+        "kupferkabel",
+        "netzwerkgeraete",
+        "netzwerkdiagnose",
+        "netzwerkplanung",
+        "virtualisierung",
+        "cloud"
+      ]
+    },
+    {
+      "name": "Softwareentwicklung",
+      "pruefungen": 10,
+      "punkte": 120,
+      "topics": [
+        "programmiersprachen",
+        "kontrollstrukturen",
+        "pseudocode",
+        "oop",
+        "debugging",
+        "schreibtischtest",
+        "algorithmen",
+        "uml",
+        "uml-use-case",
+        "uml-klassendiagramm",
+        "uml-aktivitaetsdiagramm",
+        "softwareergonomie"
+      ]
+    },
+    {
+      "name": "Wirtschaftlichkeit",
+      "pruefungen": 10,
+      "punkte": 78,
+      "topics": [
+        "kostenrechnung",
+        "kalkulation",
+        "stundensatz",
+        "zinsrechnung",
+        "amortisation",
+        "leasing-kauf",
+        "abschreibung",
+        "tco",
+        "finanzierung",
+        "kennzahlen",
+        "machbarkeit"
+      ]
+    },
+    {
+      "name": "IT-Sicherheit",
+      "pruefungen": 9,
+      "punkte": 132,
+      "topics": [
+        "schutzziele",
+        "schutzbedarf",
+        "it-grundschutz",
+        "authentifizierung",
+        "mfa",
+        "passwortrichtlinien",
+        "verschluesselung",
+        "hashing",
+        "signatur-zertifikate",
+        "backup",
+        "3-2-1-regel",
+        "ransomware",
+        "phishing",
+        "malware",
+        "social-engineering",
+        "firewall",
+        "firewall-regeln",
+        "vpn",
+        "zugriffskontrolle",
+        "rechteverwaltung",
+        "sicherheitskonzept",
+        "security-by-design",
+        "endpoint-security"
+      ]
+    },
+    {
+      "name": "Projektmanagement",
+      "pruefungen": 9,
+      "punkte": 104,
+      "topics": [
+        "projektmanagement",
+        "projektphasen",
+        "netzplan",
+        "gantt",
+        "smart",
+        "magisches-dreieck",
+        "machbarkeit",
+        "lastenheft-pflichtenheft",
+        "prozessanalyse",
+        "soll-ist"
+      ]
+    },
+    {
+      "name": "Datenbanken",
+      "pruefungen": 8,
+      "punkte": 81,
+      "topics": [
+        "er-modell",
+        "normalisierung",
+        "sql-select",
+        "sql-dml",
+        "sql-join"
+      ]
+    },
+    {
+      "name": "Kundenberatung/Präsentieren",
+      "pruefungen": 8,
+      "punkte": 72,
+      "topics": [
+        "bedarfsanalyse",
+        "kommunikationsmodelle",
+        "kundengespraech",
+        "fachgespraech",
+        "praesentation",
+        "technisch-erklaeren",
+        "einweisung",
+        "recherche",
+        "englisch"
+      ]
+    },
+    {
+      "name": "Datenschutz",
+      "pruefungen": 7,
+      "punkte": 22,
+      "topics": [
+        "dsgvo",
+        "datenschutz-datensicherheit",
+        "datenschutz-kunde"
+      ]
+    },
+    {
+      "name": "Multimedia",
+      "pruefungen": 6,
+      "punkte": 51,
+      "topics": [
+        "speichereinheiten",
+        "bildschirm",
+        "zeichencodierung",
+        "multimedia-formate"
+      ]
+    },
+    {
+      "name": "Angebotsvergleich",
+      "pruefungen": 5,
+      "punkte": 77,
+      "topics": [
+        "angebotsvergleich",
+        "nutzwertanalyse",
+        "kalkulation",
+        "brutto-netto",
+        "kostenrechnung"
+      ]
+    },
+    {
+      "name": "Märkte und Bedarfe",
+      "pruefungen": 4,
+      "punkte": 21,
+      "topics": [
+        "wirtschaftliche-grundlagen",
+        "angebot-nachfrage",
+        "marktformen",
+        "unternehmensformen",
+        "bedarfsanalyse"
+      ]
+    },
+    {
+      "name": "Verträge",
+      "pruefungen": 3,
+      "punkte": 15,
+      "topics": [
+        "vertragsarten",
+        "kaufvertrag",
+        "vertragsstoerungen",
+        "maengelarten",
+        "sla",
+        "lizenzmodelle"
+      ]
+    },
+    {
+      "name": "Kundenbeziehungen",
+      "pruefungen": 2,
+      "punkte": 9,
+      "topics": [
+        "kundengespraech",
+        "servicequalitaet",
+        "marketing",
+        "cross-upselling"
+      ]
+    },
+    {
+      "name": "Leistungserbringung",
+      "pruefungen": 2,
+      "punkte": 14,
+      "topics": [
+        "abnahme",
+        "rollout",
+        "dokumentation",
+        "soll-ist",
+        "einweisung"
+      ]
+    },
+    {
+      "name": "Algorithmen",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "algorithmen",
+        "schreibtischtest"
+      ]
+    },
+    {
+      "name": "Betriebssysteme",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "betriebssysteme",
+        "windows",
+        "linux",
+        "dateisysteme",
+        "active-directory",
+        "gruppenrichtlinien",
+        "powershell"
+      ]
+    },
+    {
+      "name": "Software",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "lizenzmodelle",
+        "software-auswahl",
+        "softwareinstallation",
+        "ki"
+      ]
+    },
+    {
+      "name": "UML",
+      "pruefungen": 1,
+      "punkte": 9,
+      "topics": [
+        "uml",
+        "uml-use-case",
+        "uml-klassendiagramm",
+        "uml-aktivitaetsdiagramm"
+      ]
+    }
+  ],
+  "themen": [
+    {
+      "name": "Datenschutz",
+      "pruefungen": 7,
+      "punkte": 22,
+      "topics": [
+        "dsgvo"
+      ]
+    },
+    {
+      "name": "Kosten berechnen",
+      "pruefungen": 7,
+      "punkte": 33,
+      "topics": [
+        "kostenrechnung",
+        "kalkulation"
+      ]
+    },
+    {
+      "name": "ERM",
+      "pruefungen": 6,
+      "punkte": 42,
+      "topics": [
+        "er-modell"
+      ]
+    },
+    {
+      "name": "Endpoint-Security",
+      "pruefungen": 5,
+      "punkte": 13,
+      "topics": [
+        "endpoint-security"
+      ]
+    },
+    {
+      "name": "Schreibtischtest",
+      "pruefungen": 5,
+      "punkte": 41,
+      "topics": [
+        "schreibtischtest"
+      ]
+    },
+    {
+      "name": "Dateigrößen berechnen",
+      "pruefungen": 4,
+      "punkte": 29,
+      "topics": [
+        "speichereinheiten",
+        "bildschirm"
+      ]
+    },
+    {
+      "name": "Englisch",
+      "pruefungen": 4,
+      "punkte": 16,
+      "topics": [
+        "englisch"
+      ]
+    },
+    {
+      "name": "IPv6",
+      "pruefungen": 4,
+      "punkte": 28,
+      "topics": [
+        "ipv6"
+      ]
+    },
+    {
+      "name": "Netzplan",
+      "pruefungen": 4,
+      "punkte": 35,
+      "topics": [
+        "netzplan"
+      ]
+    },
+    {
+      "name": "Nutzwertanalyse",
+      "pruefungen": 4,
+      "punkte": 45,
+      "topics": [
+        "nutzwertanalyse"
+      ]
+    },
+    {
+      "name": "ping",
+      "pruefungen": 4,
+      "punkte": 11,
+      "topics": [
+        "netzwerkdiagnose"
+      ]
+    },
+    {
+      "name": "Schutzziele",
+      "pruefungen": 4,
+      "punkte": 15,
+      "topics": [
+        "schutzziele"
+      ]
+    },
+    {
+      "name": "Datensicherung",
+      "pruefungen": 3,
+      "punkte": 10,
+      "topics": [
+        "backup"
+      ]
+    },
+    {
+      "name": "ISO/OSI-Modell",
+      "pruefungen": 3,
+      "punkte": 18,
+      "topics": [
+        "osi-modell"
+      ]
+    },
+    {
+      "name": "Künstliche Intelligenz",
+      "pruefungen": 3,
+      "punkte": 20,
+      "topics": [
+        "ki"
+      ]
+    },
+    {
+      "name": "Lastenheft/Pflichtenheft",
+      "pruefungen": 3,
+      "punkte": 17,
+      "topics": [
+        "lastenheft-pflichtenheft"
+      ]
+    },
+    {
+      "name": "Leistungsaufnahme berechnen",
+      "pruefungen": 3,
+      "punkte": 13,
+      "topics": [
+        "energie"
+      ]
+    },
+    {
+      "name": "MAC",
+      "pruefungen": 3,
+      "punkte": 10,
+      "topics": [
+        "mac-adresse"
+      ]
+    },
+    {
+      "name": "Passwortsicherheit",
+      "pruefungen": 3,
+      "punkte": 10,
+      "topics": [
+        "passwortrichtlinien"
+      ]
+    },
+    {
+      "name": "Pflichtenheft",
+      "pruefungen": 3,
+      "punkte": 17,
+      "topics": [
+        "lastenheft-pflichtenheft"
+      ]
+    },
+    {
+      "name": "Prozessanalyse",
+      "pruefungen": 3,
+      "punkte": 16,
+      "topics": [
+        "prozessanalyse"
+      ]
+    },
+    {
+      "name": "SQL",
+      "pruefungen": 3,
+      "punkte": 26,
+      "topics": [
+        "sql-select",
+        "sql-dml",
+        "sql-join"
+      ]
+    },
+    {
+      "name": "Stromkosten berechnen",
+      "pruefungen": 3,
+      "punkte": 15,
+      "topics": [
+        "energie"
+      ]
+    },
+    {
+      "name": "Subnetting",
+      "pruefungen": 3,
+      "punkte": 9,
+      "topics": [
+        "subnetting"
+      ]
+    },
+    {
+      "name": "Use-Case-Diagramm",
+      "pruefungen": 3,
+      "punkte": 18,
+      "topics": [
+        "uml-use-case"
+      ]
+    },
+    {
+      "name": "VPN",
+      "pruefungen": 3,
+      "punkte": 7,
+      "topics": [
+        "vpn"
+      ]
+    },
+    {
+      "name": "WLAN",
+      "pruefungen": 3,
+      "punkte": 9,
+      "topics": [
+        "wlan"
+      ]
+    },
+    {
+      "name": "Amortisationsrechnung",
+      "pruefungen": 2,
+      "punkte": 9,
+      "topics": [
+        "amortisation"
+      ]
+    },
+    {
+      "name": "Change Management",
+      "pruefungen": 2,
+      "punkte": 9,
+      "topics": [
+        "change-management",
+        "veraenderungsprozesse"
+      ]
+    },
+    {
+      "name": "DHCP",
+      "pruefungen": 2,
+      "punkte": 3,
+      "topics": [
+        "dhcp"
+      ]
+    },
+    {
+      "name": "Einheiten umrechnen",
+      "pruefungen": 2,
+      "punkte": 4,
+      "topics": [
+        "speichereinheiten"
+      ]
+    },
+    {
+      "name": "Ergonomierichtlinien",
+      "pruefungen": 2,
+      "punkte": 12,
+      "topics": [
+        "ergonomie"
+      ]
+    },
+    {
+      "name": "Klassendiagramm",
+      "pruefungen": 2,
+      "punkte": 13,
+      "topics": [
+        "uml-klassendiagramm"
+      ]
+    },
+    {
+      "name": "Kritischer Pfad",
+      "pruefungen": 2,
+      "punkte": 2,
+      "topics": [
+        "netzplan"
+      ]
+    },
+    {
+      "name": "Leasing",
+      "pruefungen": 2,
+      "punkte": 19,
+      "topics": [
+        "leasing-kauf"
+      ]
+    },
+    {
+      "name": "Malware",
+      "pruefungen": 2,
+      "punkte": 11,
+      "topics": [
+        "malware"
+      ]
+    },
+    {
+      "name": "Monitoranschlüsse",
+      "pruefungen": 2,
+      "punkte": 7,
+      "topics": [
+        "schnittstellen"
+      ]
+    },
+    {
+      "name": "Netzwerkkonfiguration",
+      "pruefungen": 2,
+      "punkte": 17,
+      "topics": [
+        "netzwerkdiagnose",
+        "default-gateway"
+      ]
+    },
+    {
+      "name": "Programmiersprache auswählen",
+      "pruefungen": 2,
+      "punkte": 5,
+      "topics": [
+        "programmiersprachen"
+      ]
+    },
+    {
+      "name": "QR-Codes",
+      "pruefungen": 2,
+      "punkte": 6,
+      "topics": [
+        "zeichencodierung"
+      ]
+    },
+    {
+      "name": "RAID",
+      "pruefungen": 2,
+      "punkte": 11,
+      "topics": [
+        "raid"
+      ]
+    },
+    {
+      "name": "Remotearbeit",
+      "pruefungen": 2,
+      "punkte": 12,
+      "topics": [
+        "remotearbeit"
+      ]
+    },
+    {
+      "name": "SMART-Kriterien",
+      "pruefungen": 2,
+      "punkte": 8,
+      "topics": [
+        "smart"
+      ]
+    },
+    {
+      "name": "Struktogramm",
+      "pruefungen": 2,
+      "punkte": 16,
+      "topics": [
+        "pseudocode"
+      ]
+    },
+    {
+      "name": "Stundensatz berechnen",
+      "pruefungen": 2,
+      "punkte": 10,
+      "topics": [
+        "stundensatz"
+      ]
+    },
+    {
+      "name": "TOM",
+      "pruefungen": 2,
+      "punkte": 14,
+      "topics": [
+        "sicherheitskonzept"
+      ]
+    },
+    {
+      "name": "Übertragungsdauer berechnen",
+      "pruefungen": 2,
+      "punkte": 10,
+      "topics": [
+        "speichereinheiten"
+      ]
+    },
+    {
+      "name": "Verschlüsselung",
+      "pruefungen": 2,
+      "punkte": 10,
+      "topics": [
+        "verschluesselung"
+      ]
+    },
+    {
+      "name": "Vertragsstörungen",
+      "pruefungen": 2,
+      "punkte": 8,
+      "topics": [
+        "vertragsstoerungen"
+      ]
+    },
+    {
+      "name": "Zugangs-/Zugriffs-/Zutrittskontrolle",
+      "pruefungen": 2,
+      "punkte": 9,
+      "topics": [
+        "zugriffskontrolle"
+      ]
+    },
+    {
+      "name": "4-Ohren-Modell",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "kommunikationsmodelle"
+      ]
+    },
+    {
+      "name": "Aktivitätsdiagramm",
+      "pruefungen": 1,
+      "punkte": 9,
+      "topics": [
+        "uml-aktivitaetsdiagramm"
+      ]
+    },
+    {
+      "name": "Angebotserstellung",
+      "pruefungen": 1,
+      "punkte": 1,
+      "topics": [
+        "kalkulation"
+      ]
+    },
+    {
+      "name": "APIPA",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "dhcp",
+        "netzwerkdiagnose"
+      ]
+    },
+    {
+      "name": "ARP",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "arp"
+      ]
+    },
+    {
+      "name": "ASCII",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "zeichencodierung"
+      ]
+    },
+    {
+      "name": "Bedarfsanalyse",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "bedarfsanalyse"
+      ]
+    },
+    {
+      "name": "Betriebssysteme",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "betriebssysteme"
+      ]
+    },
+    {
+      "name": "BSI",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "it-grundschutz"
+      ]
+    },
+    {
+      "name": "Cache",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "cpu"
+      ]
+    },
+    {
+      "name": "Cloud",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "cloud"
+      ]
+    },
+    {
+      "name": "Code erklären",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "kontrollstrukturen"
+      ]
+    },
+    {
+      "name": "Compiler vs. Interpreter",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "programmiersprachen"
+      ]
+    },
+    {
+      "name": "CPU",
+      "pruefungen": 1,
+      "punkte": 7,
+      "topics": [
+        "cpu"
+      ]
+    },
+    {
+      "name": "Daisy Chaining",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "schnittstellen"
+      ]
+    },
+    {
+      "name": "Dateiformate",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "multimedia-formate"
+      ]
+    },
+    {
+      "name": "Dateisysteme",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "dateisysteme"
+      ]
+    },
+    {
+      "name": "Datenbanken",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "er-modell"
+      ]
+    },
+    {
+      "name": "Datentypen",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "kontrollstrukturen"
+      ]
+    },
+    {
+      "name": "Dual Channel RAM",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "ram-rom"
+      ]
+    },
+    {
+      "name": "E-Mail formulieren",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "kundengespraech"
+      ]
+    },
+    {
+      "name": "Energie sparen",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "energie",
+        "nachhaltigkeit"
+      ]
+    },
+    {
+      "name": "Fehler in Powershell-Code finden",
+      "pruefungen": 1,
+      "punkte": 8,
+      "topics": [
+        "powershell"
+      ]
+    },
+    {
+      "name": "Fremdvergabe",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "machbarkeit"
+      ]
+    },
+    {
+      "name": "Gantt-Diagramm",
+      "pruefungen": 1,
+      "punkte": 12,
+      "topics": [
+        "gantt"
+      ]
+    },
+    {
+      "name": "Geräteklassen",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "server-client"
+      ]
+    },
+    {
+      "name": "Gruppenrichtlinien",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "gruppenrichtlinien"
+      ]
+    },
+    {
+      "name": "Handelskalkulation",
+      "pruefungen": 1,
+      "punkte": 10,
+      "topics": [
+        "kalkulation"
+      ]
+    },
+    {
+      "name": "Härtung",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "endpoint-security"
+      ]
+    },
+    {
+      "name": "Hashverfahren",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "hashing"
+      ]
+    },
+    {
+      "name": "HDD",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "hdd-ssd"
+      ]
+    },
+    {
+      "name": "Informationsrecherche",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "recherche"
+      ]
+    },
+    {
+      "name": "Interpreter",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "programmiersprachen"
+      ]
+    },
+    {
+      "name": "IPv4",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "ipv4"
+      ]
+    },
+    {
+      "name": "IT-Sicherheit",
+      "pruefungen": 1,
+      "punkte": 8,
+      "topics": [
+        "schutzziele"
+      ]
+    },
+    {
+      "name": "JBOD",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "raid"
+      ]
+    },
+    {
+      "name": "Kaufvertrag",
+      "pruefungen": 1,
+      "punkte": 5,
+      "topics": [
+        "kaufvertrag"
+      ]
+    },
+    {
+      "name": "Kundenberatung",
+      "pruefungen": 1,
+      "punkte": 9,
+      "topics": [
+        "kundengespraech"
+      ]
+    },
+    {
+      "name": "Lieferantenauswahl",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "angebotsvergleich"
+      ]
+    },
+    {
+      "name": "Lizenzmodelle",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "lizenzmodelle"
+      ]
+    },
+    {
+      "name": "Logging",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "endpoint-security"
+      ]
+    },
+    {
+      "name": "Marktformen",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "marktformen"
+      ]
+    },
+    {
+      "name": "Nachhaltigkeit",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "nachhaltigkeit"
+      ]
+    },
+    {
+      "name": "NAS/SAN",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "nas-san"
+      ]
+    },
+    {
+      "name": "Netzwerkkabel",
+      "pruefungen": 1,
+      "punkte": 8,
+      "topics": [
+        "kupferkabel",
+        "ethernet"
+      ]
+    },
+    {
+      "name": "Open-Source",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "lizenzmodelle"
+      ]
+    },
+    {
+      "name": "Peripherieanschlüsse",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "schnittstellen"
+      ]
+    },
+    {
+      "name": "Phishing",
+      "pruefungen": 1,
+      "punkte": 9,
+      "topics": [
+        "phishing"
+      ]
+    },
+    {
+      "name": "Präsentation gestalten",
+      "pruefungen": 1,
+      "punkte": 9,
+      "topics": [
+        "praesentation"
+      ]
+    },
+    {
+      "name": "Preisnachlass",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "kalkulation",
+        "zinsrechnung"
+      ]
+    },
+    {
+      "name": "Projektberater",
+      "pruefungen": 1,
+      "punkte": 5,
+      "topics": [
+        "projektmanagement"
+      ]
+    },
+    {
+      "name": "Projektdauer berechnen",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "netzplan"
+      ]
+    },
+    {
+      "name": "Projektleitung",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "projektmanagement"
+      ]
+    },
+    {
+      "name": "Projektmerkmale",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "projektmanagement"
+      ]
+    },
+    {
+      "name": "Projektphasen",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "projektphasen"
+      ]
+    },
+    {
+      "name": "Projektplanung",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "projektmanagement"
+      ]
+    },
+    {
+      "name": "Protokolle",
+      "pruefungen": 1,
+      "punkte": 7,
+      "topics": [
+        "ports-protokolle"
+      ]
+    },
+    {
+      "name": "Pseudocode",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "pseudocode"
+      ]
+    },
+    {
+      "name": "RAM",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "ram-rom"
+      ]
+    },
+    {
+      "name": "RAM-Arten",
+      "pruefungen": 1,
+      "punkte": 5,
+      "topics": [
+        "ram-rom"
+      ]
+    },
+    {
+      "name": "Rechnung prüfen",
+      "pruefungen": 1,
+      "punkte": 8,
+      "topics": [
+        "kalkulation",
+        "brutto-netto"
+      ]
+    },
+    {
+      "name": "Redundanz",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "raid"
+      ]
+    },
+    {
+      "name": "RFID",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "peripherie"
+      ]
+    },
+    {
+      "name": "Risikoanalyse",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "machbarkeit"
+      ]
+    },
+    {
+      "name": "RJ45",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "kupferkabel"
+      ]
+    },
+    {
+      "name": "Rollout",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "rollout"
+      ]
+    },
+    {
+      "name": "SAN",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "nas-san"
+      ]
+    },
+    {
+      "name": "Schulungen durchführen",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "einweisung"
+      ]
+    },
+    {
+      "name": "Schutzbedarf",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "schutzbedarf"
+      ]
+    },
+    {
+      "name": "Servicequalität",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "servicequalitaet"
+      ]
+    },
+    {
+      "name": "SLAAC",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "ipv6"
+      ]
+    },
+    {
+      "name": "SSD",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "hdd-ssd"
+      ]
+    },
+    {
+      "name": "Stakeholder",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "machbarkeit"
+      ]
+    },
+    {
+      "name": "USB",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "schnittstellen"
+      ]
+    },
+    {
+      "name": "Vertragsarten",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "vertragsarten"
+      ]
+    },
+    {
+      "name": "Vorgehensmodelle",
+      "pruefungen": 1,
+      "punkte": 4,
+      "topics": [
+        "projektphasen"
+      ]
+    },
+    {
+      "name": "Wärmeleitpaste",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "cpu"
+      ]
+    },
+    {
+      "name": "Webentwicklung",
+      "pruefungen": 1,
+      "punkte": 6,
+      "topics": [
+        "programmiersprachen"
+      ]
+    },
+    {
+      "name": "Zertifikat",
+      "pruefungen": 1,
+      "punkte": 3,
+      "topics": [
+        "signatur-zertifikate"
+      ]
+    },
+    {
+      "name": "Zinsen berechnen",
+      "pruefungen": 1,
+      "punkte": 7,
+      "topics": [
+        "zinsrechnung"
+      ]
+    },
+    {
+      "name": "Zweierpotenzen",
+      "pruefungen": 1,
+      "punkte": 2,
+      "topics": [
+        "speichereinheiten"
+      ]
+    }
+  ]
+}

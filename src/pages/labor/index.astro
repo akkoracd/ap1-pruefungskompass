@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { LAB_STATIONS } from '../../config/labor';
+const gruppen = [...new Set(LAB_STATIONS.map((s) => s.gruppe))];
+---
+
+<BaseLayout
+  title="IT-Labor – Netzwerk, Hardware und Algorithmen interaktiv üben"
+  description="Interaktives IT-Labor für die AP1: Netzwerk konfigurieren, Fehler finden, DHCP und DNS verfolgen, Firewall-Regeln testen, RAID vergleichen, Schreibtischtest und Netzplan üben."
+  breadcrumbs={[{ label: 'IT-Labor', href: '/labor' }]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Üben ohne Hardware</p>
+      <h1>IT-Labor</h1>
+      <p class="lead">
+        {LAB_STATIONS.length} Stationen, in denen du Netzwerke konfigurierst, Fehler suchst, Abläufe Schritt für Schritt verfolgst und Rechenverfahren übst. Alles läuft
+        direkt im Browser – ohne echte Geräte, ohne Anmeldung und ohne externe Dienste.
+      </p>
+    </header>
+
+    {
+      gruppen.map((g) => (
+        <section class="lab-group">
+          <h2 class="section-title">{g}</h2>
+          <ul class="stations">
+            {LAB_STATIONS.filter((s) => s.gruppe === g).map((s) => (
+              <li>
+                <a class="station card" href={`/labor/${s.slug}`}>
+                  <span class="ic">
+                    <Icon name={s.icon} size={22} />
+                  </span>
+                  <span class="txt">
+                    <strong>{s.title}</strong>
+                    <span class="small muted">{s.kurz}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <aside class="notice">
+      <p>
+        Die Simulationen sind bewusst vereinfacht: Befehlsausgaben ähneln Windows, sind aber gekürzt. Sie sollen Abläufe und Denkweise trainieren – genau das, was in
+        der AP1 abgefragt wird.
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .lab-group {
+    margin-bottom: var(--space-7, 2.5rem);
+  }
+  .stations {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .station {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+  .station:hover {
+    border-color: var(--accent-line);
+  }
+  .ic {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .txt {
+    display: grid;
+    gap: 0.25rem;
+  }
+</style>

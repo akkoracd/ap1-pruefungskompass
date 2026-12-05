@@ -1,0 +1,187 @@
+---
+title: UML – Anwendungsfall-, Klassen- und Aktivitätsdiagramm
+description: Die drei UML-Diagramme der AP1 lesen und zeichnen – Akteure und Anwendungsfälle, Klassen mit Sichtbarkeit und Multiplizität sowie Abläufe mit Verzweigung.
+area: programmierung
+topics: [uml, uml-use-case, uml-klassendiagramm, uml-aktivitaetsdiagramm, oop]
+level: mittel
+status: geprueft
+updated: 2026-12-01
+order: 30
+sources:
+  - title: OMG Unified Modeling Language (UML), Version 2.5.1
+    url: https://www.omg.org/spec/UML/2.5.1
+  - title: Rupp, C.; Queins, S. – UML 2 glasklar. Hanser
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+
+## Überblick
+
+Ein Systemhaus soll für einen Kunden ein Ticketsystem einführen. Bevor jemand programmiert oder konfiguriert, muss klar sein: **Wer** nutzt das System **wofür**? **Welche Daten** gibt es? **In welcher Reihenfolge** läuft eine Störungsmeldung ab? Für genau diese drei Fragen gibt es drei Diagramme der **Unified Modeling Language (UML)**:
+
+| Frage | Diagramm | Art |
+|---|---|---|
+| Wer macht was mit dem System? | **Anwendungsfalldiagramm** (Use-Case) | Verhalten, Außensicht |
+| Welche Daten und Zusammenhänge gibt es? | **Klassendiagramm** | Struktur |
+| Wie läuft ein Vorgang Schritt für Schritt ab? | **Aktivitätsdiagramm** | Verhalten, Ablauf |
+
+UML ist ein Standard der Object Management Group (OMG). In der AP1 kamen diese drei Diagramme laut externer Auswertung zusammen in mehreren Prüfungen vor – meist soll ein Diagramm ergänzt, gelesen oder aus einem Text erstellt werden.
+
+## Grundlagen
+
+### Anwendungsfalldiagramm
+
+| Element | Darstellung | Bedeutung |
+|---|---|---|
+| **Akteur** | Strichmännchen (oder Kasten mit «actor») | Rolle außerhalb des Systems: Person oder anderes System |
+| **Anwendungsfall** | Ellipse mit Verb + Objekt | etwas, das das System für einen Akteur leistet („Ticket erfassen“) |
+| **Systemgrenze** | Rechteck mit Systemname | trennt innen (System) und außen (Akteure) |
+| **Assoziation** | durchgezogene Linie | Akteur ist am Anwendungsfall beteiligt |
+| **«include»** | gestrichelter Pfeil vom Basis- zum eingebundenen Fall | wird **immer** mit ausgeführt |
+| **«extend»** | gestrichelter Pfeil vom Erweiterungs- zum Basisfall | wird **nur unter einer Bedingung** ausgeführt |
+| **Generalisierung** | Linie mit hohlem Dreieck | Spezialisierung eines Akteurs oder Falls |
+
+### Klassendiagramm
+
+Eine **Klasse** ist ein Bauplan für Objekte. Sie wird als Rechteck mit drei Bereichen gezeichnet: Name, Attribute, Methoden.
+
+| Sichtbarkeit | Zeichen | Zugriff |
+|---|---|---|
+| public | `+` | von überall |
+| private | `-` | nur innerhalb der Klasse |
+| protected | `#` | Klasse und Unterklassen |
+| package | `~` | innerhalb des Pakets |
+
+Beziehungen zwischen Klassen:
+
+| Beziehung | Darstellung | Beispiel |
+|---|---|---|
+| **Assoziation** | Linie, an den Enden Multiplizitäten | Kunde *erstellt* Ticket |
+| **Aggregation** | Linie mit **hohler** Raute am Ganzen | Team – Mitarbeiter (Teil existiert auch allein) |
+| **Komposition** | Linie mit **gefüllter** Raute am Ganzen | Rechnung – Rechnungsposition (Teil stirbt mit dem Ganzen) |
+| **Vererbung** | Linie mit **hohlem Dreieck** an der Oberklasse | Notebook *ist ein* Gerät |
+
+**Multiplizitäten** entsprechen den Kardinalitäten im [ER-Modell](/lernen/datenbanken-und-erm): `1`, `0..1`, `0..*` (oder `*`), `1..*`.
+
+### Aktivitätsdiagramm
+
+| Element | Darstellung |
+|---|---|
+| Startknoten | gefüllter Kreis |
+| Endknoten | gefüllter Kreis mit Ring |
+| Aktion | Rechteck mit abgerundeten Ecken |
+| Entscheidung / Zusammenführung | Raute; Ausgänge mit Bedingungen in eckigen Klammern `[ja]` |
+| Gabelung / Vereinigung | dicker Balken – parallele Abläufe beginnen bzw. warten aufeinander |
+| Partition (Swimlane) | Spalten für die Verantwortlichen |
+
+## Ausführliche Erklärung
+
+### Vom Text zum Use-Case-Diagramm
+
+Aufgabentext: *„Mitarbeitende melden Störungen im Ticketsystem und können den Status ihrer Tickets einsehen. Der Support bearbeitet Tickets. Beim Erfassen eines Tickets meldet sich jeder Nutzer an. Ist eine Störung kritisch, wird zusätzlich die Bereitschaft per SMS benachrichtigt.“*
+
+1. **Akteure** finden: Substantive für Rollen außerhalb des Systems → *Mitarbeiter*, *Support*, *SMS-Gateway* (ein fremdes System ist ebenfalls ein Akteur).
+2. **Anwendungsfälle** finden: Verben, die das System erledigt → *Ticket erfassen*, *Status einsehen*, *Ticket bearbeiten*.
+3. **Beziehungen** prüfen: „jeder meldet sich an“ = immer → «include» *Anmelden*. „wenn kritisch“ = bedingt → «extend» *Bereitschaft benachrichtigen*.
+
+<Figure caption="Anwendungsfalldiagramm des Ticketsystems. «include» zeigt auf den immer eingebundenen Fall, «extend» zeigt vom bedingten Fall auf den Basisfall.">
+<svg viewBox="0 0 720 330" width="720" role="img" aria-label="Use-Case-Diagramm: Akteure Mitarbeiter und Support links, SMS-Gateway rechts. Im System Ticketsystem die Fälle Ticket erfassen, Status einsehen, Ticket bearbeiten, Anmelden (include von Ticket erfassen) und Bereitschaft benachrichtigen (extend zu Ticket erfassen).">
+  <style>{`.sb{fill:none;stroke:var(--border-strong);stroke-width:1.5} .uc{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .t{fill:var(--text);font:13px var(--font-sans);text-anchor:middle} .h{fill:var(--text-muted);font:600 13px var(--font-sans)} .a{stroke:var(--text-muted);stroke-width:1.6;fill:none} .d{stroke:var(--amber);stroke-width:1.4;stroke-dasharray:5 4;fill:none} .s{fill:var(--amber);font:12px var(--font-mono);text-anchor:middle}`}</style>
+  <rect x="160" y="15" width="400" height="300" rx="6" class="sb"/><text x="175" y="38" class="h">Ticketsystem</text>
+  <g class="a"><circle cx="70" cy="80" r="10"/><path d="M70 90v28M52 100h36M70 118l-14 20M70 118l14 20"/></g><text x="70" y="160" class="t">Mitarbeiter</text>
+  <g class="a"><circle cx="70" cy="220" r="10"/><path d="M70 230v28M52 240h36M70 258l-14 20M70 258l14 20"/></g><text x="70" y="300" class="t">Support</text>
+  <g class="a"><circle cx="650" cy="230" r="10"/><path d="M650 240v28M632 250h36M650 268l-14 20M650 268l14 20"/></g><text x="650" y="310" class="t">SMS-Gateway</text>
+  <ellipse cx="270" cy="80" rx="80" ry="24" class="uc"/><text x="270" y="85" class="t">Ticket erfassen</text>
+  <ellipse cx="270" cy="160" rx="80" ry="24" class="uc"/><text x="270" y="165" class="t">Status einsehen</text>
+  <ellipse cx="270" cy="250" rx="80" ry="24" class="uc"/><text x="270" y="255" class="t">Ticket bearbeiten</text>
+  <ellipse cx="460" cy="80" rx="62" ry="24" class="uc"/><text x="460" y="85" class="t">Anmelden</text>
+  <ellipse cx="455" cy="200" rx="90" ry="28" class="uc"/><text x="455" y="197" class="t">Bereitschaft</text><text x="455" y="213" class="t">benachrichtigen</text>
+  <path d="M88 105L190 85M88 115L192 155M88 245L190 250M545 205L632 240" class="a"/>
+  <path d="M350 80H392" class="d"/><path d="M386 74l8 6-8 6" class="d"/><text x="371" y="70" class="s">«include»</text>
+  <path d="M420 175L330 100" class="d"/><path d="M332 110l-4-12 12 3" class="d"/><text x="400" y="140" class="s">«extend»</text>
+</svg>
+</Figure>
+
+<Callout type="merke">
+Pfeilrichtung: **«include»** zeigt vom Basisfall **zum eingebundenen** Fall (Ticket erfassen → Anmelden). **«extend»** zeigt vom **Erweiterungsfall zum Basisfall** (Bereitschaft benachrichtigen → Ticket erfassen). Akteure stehen immer **außerhalb** der Systemgrenze.
+</Callout>
+
+### Klassendiagramm lesen
+
+<Figure caption="Klassendiagramm: Ein Kunde erstellt 0 bis beliebig viele Tickets, jedes Ticket gehört zu genau einem Kunden. Ticket besteht aus Kommentaren (Komposition). Notebook und Drucker erben von Gerät.">
+<svg viewBox="0 0 720 310" width="720" role="img" aria-label="Klassen Kunde, Ticket, Kommentar, Gerät, Notebook und Drucker mit Attributen, Multiplizitäten, Komposition und Vererbung">
+  <style>{`.c{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .n{fill:var(--text);font:600 13px var(--font-sans);text-anchor:middle} .m{fill:var(--text-muted);font:12px var(--font-mono)} .l{stroke:var(--border-strong);stroke-width:1.5;fill:none} .k{fill:var(--amber);font:12px var(--font-mono)}`}</style>
+  <rect x="10" y="20" width="230" height="110" class="c"/><text x="125" y="40" class="n">Kunde</text><path d="M10 48h230M10 92h230" class="l"/>
+  <text x="18" y="66" class="m">- kundenNr: int</text><text x="18" y="84" class="m">- name: String</text><text x="18" y="112" class="m">+ ticketErstellen(): Ticket</text>
+  <rect x="320" y="20" width="180" height="110" class="c"/><text x="410" y="40" class="n">Ticket</text><path d="M320 48h180M320 92h180" class="l"/>
+  <text x="328" y="66" class="m">- nr: int</text><text x="328" y="84" class="m">- status: String</text><text x="328" y="112" class="m">+ schliessen(): void</text>
+  <rect x="570" y="40" width="140" height="70" class="c"/><text x="640" y="60" class="n">Kommentar</text><path d="M570 68h140" class="l"/><text x="578" y="90" class="m">- text: String</text>
+  <path d="M240 75H320" class="l"/><text x="246" y="68" class="k">1</text><text x="282" y="68" class="k">{'0..*'}</text>
+  <path d="M524 75H570" class="l"/><polygon points="500,75 512,69 524,75 512,81" fill="var(--accent)"/><text x="534" y="68" class="k">{'0..*'}</text>
+  <rect x="250" y="160" width="160" height="56" class="c"/><text x="330" y="180" class="n">Gerät</text><path d="M250 188h160" class="l"/><text x="258" y="207" class="m"># invNr: int</text>
+  <polygon points="330,216 320,232 340,232" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+  <path d="M330 232V246M185 246H485M185 246V262M485 246V262" class="l"/>
+  <rect x="120" y="262" width="130" height="40" class="c"/><text x="185" y="287" class="n">Notebook</text>
+  <rect x="420" y="262" width="130" height="40" class="c"/><text x="485" y="287" class="n">Drucker</text>
+</svg>
+</Figure>
+
+So liest man die Multiplizitäten: **Ein** Kunde erstellt **0..\*** Tickets; jedes Ticket gehört zu **genau 1** Kunden. Die Multiplizität steht immer am **gegenüberliegenden** Ende – genau wie beim ER-Modell.
+
+Objektorientierte Grundbegriffe dazu:
+
+- **Objekt:** konkrete Ausprägung einer Klasse (Ticket Nr. 4711).
+- **Kapselung:** Attribute sind `private`, Zugriff nur über Methoden.
+- **Vererbung:** Unterklassen übernehmen Attribute und Methoden der Oberklasse (*ist-ein*-Beziehung).
+- **Polymorphie:** Unterklassen können geerbte Methoden überschreiben.
+
+### Aktivitätsdiagramm: Ablauf einer Störungsmeldung
+
+<Figure caption="Aktivitätsdiagramm mit Entscheidung und Zusammenführung. Bedingungen stehen in eckigen Klammern an den Ausgängen der Raute.">
+<svg viewBox="0 0 720 140" width="720" role="img" aria-label="Start, Ticket erfassen, Entscheidung kritisch ja oder nein, bei ja Bereitschaft benachrichtigen, Zusammenführung, Ticket bearbeiten, Ende">
+  <style>{`.ac{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.5} .t{fill:var(--text);font:12px var(--font-sans);text-anchor:middle} .g{fill:var(--amber);font:12px var(--font-mono);text-anchor:middle} .l{stroke:var(--text-muted);stroke-width:1.5;fill:none}`}</style>
+  <circle cx="30" cy="100" r="10" fill="var(--text)"/>
+  <rect x="60" y="80" width="120" height="40" rx="14" class="ac"/><text x="120" y="105" class="t">Ticket erfassen</text>
+  <polygon points="220,100 240,82 260,100 240,118" class="ac"/>
+  <rect x="280" y="20" width="190" height="40" rx="14" class="ac"/><text x="375" y="45" class="t">Bereitschaft benachrichtigen</text>
+  <polygon points="490,100 510,82 530,100 510,118" class="ac"/>
+  <rect x="560" y="80" width="110" height="40" rx="14" class="ac"/><text x="615" y="105" class="t">Ticket bearbeiten</text>
+  <circle cx="700" cy="100" r="10" fill="none" stroke="var(--text)" stroke-width="2"/><circle cx="700" cy="100" r="5" fill="var(--text)"/>
+  <path d="M40 100H60M180 100H220M240 82V40H280M470 40H510V82M260 100H490M530 100H560M670 100H690" class="l"/>
+  <text x="200" y="62" class="g">[kritisch]</text><text x="375" y="94" class="g">[sonst]</text>
+</svg>
+</Figure>
+
+Wichtig: Jede Entscheidung braucht **vollständige, sich ausschließende Bedingungen** (`[kritisch]` / `[sonst]`). Laufen Zweige wieder zusammen, steht dort eine **Zusammenführung** (wieder eine Raute). Sollen zwei Aktionen **gleichzeitig** laufen (z. B. „Gerät bestellen“ und „Benutzerkonto anlegen“), verwendet man **Gabelung und Vereinigung** (Balken) – die Vereinigung wartet, bis beide fertig sind.
+
+## Praxisbeispiel
+
+Beim Rollout neuer Notebooks zeichnet ein Auszubildender ein Aktivitätsdiagramm mit zwei Partitionen *IT* und *Mitarbeiter*. Gabelung nach „Auftrag angenommen“: *Image auf Notebook aufspielen* und *Konto anlegen* laufen parallel, die Vereinigung wartet auf beides, dann folgt *Übergabe mit Protokoll*. Das Diagramm deckt auf, dass niemand für die Rückgabe des Altgeräts zuständig war – ein typischer Nutzen von Modellen: Lücken fallen vor der Umsetzung auf.
+
+## Prüfungsrelevanz
+
+Laut [Themen-Radar](/ap1/themen-radar) kamen Use-Case-Diagramme, Klassendiagramme und Aktivitätsdiagramme in mehreren AP1-Prüfungen vor, zusammen mit spürbarem Punktanteil. Typisch: Akteure und Anwendungsfälle aus einem Text ableiten, «include»/«extend» richtig einsetzen, Multiplizitäten eintragen oder einen Ablauf mit Verzweigung darstellen.
+
+## Typische Prüfungsfragen
+
+- Erstellen Sie aus der Beschreibung ein Anwendungsfalldiagramm mit Systemgrenze.
+- Erläutern Sie den Unterschied zwischen «include» und «extend».
+- Ergänzen Sie die Multiplizitäten im Klassendiagramm.
+- Unterscheiden Sie Aggregation und Komposition an einem Beispiel.
+- Stellen Sie den beschriebenen Ablauf als Aktivitätsdiagramm dar.
+
+## Häufige Fehler
+
+- **Akteure innerhalb der Systemgrenze** zeichnen.
+- **Anwendungsfälle als Substantive** („Ticket“) statt als Tätigkeit („Ticket erfassen“).
+- **Pfeilrichtung von «extend» vertauscht.**
+- **Ablaufschritte im Use-Case-Diagramm** verbinden – Reihenfolgen gehören ins Aktivitätsdiagramm.
+- **Multiplizität an der falschen Seite** eintragen.
+- **Bedingungen an Entscheidungen weglassen** oder nicht vollständig formulieren.
+
+## Zusammenfassung
+
+- Use-Case: Wer nutzt das System wofür? Akteure außen, Fälle als Verb + Objekt, «include» = immer, «extend» = bedingt.
+- Klassendiagramm: Name, Attribute, Methoden; Sichtbarkeit `+ - # ~`; Assoziation mit Multiplizitäten, Aggregation (hohle Raute), Komposition (gefüllte Raute), Vererbung (hohles Dreieck).
+- Aktivitätsdiagramm: Start, Aktionen, Entscheidungen mit `[Bedingung]`, Gabelung/Vereinigung für Parallelität, Ende.

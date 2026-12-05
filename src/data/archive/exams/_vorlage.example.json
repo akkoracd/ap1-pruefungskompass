@@ -1,0 +1,17 @@
+{
+  "$hinweis": "Vorlage. Kopieren nach z. B. ap1-2024-fruehjahr.json (ohne Unterstrich am Anfang). Für die Statistik genügen Metadaten. Aufgabentexte nur eintragen, wenn eine Nutzungsberechtigung besteht.",
+  "id": "ap1-2024-fruehjahr",
+  "track": "ap1",
+  "sessionId": "2024-fruehjahr",
+  "region": "bund",
+  "quelle": {
+    "art": "original",
+    "bezug": "u-form Verlag, eigenes gekauftes Exemplar",
+    "rechte": "Nur Metadaten erfasst, kein Aufgabentext"
+  },
+  "aufgaben": [
+    { "nr": "1.1", "punkte": 4, "themen": ["bedarfsanalyse"], "typ": "freitext" },
+    { "nr": "1.2", "punkte": 6, "themen": ["nutzwertanalyse"], "typ": "berechnung" },
+    { "nr": "2.1", "punkte": 8, "themen": ["subnetting", "ipv4"], "typ": "berechnung" }
+  ]
+}

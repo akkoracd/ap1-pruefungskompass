@@ -1,0 +1,250 @@
+---
+/** Station Netzplan: Vorgänge eingeben, selbst rechnen, Lösung vergleichen. */
+import { BEISPIEL_NETZPLAN } from '../../lib/netzplan';
+const presets = [
+  { name: 'Arbeitsplätze einrichten (Kapitelaufgabe)', text: BEISPIEL_NETZPLAN },
+  {
+    name: 'Serverraum modernisieren',
+    text: `A; 3; -; Ist-Aufnahme
+B; 2; A; USV bestellen
+C; 4; A; Rack und Klima planen
+D; 3; B; USV installieren
+E; 2; B,C; Klimagerät montieren
+F; 1; D,E; Abnahme`,
+  },
+  {
+    name: 'Softwareeinführung',
+    text: `A; 1; -; Kick-off
+B; 4; A; Pflichtenheft
+C; 2; A; Testsystem aufbauen
+D; 5; B; Anpassungen
+E; 3; B,C; Schulungsunterlagen
+F; 2; D; Datenübernahme
+G; 1; E,F; Go-live`,
+  },
+];
+---
+
+<div class="lab-box np" data-presets={JSON.stringify(presets)}>
+  <div class="np-top">
+    <div class="field">
+      <label for="np-preset">Projekt</label>
+      <select id="np-preset">
+        {presets.map((p, i) => <option value={i}>{p.name}</option>)}
+        <option value="eigen">Eigenes Projekt</option>
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="np-text">Vorgänge (Vorgang; Dauer; Vorgänger; Name)</label>
+      <textarea id="np-text" rows="7" class="mono" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="button" id="np-practice">Selbst rechnen</button>
+    <button class="btn" type="button" id="np-solve">Lösung anzeigen</button>
+  </div>
+  <p class="err" id="np-err" role="alert" hidden></p>
+
+  <div id="np-out" hidden>
+    <div class="table-wrap">
+      <table class="np-table">
+        <thead><tr><th scope="col">Vorgang</th><th scope="col">D</th><th scope="col">FAZ</th><th scope="col">FEZ</th><th scope="col">SAZ</th><th scope="col">SEZ</th><th scope="col">GP</th><th scope="col">FP</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="np-check" hidden>Prüfen</button>
+    </div>
+    <p class="summary" id="np-summary" aria-live="polite"></p>
+    <div class="nodes" id="np-nodes" aria-label="Vorgangsknoten"></div>
+  </div>
+</div>
+
+<script>
+  import { berechneNetzplan, parseVorgaenge, type NetzplanErgebnis } from '../../lib/netzplan';
+  const root = document.querySelector<HTMLElement>('.np');
+  if (root) {
+    const presets = JSON.parse(root.dataset.presets!) as { name: string; text: string }[];
+    const sel = document.getElementById('np-preset') as HTMLSelectElement;
+    const ta = document.getElementById('np-text') as HTMLTextAreaElement;
+    const err = document.getElementById('np-err')!;
+    const out = document.getElementById('np-out')!;
+    const tbody = root.querySelector('.np-table tbody')!;
+    const summary = document.getElementById('np-summary')!;
+    const nodes = document.getElementById('np-nodes')!;
+    const checkBtn = document.getElementById('np-check')!;
+    const FIELDS = ['faz', 'fez', 'saz', 'sez', 'gp', 'fp'] as const;
+    let res: NetzplanErgebnis | null = null;
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    function compute(): NetzplanErgebnis | null {
+      try {
+        err.hidden = true;
+        return berechneNetzplan(parseVorgaenge(ta.value));
+      } catch (e) {
+        err.textContent = (e as Error).message;
+        err.hidden = false;
+        out.hidden = true;
+        return null;
+      }
+    }
+    function nodeHtml(r: NetzplanErgebnis) {
+      return r.knoten
+        .map(
+          (k) => `<div class="node${k.kritisch ? ' crit' : ''}">
+          <div class="r"><span>${k.faz}</span><span>${k.dauer}</span><span>${k.fez}</span></div>
+          <div class="nm"><strong>${esc(k.id)}</strong> ${esc(k.name ?? '')}</div>
+          <div class="r"><span>${k.saz}</span><span>${k.gp} / ${k.fp}</span><span>${k.sez}</span></div></div>`,
+        )
+        .join('');
+    }
+    function renderTable(r: NetzplanErgebnis, practice: boolean) {
+      tbody.innerHTML = r.knoten
+        .map(
+          (k) => `<tr class="${!practice && k.kritisch ? 'crit' : ''}"><td class="vg"><strong class="mono">${esc(k.id)}</strong> <span class="small muted">${esc(k.name ?? '')}</span></td><td class="mono">${k.dauer}</td>${FIELDS.map((f) =>
+            practice
+              ? `<td><input class="mono" inputmode="decimal" data-id="${esc(k.id)}" data-f="${f}" aria-label="${f.toUpperCase()} von ${esc(k.id)}" /></td>`
+              : `<td class="mono">${k[f]}</td>`,
+          ).join('')}</tr>`,
+        )
+        .join('');
+    }
+    function showSolution() {
+      res = compute();
+      if (!res) return;
+      out.hidden = false;
+      renderTable(res, false);
+      checkBtn.hidden = true;
+      summary.innerHTML = `Projektdauer: <strong>${res.dauer}</strong> · Kritischer Pfad: <strong>${res.kritischerPfad.join(' → ')}</strong> (alle Vorgänge mit Gesamtpuffer 0).`;
+      nodes.innerHTML = nodeHtml(res);
+    }
+    function practice() {
+      res = compute();
+      if (!res) return;
+      out.hidden = false;
+      renderTable(res, true);
+      checkBtn.hidden = false;
+      summary.textContent = 'Erst vorwärts (FAZ, FEZ), dann rückwärts (SEZ, SAZ), dann Puffer. Danach „Prüfen“.';
+      nodes.innerHTML = '';
+    }
+    function check() {
+      if (!res) return;
+      let right = 0;
+      let total = 0;
+      tbody.querySelectorAll<HTMLInputElement>('input').forEach((inp) => {
+        const k = res!.knoten.find((x) => x.id === inp.dataset.id)!;
+        const ok = inp.value.trim() !== '' && Number(inp.value.replace(',', '.')) === k[inp.dataset.f as (typeof FIELDS)[number]];
+        total++;
+        if (ok) right++;
+        inp.classList.toggle('ok', ok);
+        inp.classList.toggle('no', !ok);
+      });
+      summary.innerHTML = `${right} von ${total} Werten richtig.` + (right === total ? ` Projektdauer ${res.dauer}, kritischer Pfad ${res.kritischerPfad.join(' → ')}.` : ' Tipp: Bei mehreren Vorgängern gilt vorwärts der größte FEZ, rückwärts der kleinste SAZ.');
+    }
+    function loadPreset() {
+      if (sel.value !== 'eigen') ta.value = presets[Number(sel.value)].text;
+      else if (!ta.value.trim()) ta.value = 'A; 2; -; Erster Vorgang\nB; 3; A; Zweiter Vorgang';
+      out.hidden = true;
+      err.hidden = true;
+    }
+    sel.addEventListener('change', loadPreset);
+    document.getElementById('np-solve')!.addEventListener('click', showSolution);
+    document.getElementById('np-practice')!.addEventListener('click', practice);
+    checkBtn.addEventListener('click', check);
+    loadPreset();
+  }
+</script>
+
+<style>
+  .np-top {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .np-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+  .np-top .field {
+    align-self: start;
+  }
+  .np-table :global(td.vg) {
+    text-align: left;
+  }
+  textarea {
+    width: 100%;
+    font-size: 0.85rem;
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .err {
+    color: var(--red);
+    margin-top: var(--space-3);
+  }
+  #np-out {
+    margin-top: var(--space-4);
+  }
+  .np-table :global(input) {
+    width: 3.6rem;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .np-table :global(td) {
+    text-align: center;
+  }
+  .np-table :global(input.ok) {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .np-table :global(input.no) {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .np-table :global(tr.crit td) {
+    background: var(--amber-soft);
+  }
+  .summary {
+    margin: var(--space-3) 0;
+  }
+  .nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--space-3);
+  }
+  .nodes :global(.node) {
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 0.82rem;
+    background: var(--surface-2);
+  }
+  .nodes :global(.node.crit) {
+    border-color: var(--amber);
+  }
+  .nodes :global(.r) {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+  .nodes :global(.r span) {
+    padding: 0.25rem;
+  }
+  .nodes :global(.r span + span) {
+    border-left: 1px solid var(--border);
+  }
+  .nodes :global(.nm) {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.35rem 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,550 @@
+---
+/**
+ * Rendert eine Aufgabe (beliebiger Typ) serverseitig. Die Interaktion übernimmt
+ * src/scripts/task-engine.ts. Lösungsdaten werden als JSON eingebettet – das ist
+ * für eine Lernplattform gewollt (keine Prüfungsgeheimhaltung).
+ */
+import type { Task } from '../../lib/schemas';
+import { md, mdInline } from '../../lib/markdown';
+import { topicById } from '../../lib/data';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  task: Task;
+  /** Anzeigenummer, z. B. "2.3" */
+  number?: string;
+  /** practice = Prüfen-Button je Aufgabe; exam = Bewertung erst beim Abgeben */
+  mode?: 'practice' | 'exam';
+  showTopics?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { task, number, mode = 'practice', showTopics = true, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const uid = `t-${task.id}`;
+const difficultyLabel = ['', 'Grundlagen', 'Prüfungsniveau', 'Anspruchsvoll'][task.difficulty];
+const rights = task.type === 'match' ? [...new Set(task.pairs.map((p) => p.right))].sort((a, b) => a.localeCompare(b, 'de')) : [];
+const payload = JSON.stringify(task).replace(/</g, '\\u003c');
+---
+
+<article class="task" id={uid} data-task-id={task.id} data-mode={mode} data-type={task.type}>
+  <script type="application/json" class="task-data" is:inline set:html={payload} />
+  <header class="task-head">
+    <H class="task-title">
+      {number && <span class="task-no mono">{number}</span>}
+      {task.title}
+    </H>
+    <div class="task-meta">
+      <span class="badge tabular">{task.points} {task.points === 1 ? 'Punkt' : 'Punkte'}</span>
+      <span class="badge">{difficultyLabel}</span>
+      {task.operator && <span class="badge">{task.operator}</span>}
+      <span class="badge badge-blue" title="Selbst erstellte Übungsaufgabe – keine Original-IHK-Aufgabe">Eigene Übungsaufgabe</span>
+    </div>
+  </header>
+
+  {task.scenario && <div class="task-scenario prose-sm" set:html={md(task.scenario)} />}
+  <div class="task-prompt prose-sm" set:html={md(task.prompt)} />
+
+  <form class="task-body" novalidate onsubmit="return false">
+    {
+      task.type === 'single' && (
+        <fieldset>
+          <legend class="sr-only">Antwort wählen (eine Antwort)</legend>
+          {task.options.map((o) => (
+            <label class="choice" data-option={o.id}>
+              <input type="radio" name={`${uid}-choice`} value={o.id} />
+              <span set:html={mdInline(o.text)} />
+            </label>
+          ))}
+        </fieldset>
+      )
+    }
+    {
+      task.type === 'multi' && (
+        <fieldset>
+          <legend class="hint">Mehrere Antworten können richtig sein. Falsch gewählte Antworten führen zu Punktabzug.</legend>
+          {task.options.map((o) => (
+            <label class="choice" data-option={o.id}>
+              <input type="checkbox" name={`${uid}-choice`} value={o.id} />
+              <span set:html={mdInline(o.text)} />
+            </label>
+          ))}
+        </fieldset>
+      )
+    }
+    {
+      task.type === 'fields' && (
+        <div class="fields">
+          {task.fields.map((f) => (
+            <div class="field-row" data-field={f.id}>
+              <label for={`${uid}-${f.id}`} set:html={mdInline(f.label)} />
+              <div class="input-wrap">
+                <input
+                  id={`${uid}-${f.id}`}
+                  type="text"
+                  name={f.id}
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode={f.kind === 'number' ? 'decimal' : undefined}
+                  placeholder={f.placeholder ?? (f.kind === 'ip' ? 'z. B. 192.168.1.0' : '')}
+                  class={f.kind !== 'text' ? 'mono' : ''}
+                />
+                <span class="unit">{f.unit ?? ''}</span>
+                <span class="mark" aria-hidden="true" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+    {
+      task.type === 'match' && (
+        <div class="fields">
+          {task.pairs.map((p, i) => (
+            <div class="field-row" data-field={String(i)}>
+              <label for={`${uid}-m${i}`} set:html={mdInline(p.left)} />
+              <div class="input-wrap">
+                <select id={`${uid}-m${i}`} name={String(i)}>
+                  <option value="">– bitte wählen –</option>
+                  {rights.map((r) => (
+                    <option value={r}>{r}</option>
+                  ))}
+                </select>
+                <span class="mark" aria-hidden="true" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+    {
+      task.type === 'text' && (
+        <div class="field">
+          <label for={`${uid}-text`}>Deine Antwort</label>
+          <textarea id={`${uid}-text`} name="text" rows="6" placeholder="Antwort in ganzen Sätzen bzw. Stichpunkten formulieren …" />
+          <div class="criteria" hidden>
+            <div class="compare">
+              <div class="cmp-col">
+                <p class="label">Deine Antwort</p>
+                <div class="cmp-mine" data-echo></div>
+              </div>
+              <div class="cmp-col">
+                <p class="label">Musterlösung</p>
+                <div class="model-answer prose-sm" set:html={md(task.modelAnswer)} />
+              </div>
+            </div>
+            <p class="label">Erwartete Inhalte</p>
+            <ul class="expected prose-sm">
+              {task.expected.map((e) => <li set:html={mdInline(e)} />)}
+            </ul>
+            <p class="label">
+              Bewertung: Hake ab, was deine Antwort enthält <span class="faint tabular">(Punktverteilung, zusammen {task.points} P.)</span>
+            </p>
+            {task.criteria.map((c, i) => (
+              <label class="choice crit">
+                <input type="checkbox" name="criteria" value={String(i)} />
+                <span>
+                  <span set:html={mdInline(c.text)} /> <span class="faint tabular">({c.points} P.)</span>
+                  <span class="kw-hint" data-hint={String(i)} />
+                </span>
+              </label>
+            ))}
+            <div class="auto-note">
+              <p data-auto-text />
+              <button type="button" class="btn btn-ghost btn-sm act-apply-hints">Hinweise als Vorschlag übernehmen</button>
+            </div>
+            <details class="how-auto">
+              <summary>Wie funktioniert der automatische Hinweis?</summary>
+              <p>
+                Zu jedem Kriterium sind typische Fachbegriffe hinterlegt. Der Hinweis zeigt nur, ob einer davon in deiner Antwort vorkommt. Er erkennt keine richtigen
+                Antworten mit anderen Worten und keine falschen Aussagen mit richtigen Begriffen. Deshalb entscheidest du selbst, welche Kriterien erfüllt sind –
+                so wie Prüfende es mit dem Lösungsvorschlag tun.
+              </p>
+            </details>
+            <p class="label">Typische Fehler</p>
+            <ul class="errors prose-sm">
+              {task.typicalErrors.map((e) => <li set:html={mdInline(e)} />)}
+            </ul>
+          </div>
+        </div>
+      )
+    }
+
+    <div class="task-actions">
+      {
+        task.type === 'text' ? (
+          mode === 'practice' && (
+            <>
+              <button type="button" class="btn act-reveal">
+                <Icon name="book-open" /> Musterlösung anzeigen
+              </button>
+              <button type="button" class="btn btn-primary act-check" hidden>
+                <Icon name="check" /> Selbstbewertung speichern
+              </button>
+            </>
+          )
+        ) : (
+          mode === 'practice' && (
+            <button type="button" class="btn btn-primary act-check">
+              <Icon name="check" /> Prüfen
+            </button>
+          )
+        )
+      }
+      {
+        mode === 'practice' && (
+          <button type="button" class="btn btn-ghost act-reset">
+            <Icon name="rotate-ccw" /> Zurücksetzen
+          </button>
+        )
+      }
+      <output class="task-result" aria-live="polite"></output>
+    </div>
+  </form>
+
+  <div class="solution" hidden>
+    <p class="solution-head"><Icon name="lightbulb" /> {task.type === 'text' ? 'Erklärung' : 'Musterlösung und Erklärung'}</p>
+    {
+      (task.type === 'single' || task.type === 'multi') && (
+        <p class="prose-sm">
+          <strong>Richtig:</strong>{' '}
+          <span
+            set:html={task.options
+              .filter((o) => (task.type === 'single' ? o.id === task.correct : task.correct.includes(o.id)))
+              .map((o) => mdInline(o.text))
+              .join(' · ')}
+          />
+        </p>
+      )
+    }
+    {
+      task.type === 'fields' && (
+        <ul class="answers prose-sm">
+          {task.fields.map((f) => (
+            <li>
+              <span set:html={mdInline(f.label)} />: <strong class="mono">{Array.isArray(f.answer) ? f.answer[0] : f.answer}{f.unit ? ` ${f.unit}` : ''}</strong>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      task.type === 'match' && (
+        <ul class="answers prose-sm">
+          {task.pairs.map((p) => (
+            <li>
+              <span set:html={mdInline(p.left)} /> → <strong>{p.right}</strong>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="prose-sm" set:html={md(task.explanation)} />
+  </div>
+
+  {
+    showTopics && (
+      <footer class="task-topics">
+        {task.topics.map((t) => (
+          <a class="badge" href={`/themen#${t}`}>
+            {topicById(t)?.title ?? t}
+          </a>
+        ))}
+      </footer>
+    )
+  }
+</article>
+
+<style>
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+  .task-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .task-title {
+    font-size: var(--step-1);
+    margin: 0;
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+  .task-no {
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: flex-start;
+  }
+  .task-scenario {
+    border-left: 2px solid var(--border-strong);
+    padding-left: var(--space-4);
+    color: var(--text-muted);
+    margin-bottom: var(--space-4);
+  }
+  .prose-sm {
+    font-size: 0.95rem;
+  }
+  .prose-sm :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .prose-sm :global(table) {
+    margin: var(--space-3) 0;
+    border: 1px solid var(--border);
+    /* Eigener Scrollbereich, damit breite Vorgabetabellen auf Smartphones nicht die Seite verbreitern */
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .prose-sm :global(ul),
+  .prose-sm :global(ol) {
+    padding-left: 1.3rem;
+  }
+  .task-body {
+    margin-top: var(--space-4);
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .hint,
+  legend.hint {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    margin-bottom: 0.4rem;
+    padding: 0;
+  }
+  .choice {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--bg-sunken);
+    font-size: 0.95rem;
+  }
+  .choice:hover {
+    border-color: var(--border-strong);
+  }
+  .choice input {
+    margin-top: 0.3rem;
+    accent-color: var(--accent);
+  }
+  .choice.is-correct {
+    border-color: color-mix(in srgb, var(--green) 55%, transparent);
+    background: var(--green-soft);
+  }
+  .choice.is-wrong {
+    border-color: color-mix(in srgb, var(--red) 55%, transparent);
+    background: var(--red-soft);
+  }
+  .fields {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .field-row label {
+    font-size: 0.92rem;
+  }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .unit {
+    min-width: 3.6rem;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .mark {
+    width: 1rem;
+    flex: none;
+  }
+  .field-row.is-correct input,
+  .field-row.is-correct select {
+    border-color: var(--green);
+  }
+  .field-row.is-wrong input,
+  .field-row.is-wrong select {
+    border-color: var(--red);
+  }
+  .field-row.is-correct .mark::before {
+    content: '✓';
+    color: var(--green);
+  }
+  .field-row.is-wrong .mark::before {
+    content: '✕';
+    color: var(--red);
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin: var(--space-4) 0;
+  }
+  .cmp-col {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-sunken);
+    min-width: 0;
+  }
+  .cmp-mine {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.92rem;
+  }
+  .cmp-col .model-answer {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: none;
+  }
+  .criteria .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    margin: var(--space-4) 0 0.35rem;
+  }
+  .cmp-col .label {
+    margin-top: 0;
+  }
+  .expected,
+  .errors {
+    margin: 0 0 var(--space-3);
+    padding-left: 1.2rem;
+  }
+  .errors li::marker {
+    color: var(--red);
+  }
+  .kw-hint {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+  .kw-hint.hit {
+    color: var(--green);
+  }
+  .auto-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--space-3) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+  }
+  .auto-note p {
+    margin: 0;
+    flex: 1 1 18rem;
+  }
+  .how-auto {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .how-auto p {
+    margin: 0.4rem 0 0;
+  }
+  .btn-sm {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+  }
+  @media (max-width: 640px) {
+    .compare {
+      grid-template-columns: 1fr;
+    }
+  }
+  .criteria {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: 0.45rem;
+  }
+  .task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-4);
+  }
+  .task-result {
+    margin-left: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .task-result.good {
+    color: var(--green);
+  }
+  .task-result.mid {
+    color: var(--amber);
+  }
+  .task-result.bad {
+    color: var(--red);
+  }
+  .solution {
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+  }
+  .solution-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: var(--space-3);
+  }
+  .model-answer {
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--accent-line);
+  }
+  .answers {
+    margin: 0 0 var(--space-3);
+  }
+  .task-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .task-topics a {
+    text-decoration: none;
+  }
+  @media (max-width: 640px) {
+    .field-row {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+  }
+</style>
