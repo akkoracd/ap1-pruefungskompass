@@ -243,7 +243,7 @@ const examDay = await page.evaluate(() => { const d = new Date(); d.setDate(d.ge
 await page.fill('#pl-date', examDay);
 await page.click('#pl-form button[type=submit]');
 const planned = Number(await text('#o-plan'));
-ok(`Lernplan: Plan erstellt, ${planned} Kapitel eingeplant, Rest als „nicht eingeplant“ ausgewiesen`, planned > 30 && planned + (await page.locator('#ns-list li').count()) === 48);
+ok(`Lernplan: Plan erstellt, ${planned} Kapitel eingeplant, Rest als „nicht eingeplant“ ausgewiesen`, planned > 30 && planned + (await page.locator('#ns-list li').count()) === 49);
 ok('Lernplan: Übungsprüfungen sind eingeplant', (await page.locator('#w-list .it-simulation').count()) === 3);
 await page.locator('#t-items input').first().check();
 await page.reload();
@@ -302,9 +302,21 @@ ok('Lernstand: Export enthält Trainer-Statistik', exported.trainers?.subnetting
 await page.goto(base + '/lernen/subnetting-ipv4');
 ok('Kapitel Subnetting verweist auf den Rechentrainer', (await page.locator('a[href="/trainer/subnetting"]').count()) >= 2);
 
+/* --------------------------- Beschaffungsprozess (v0.5) --------------------------- */
+await page.goto(base + '/lernen/beschaffungsprozess');
+ok('Beschaffung: Kapitel mit Ablauftabelle und Wissensabfrage', (await page.locator('table').first().textContent()).includes('Auftragsbestätigung') && (await page.locator('#wissensabfrage').count()) === 1);
+await page.click('.psort [data-act="check"]');
+const sortBefore = await text('.psort-result');
+await page.click('.psort [data-act="solve"]');
+await page.click('.psort [data-act="check"]');
+ok('Beschaffung: Reihenfolge-Übung erkennt falsche und richtige Reihenfolge', !sortBefore.startsWith('Alle') && (await text('.psort-result')).startsWith('Alle 10'));
+await page.locator('.psort-list button[data-mv="1"]').first().click();
+await page.click('.psort [data-act="check"]');
+ok('Beschaffung: Verschieben per Knopf ändert die Reihenfolge', (await text('.psort-result')).startsWith('8 von 10'));
+
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
 let overflow = [];
-for (const p of ['/', '/themen', '/lernen/subnetting-ipv4', '/lernen/firewall-und-vpn', '/training', '/fortschritt', '/ports', '/ap1/simulation/uebungspruefung-3', '/suche?q=raid', '/ap1/themen-radar', '/labor', '/labor/netzwerkfehler', '/labor/schreibtischtest', '/labor/netzplan', '/labor/hardware', '/labor/dns-dhcp', '/labor/netzwerk-konfigurieren', '/labor/ip-adressen', '/karteikarten', '/lernplan', '/trainer', '/trainer/subnetting', '/trainer/dateneinheiten']) {
+for (const p of ['/', '/themen', '/lernen/subnetting-ipv4', '/lernen/firewall-und-vpn', '/training', '/fortschritt', '/ports', '/ap1/simulation/uebungspruefung-3', '/suche?q=raid', '/ap1/themen-radar', '/labor', '/labor/netzwerkfehler', '/labor/schreibtischtest', '/labor/netzplan', '/labor/hardware', '/labor/dns-dhcp', '/labor/netzwerk-konfigurieren', '/labor/ip-adressen', '/karteikarten', '/lernplan', '/trainer', '/trainer/subnetting', '/trainer/dateneinheiten', '/lernen/beschaffungsprozess']) {
   await mobile.goto(base + p);
   const w = await mobile.evaluate(() => document.documentElement.scrollWidth);
   if (w > 391) overflow.push(`${p} (${w}px)`);

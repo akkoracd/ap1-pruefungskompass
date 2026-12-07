@@ -1516,6 +1516,17 @@
       "summary": "Gesamtkosten über die Nutzungsdauer."
     },
     {
+      "id": "beschaffungsprozess",
+      "title": "Beschaffungsprozess",
+      "area": "wirtschaft",
+      "tracks": [
+        "ap1"
+      ],
+      "katalog": "GP",
+      "relevance": "kern",
+      "summary": "Von der Bedarfsmeldung über Anfrage, Angebot, Bestellung und Lieferung bis zu Rechnung, Zahlung und Ablage."
+    },
+    {
       "id": "kaufvertrag",
       "title": "Kaufvertrag",
       "area": "wirtschaft",

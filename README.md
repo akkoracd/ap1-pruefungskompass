@@ -8,16 +8,16 @@ Stand: Version 0.4 (Dezember 2026) – läuft lokal, als **PC-Programm für Wind
 
 | Bereich | Inhalt |
 |---|---|
-| Lernkapitel | 48 ausführliche Kapitel nach einheitlichem Aufbau (Überblick, Grundlagen, Erklärung, Visualisierung, Praxis, Prüfungsrelevanz, typische Fragen, häufige Fehler, Zusammenfassung, Wissensabfrage) – priorisiert nach der Prüfungsrelevanz laut externer Auswertung |
+| Lernkapitel | 49 ausführliche Kapitel nach einheitlichem Aufbau (Überblick, Grundlagen, Erklärung, Visualisierung, Praxis, Prüfungsrelevanz, typische Fragen, häufige Fehler, Zusammenfassung, Wissensabfrage) – priorisiert nach der Prüfungsrelevanz laut externer Auswertung |
 | Themen-Radar | Häufigkeit und Punkte der Themen in 11 ausgewerteten AP1-Prüfungen (externe, gekennzeichnete Quelle) neben dem eigenen Lernstand, mit Heatmap und Empfehlungen |
 | Rechentrainer | **IPv4 & Subnetting** (VLSM, IP-Analyse, Subnetze teilen, Maske ↔ Präfix, Hilfsblatt) und **Dateneinheiten** (bit/Byte, dezimal/binär, Fehleranalyse, Prüfungsmodus mit Note) – unbegrenzt neue Aufgaben mit Rechenweg, Statistik im Lernstand |
 | IT-Labor | 11 Stationen: Netzwerk konfigurieren, IPv4/IPv6, Subnetting, DHCP/DNS, Firewall, Netzwerkfehler simulieren, OSI-Modell, RAID, Hardware (Mainboard), Schreibtischtest, Netzplan |
-| Karteikarten | 208 Karten (140 ausführliche Prüfungskarten, 68 Begriffskarten) mit Leitner-Wiederholungssystem in 5 Fächern |
+| Karteikarten | 215 Karten (147 ausführliche Prüfungskarten, 68 Begriffskarten) mit Leitner-Wiederholungssystem in 5 Fächern |
 | Lernplan | persönlicher Plan bis zum Prüfungsdatum: Kapitel nach Priorität und Schwächen, Wiederholungen, Übungsprüfungen, Abhaken, Druckansicht |
 | Lernsystem | Wissensabfrage je Kapitel, Kapitelstatus, schwierige Kapitel markieren, Stärken und Schwächen je Bereich und Thema, Empfehlungen für die nächsten Schritte |
 | Lernmodus | 6 Trainingsmodi: Prüfungsmix, Zufällig, Schwächen, fällige Wiederholung, markierte Kapitel, noch nicht bearbeitet |
 | Themenkatalog | 187 Themen in 8 Bereichen, zugeordnet zu den Bereichen des AP1-Prüfungskatalogs |
-| Aufgaben | 241 selbst erstellte Aufgaben mit Musterlösung; Freitextaufgaben mit erwarteten Inhalten, Bewertungskriterien, Punktverteilung, typischen Fehlern, Vergleich mit der Musterlösung und transparentem Begriffshinweis |
+| Aufgaben | 251 selbst erstellte Aufgaben mit Musterlösung; Freitextaufgaben mit erwarteten Inhalten, Bewertungskriterien, Punktverteilung, typischen Fehlern, Vergleich mit der Musterlösung und transparentem Begriffshinweis |
 | Simulation | 3 Übungsprüfungen à 100 Punkte / 90 Minuten mit Timer, IHK-Notenschlüssel und Auswertung |
 | Prüfungsarchiv | Jahre 2000–2026 mit ehrlicher Kennzeichnung (vor Herbst 2021 keine AP1; Originale urheberrechtlich geschützt) |
 | Statistik | Themengewichtung **nur** aus selbst erfassten Originalprüfungs-Metadaten (aktuell 0); externe Auswertung getrennt im Themen-Radar |
@@ -52,7 +52,7 @@ Dann im Browser **http://localhost:4321** öffnen. Änderungen an Inhalten werde
 | `npm run build` | statische Website nach `dist/` erzeugen |
 | `npm run preview` | den Build lokal ansehen (wie später online) |
 | `npm run verify` | Validierung + Tests + Build in einem Schritt |
-| `npm run test:e2e` | 73 Browser-Tests (benötigt `npm run build` und `npm run preview` in einem zweiten Terminal sowie Google Chrome; anderer Pfad über `CHROME_PATH`) |
+| `npm run test:e2e` | 76 Browser-Tests (benötigt `npm run build` und `npm run preview` in einem zweiten Terminal sowie Google Chrome; anderer Pfad über `CHROME_PATH`) |
 | `npm run build:pc` | PC-Version bauen → `release/IT-Pruefungskompass-PC-v<version>.zip` (benötigt zusätzlich [Go](https://go.dev) ≥ 1.22) |
 | `npm run build:trainer` | Rechentrainer aus `scripts/trainers/original/` neu erzeugen (Python 3) |
 

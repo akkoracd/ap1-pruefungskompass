@@ -1,6 +1,6 @@
 {
   "name": "it-pruefungskompass",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Kostenlose Lernplattform zur Vorbereitung auf die IHK-Abschlussprüfung Teil 1 (AP1) der IT-Berufe",
   "type": "module",

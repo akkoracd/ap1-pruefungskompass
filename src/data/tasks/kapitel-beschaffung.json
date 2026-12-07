@@ -1,0 +1,174 @@
+[
+  {
+    "id": "beschaffung-belege-wirkung",
+    "title": "Belege und ihre Rechtswirkung",
+    "topics": ["beschaffungsprozess", "kaufvertrag"],
+    "points": 5, "difficulty": 1, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Ordnen Sie jedem Beleg seine rechtliche Bedeutung zu. Ausgangslage: Der Lieferant hat ein verbindliches Angebot geschickt, der Käufer bestellt genau zu diesen Bedingungen.",
+    "type": "match",
+    "pairs": [
+      { "left": "Anfrage", "right": "unverbindlich für beide Seiten" },
+      { "left": "Angebot", "right": "Antrag – bindet den Verkäufer" },
+      { "left": "Bestellung", "right": "Annahme – der Kaufvertrag ist geschlossen" },
+      { "left": "Lieferschein", "right": "Bestätigung des Empfangs der Ware" },
+      { "left": "Rechnung", "right": "Zahlungsaufforderung über den vereinbarten Betrag" }
+    ],
+    "explanation": "Bei einem verbindlichen Angebot ist die rechtzeitige, unveränderte Bestellung die **Annahme**. Die Auftragsbestätigung dokumentiert dann nur noch. Die Rechnung begründet keinen Vertrag, sie löst die Zahlung aus."
+  },
+  {
+    "id": "beschaffung-reihenfolge",
+    "title": "Schritte des Beschaffungsprozesses",
+    "topics": ["beschaffungsprozess"],
+    "points": 4, "difficulty": 1, "origin": "eigen", "operator": "ordnen",
+    "prompt": "Ordnen Sie den Schritten ihre Position im Ablauf zu.",
+    "type": "match",
+    "pairs": [
+      { "left": "Angebotsvergleich", "right": "Schritt 3" },
+      { "left": "Bedarfsmeldung", "right": "Schritt 1" },
+      { "left": "Wareneingangsprüfung", "right": "Schritt 5" },
+      { "left": "Anfrage", "right": "Schritt 2" },
+      { "left": "Bestellung", "right": "Schritt 4" },
+      { "left": "Rechnungsprüfung", "right": "Schritt 6" }
+    ],
+    "explanation": "Bedarfsmeldung → Anfrage → (Angebote) → Angebotsvergleich → Bestellung → (Auftragsbestätigung, Lieferung) → Wareneingangsprüfung → Rechnungsprüfung → Zahlung. Die Rechnung wird erst freigegeben, wenn der Wareneingang geprüft ist (sachliche Rechnungsprüfung)."
+  },
+  {
+    "id": "beschaffung-vertragsschluss",
+    "title": "Wann ist der Vertrag geschlossen?",
+    "topics": ["kaufvertrag", "beschaffungsprozess"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "scenario": "Ein Lieferant bietet einem Systemhaus am 02.03. schriftlich 10 Notebooks zu je 890 € netto an, „gültig bis 16.03.“. Das Systemhaus bestellt am 09.03. genau 10 Notebooks zu diesem Preis. Die Auftragsbestätigung trifft am 11.03. ein, die Lieferung am 18.03.",
+    "prompt": "Wann ist der Kaufvertrag zustande gekommen?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Am 02.03. mit dem Angebot" },
+      { "id": "b", "text": "Am 09.03. mit dem Zugang der Bestellung" },
+      { "id": "c", "text": "Am 11.03. mit der Auftragsbestätigung" },
+      { "id": "d", "text": "Am 18.03. mit der Lieferung" }
+    ],
+    "correct": "b",
+    "explanation": "Das Angebot ist der **Antrag** (bindend bis 16.03.). Die Bestellung kommt **rechtzeitig und unverändert** – sie ist die **Annahme**. Der Vertrag entsteht mit ihrem Zugang beim Lieferanten. Die Auftragsbestätigung ist hier nicht mehr nötig."
+  },
+  {
+    "id": "beschaffung-abweichende-bestellung",
+    "title": "Bestellung weicht vom Angebot ab",
+    "topics": ["kaufvertrag"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Ein Lieferant bietet 10 Monitore zu je 239 € an. Der Kunde bestellt 10 Monitore zu je 225 €. Wie ist die Bestellung rechtlich einzuordnen?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Als Annahme – der Vertrag gilt zum Preis von 225 €." },
+      { "id": "b", "text": "Als Annahme – der Vertrag gilt zum ursprünglichen Preis von 239 €." },
+      { "id": "c", "text": "Als neuer Antrag – ein Vertrag entsteht erst, wenn der Lieferant ihn annimmt." },
+      { "id": "d", "text": "Als unverbindliche Anfrage ohne rechtliche Wirkung." }
+    ],
+    "correct": "c",
+    "explanation": "Eine Annahme mit Änderungen gilt als **Ablehnung, verbunden mit einem neuen Antrag** (§ 150 Abs. 2 BGB). Nimmt der Lieferant an (z. B. per Auftragsbestätigung oder durch Lieferung), kommt der Vertrag zu 225 € zustande."
+  },
+  {
+    "id": "beschaffung-invitatio",
+    "title": "Antrag oder nur Aufforderung?",
+    "topics": ["kaufvertrag", "beschaffungsprozess"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Welche der folgenden Fälle sind noch **kein** verbindlicher Antrag, sondern nur eine Aufforderung zur Abgabe eines Angebots?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Ein Notebook ist in einem Onlineshop mit Preis abgebildet." },
+      { "id": "b", "text": "Ein Großhändler verschickt seinen Jahreskatalog an alle Kunden." },
+      { "id": "c", "text": "Ein Lieferant schickt dem Systemhaus ein Angebot über 5 Switches, gültig bis Monatsende." },
+      { "id": "d", "text": "Im Schaufenster eines Elektronikmarkts steht ein Drucker mit Preisschild." },
+      { "id": "e", "text": "Ein Händler bietet einem Stammkunden am Telefon einen Server zu einem festen Preis an." }
+    ],
+    "correct": ["a", "b", "d"],
+    "explanation": "Kataloge, Schaufenster, Anzeigen und Onlineshops richten sich an die Allgemeinheit – der Händler will sich nicht an jeden binden (*invitatio ad offerendum*). Die Bestellung des Kunden ist dann der Antrag. Ein Angebot an einen **bestimmten** Kunden (c, e) ist ein Antrag; am Telefon ohne Frist gilt er allerdings nur **sofort** (§ 147 Abs. 1 BGB)."
+  },
+  {
+    "id": "beschaffung-freizeichnung",
+    "title": "Freizeichnungsklauseln",
+    "topics": ["kaufvertrag"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "zuordnen",
+    "prompt": "Welcher Teil eines Angebots ist durch die Klausel unverbindlich?",
+    "type": "match",
+    "pairs": [
+      { "left": "„freibleibend“ bzw. „unverbindlich“", "right": "das gesamte Angebot" },
+      { "left": "„Preis freibleibend“", "right": "nur der Preis" },
+      { "left": "„solange der Vorrat reicht“", "right": "nur die Menge" }
+    ],
+    "explanation": "Ohne solche Klauseln ist ein Angebot an einen bestimmten Kunden für den Verkäufer verbindlich (§ 145 BGB). Freizeichnungsklauseln schränken diese Bindung ganz oder teilweise ein."
+  },
+  {
+    "id": "beschaffung-wareneingang",
+    "title": "Lieferung annehmen und prüfen",
+    "topics": ["beschaffungsprozess", "vertragsstoerungen"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "auswählen",
+    "prompt": "Ein Systemhaus (Kaufmann) erhält von einem Großhändler eine Lieferung mit 20 Notebooks. Welche Aussagen treffen zu?",
+    "type": "multi",
+    "options": [
+      { "id": "a", "text": "Anzahl der Packstücke und äußere Schäden werden in Anwesenheit des Zustellers geprüft und auf dem Lieferschein vermerkt." },
+      { "id": "b", "text": "Mit der Unterschrift auf dem Lieferschein bestätigt das Systemhaus, dass die Ware mangelfrei ist." },
+      { "id": "c", "text": "Die Ware muss unverzüglich untersucht werden; erkennbare Mängel sind unverzüglich zu rügen." },
+      { "id": "d", "text": "Mängel können ohne Nachteile noch nach zwei Monaten erstmals gerügt werden, wenn sie von Anfang an erkennbar waren." },
+      { "id": "e", "text": "Der Lieferschein wird mit der Bestellung abgeglichen." }
+    ],
+    "correct": ["a", "c", "e"],
+    "explanation": "Die Unterschrift bestätigt nur den **Empfang**. Beim beiderseitigen Handelskauf gilt die **Untersuchungs- und Rügepflicht** (§ 377 HGB): Wer erkennbare Mängel nicht unverzüglich rügt, verliert seine Rechte."
+  },
+  {
+    "id": "beschaffung-rechnungspruefung",
+    "title": "Eingangsrechnung prüfen",
+    "topics": ["beschaffungsprozess", "kalkulation"],
+    "points": 6, "difficulty": 2, "origin": "eigen", "operator": "beschreiben",
+    "scenario": "Für fünf gelieferte Monitore trifft die Rechnung des Lieferanten ein. Bevor die Buchhaltung zahlt, soll die IT-Abteilung die Rechnung freigeben.",
+    "prompt": "Beschreiben Sie die drei Arten der Rechnungsprüfung und nennen Sie zu jeder ein konkretes Prüfbeispiel.",
+    "type": "text",
+    "modelAnswer": "**Sachliche Prüfung:** Stimmt die Rechnung mit **Bestellung** und **Lieferschein** bzw. Wareneingangsprotokoll überein? Beispiel: Es wurden 5 Monitore des bestellten Modells berechnet, und laut Lieferschein wurden auch 5 geliefert.\n\n**Rechnerische Prüfung:** Sind **Einzelpreise, Mengen, Rabatt, Summen und Umsatzsteuer** richtig berechnet? Beispiel: 5 × 239 € = 1.195 €, abzüglich vereinbarter 5 % Rabatt, darauf 19 % USt.\n\n**Formelle Prüfung:** Enthält die Rechnung die **Pflichtangaben nach § 14 UStG**? Beispiel: Rechnungsnummer, Rechnungsdatum, Steuernummer oder USt-IdNr. des Lieferanten, Leistungszeitpunkt, Steuersatz und Steuerbetrag – sonst ist der Vorsteuerabzug gefährdet.",
+    "expected": [
+      "Sachliche Prüfung: Abgleich mit Bestellung und Lieferschein (Art, Menge, Leistung erbracht)",
+      "Rechnerische Prüfung: Preise, Mengen, Rabatte, Summen, Umsatzsteuer nachrechnen",
+      "Formelle Prüfung: Pflichtangaben nach § 14 UStG",
+      "Zu jeder Prüfungsart ein konkretes Beispiel aus dem Szenario"
+    ],
+    "criteria": [
+      { "text": "Sachliche Prüfung mit Abgleich Bestellung/Lieferschein", "points": 2, "keywords": ["sachlich", "lieferschein", "bestellung"] },
+      { "text": "Rechnerische Prüfung mit Beispiel", "points": 2, "keywords": ["rechnerisch", "nachrechnen", "umsatzsteuer", "rabatt", "summe"] },
+      { "text": "Formelle Prüfung der Pflichtangaben", "points": 2, "keywords": ["formell", "pflichtangaben", "§ 14", "rechnungsnummer", "steuernummer"] }
+    ],
+    "typicalErrors": [
+      "Nur „Rechnung nachrechnen“ nennen und die sachliche Prüfung vergessen",
+      "Lieferschein und Rechnung verwechseln",
+      "Pflichtangaben zu allgemein („alles muss draufstehen“) statt konkret benennen",
+      "Keine Beispiele aus dem Szenario angeben"
+    ],
+    "explanation": "Die Rechnung wird erst freigegeben, wenn alle drei Prüfungen bestanden sind. Die sachliche Prüfung braucht den Wareneingang – deshalb steht die Rechnungsprüfung im Ablauf nach der Wareneingangsprüfung."
+  },
+  {
+    "id": "beschaffung-aufbewahrung",
+    "title": "Aufbewahrungsfristen",
+    "topics": ["beschaffungsprozess"],
+    "points": 3, "difficulty": 2, "origin": "eigen", "operator": "nennen",
+    "prompt": "Wie viele Jahre müssen die folgenden Unterlagen nach heutigem Recht (Fassung ab 2025) aufbewahrt werden?",
+    "type": "fields",
+    "fields": [
+      { "id": "rechnung", "label": "Eingangsrechnung des Lieferanten", "kind": "number", "answer": 8, "unit": "Jahre" },
+      { "id": "angebot", "label": "Angebot und Auftragsbestätigung (Geschäftsbriefe)", "kind": "number", "answer": 6, "unit": "Jahre" },
+      { "id": "abschluss", "label": "Jahresabschluss", "kind": "number", "answer": 10, "unit": "Jahre" }
+    ],
+    "explanation": "Seit dem Vierten Bürokratieentlastungsgesetz gelten für **Buchungsbelege und Rechnungen 8 Jahre** (vorher 10), für **Handels- und Geschäftsbriefe 6 Jahre** und für Bücher, Inventare und Jahresabschlüsse weiterhin **10 Jahre** (§ 147 AO, § 257 HGB). Die Frist beginnt mit dem Ende des Kalenderjahres."
+  },
+  {
+    "id": "beschaffung-eigentumsvorbehalt",
+    "title": "Eigentumsvorbehalt",
+    "topics": ["kaufvertrag", "beschaffungsprozess"],
+    "points": 2, "difficulty": 2, "origin": "eigen", "operator": "beurteilen",
+    "prompt": "Die gelieferten Monitore stehen bereits im Büro. Die Rechnung ist noch nicht bezahlt; in den Lieferbedingungen steht „Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.“ Welche Aussage stimmt?",
+    "type": "single",
+    "options": [
+      { "id": "a", "text": "Das Büro ist Besitzer und Eigentümer der Monitore." },
+      { "id": "b", "text": "Das Büro ist Besitzer, der Lieferant bleibt bis zur vollständigen Zahlung Eigentümer." },
+      { "id": "c", "text": "Das Büro ist Eigentümer, der Lieferant bleibt Besitzer." },
+      { "id": "d", "text": "Der Kaufvertrag kommt erst mit der Zahlung zustande." }
+    ],
+    "correct": "b",
+    "explanation": "**Besitz** ist die tatsächliche Herrschaft (die Monitore stehen im Büro), **Eigentum** die rechtliche. Beim **Eigentumsvorbehalt** (§ 449 BGB) geht das Eigentum erst mit vollständiger Zahlung über. Der Kaufvertrag besteht trotzdem schon."
+  }
+]

@@ -1,0 +1,258 @@
+---
+title: Beschaffungsprozess – von der Bedarfsmeldung bis zur Zahlung
+description: Alle Schritte einer IT-Beschaffung mit ihren Belegen und Rechtsfolgen – Anfrage, Angebot, Bestellung, Auftragsbestätigung, Lieferung, Rechnung, Zahlung und Ablage.
+area: wirtschaft
+topics: [beschaffungsprozess, kaufvertrag, angebotsvergleich]
+level: einstieg
+status: geprueft
+updated: 2026-12-07
+order: 15
+sources:
+  - title: Bürgerliches Gesetzbuch (BGB) §§ 145–150 (Antrag und Annahme), § 433 (Pflichten aus dem Kaufvertrag), § 449 (Eigentumsvorbehalt)
+    url: https://www.gesetze-im-internet.de/bgb/
+  - title: Handelsgesetzbuch (HGB) § 377 – Untersuchungs- und Rügepflicht
+    url: https://www.gesetze-im-internet.de/hgb/__377.html
+  - title: Umsatzsteuergesetz (UStG) § 14 – Ausstellung von Rechnungen
+    url: https://www.gesetze-im-internet.de/ustg_1980/__14.html
+  - title: Abgabenordnung (AO) § 147 – Ordnungsvorschriften für die Aufbewahrung von Unterlagen (Fassung ab 01.01.2025)
+    url: https://www.gesetze-im-internet.de/ao_1977/__147.html
+---
+
+import Callout from '../../components/content/Callout.astro';
+import Figure from '../../components/content/Figure.astro';
+import ProcessSorter from '../../components/interactive/ProcessSorter.astro';
+
+## Überblick
+
+Die Buchhaltung eines Steuerbüros meldet: „Wir brauchen fünf neue Monitore.“ Bis die Monitore auf den Schreibtischen stehen und bezahlt sind, entstehen viele Schriftstücke – Anfrage, Angebot, Bestellung, Auftragsbestätigung, Lieferschein, Rechnung. Jedes hat eine **andere rechtliche Bedeutung**: Manche sind unverbindlich, eines bindet den Verkäufer, eines schließt den Vertrag, eines löst die Zahlung aus. In der AP1 wird das gern als Ablauf, als Zuordnung („Welcher Beleg …?“) oder im Zusammenhang mit [Kaufvertrag und Vertragsstörungen](/lernen/vertragsarten-und-vertragsstoerungen) abgefragt.
+
+<Callout type="info">
+Diese Seite erklärt Grundbegriffe des deutschen Vertragsrechts für die Prüfung. Sie ersetzt keine Rechtsberatung im Einzelfall.
+</Callout>
+
+## Grundlagen
+
+### Der Ablauf auf einen Blick
+
+| # | Schritt | Beleg | Rechtliche Bedeutung |
+|---|---|---|---|
+| 1 | **Bedarfsmeldung** | Bedarfsanforderung (intern) | nur intern, kein Kontakt nach außen |
+| 2 | **Bezugsquellen ermitteln** | Lieferantenliste | intern |
+| 3 | **Anfrage** | Anfrage | **unverbindlich** für beide Seiten |
+| 4 | **Angebot** | Angebot | **verbindlich für den Verkäufer** (Antrag), sofern nicht eingeschränkt |
+| 5 | **Angebotsvergleich** | Vergleichstabelle, Nutzwertanalyse | intern: Entscheidung für einen Lieferanten |
+| 6 | **Bestellung** | Bestellung | **Annahme** eines verbindlichen Angebots → Vertrag; sonst selbst der Antrag |
+| 7 | **Auftragsbestätigung** | Auftragsbestätigung | **Annahme**, wenn die Bestellung der Antrag war |
+| 8 | **Bestellüberwachung** | Terminliste | intern; bei Verspätung Mahnung (Lieferverzug) |
+| 9 | **Lieferung** | Lieferschein | Empfangsbestätigung; ggf. **Annahme durch Handeln** |
+| 10 | **Wareneingangsprüfung** | Prüfprotokoll, ggf. Mängelrüge | beim Handelskauf Pflicht: **unverzüglich prüfen und rügen** |
+| 11 | **Rechnungsprüfung** | Rechnung | löst die Zahlung aus, begründet aber keinen Vertrag |
+| 12 | **Zahlung** | Überweisung | Käufer erfüllt seine Zahlungspflicht |
+| 13 | **Inventarisierung und Übergabe** | Inventarliste, Übergabeprotokoll | intern |
+| 14 | **Ablage** | Archiv | gesetzliche Aufbewahrungsfristen |
+
+<Figure caption="Die vierzehn Schritte in drei Phasen. Blau: nur intern. Bernstein: Belege mit Außenwirkung.">
+<svg viewBox="0 0 720 250" width="720" role="img" aria-label="Phase 1 Vorbereitung: Bedarfsmeldung, Bezugsquellen, Anfrage, Angebot, Angebotsvergleich. Phase 2 Vertrag: Bestellung, Auftragsbestätigung, Bestellüberwachung. Phase 3 Erfüllung: Lieferung, Wareneingangsprüfung, Rechnungsprüfung, Zahlung, Inventarisierung, Ablage.">
+  <style>{`.ph{fill:none;stroke:var(--border-strong);stroke-width:1.4;stroke-dasharray:5 4} .h{fill:var(--text-muted);font:600 12px var(--font-sans)} .i{fill:var(--surface-2);stroke:var(--accent);stroke-width:1.4} .e{fill:var(--surface-2);stroke:var(--amber);stroke-width:1.6} .t{fill:var(--text);font:11.5px var(--font-sans);text-anchor:middle} .n{fill:var(--text-faint);font:600 10px var(--font-mono);text-anchor:middle} .l{stroke:var(--text-faint);stroke-width:1.2}`}</style>
+  <rect x="6" y="6" width="236" height="238" rx="10" class="ph"/><text x="18" y="26" class="h">1 · Vorbereitung</text>
+  <rect x="250" y="6" width="200" height="238" rx="10" class="ph"/><text x="262" y="26" class="h">2 · Vertrag</text>
+  <rect x="458" y="6" width="256" height="238" rx="10" class="ph"/><text x="470" y="26" class="h">3 · Erfüllung und Abschluss</text>
+  <g><rect x="20" y="40" width="208" height="30" rx="6" class="i"/><text x="124" y="59" class="t">Bedarfsmeldung</text><text x="34" y="59" class="n">1</text></g>
+  <g><rect x="20" y="80" width="208" height="30" rx="6" class="i"/><text x="124" y="99" class="t">Bezugsquellen ermitteln</text><text x="34" y="99" class="n">2</text></g>
+  <g><rect x="20" y="120" width="208" height="30" rx="6" class="e"/><text x="124" y="139" class="t">Anfrage (unverbindlich)</text><text x="34" y="139" class="n">3</text></g>
+  <g><rect x="20" y="160" width="208" height="30" rx="6" class="e"/><text x="124" y="179" class="t">Angebot (bindet Verkäufer)</text><text x="34" y="179" class="n">4</text></g>
+  <g><rect x="20" y="200" width="208" height="30" rx="6" class="i"/><text x="124" y="219" class="t">Angebotsvergleich</text><text x="34" y="219" class="n">5</text></g>
+  <g><rect x="264" y="60" width="172" height="40" rx="6" class="e"/><text x="350" y="84" class="t">Bestellung</text><text x="278" y="84" class="n">6</text></g>
+  <g><rect x="264" y="120" width="172" height="40" rx="6" class="e"/><text x="350" y="144" class="t">Auftragsbestätigung</text><text x="278" y="144" class="n">7</text></g>
+  <g><rect x="264" y="180" width="172" height="40" rx="6" class="i"/><text x="350" y="204" class="t">Bestellüberwachung</text><text x="278" y="204" class="n">8</text></g>
+  <g><rect x="472" y="40" width="112" height="30" rx="6" class="e"/><text x="532" y="59" class="t">Lieferschein</text><text x="482" y="59" class="n">9</text></g>
+  <g><rect x="592" y="40" width="112" height="30" rx="6" class="i"/><text x="657" y="59" class="t">Wareneingang</text><text x="601" y="59" class="n">10</text></g>
+  <g><rect x="472" y="100" width="112" height="30" rx="6" class="e"/><text x="538" y="119" class="t">Rechnung prüfen</text><text x="481" y="119" class="n">11</text></g>
+  <g><rect x="592" y="100" width="112" height="30" rx="6" class="e"/><text x="652" y="119" class="t">Zahlung</text><text x="604" y="119" class="n">12</text></g>
+  <g><rect x="472" y="160" width="232" height="30" rx="6" class="i"/><text x="588" y="179" class="t">Inventarisierung und Übergabe</text><text x="486" y="179" class="n">13</text></g>
+  <g><rect x="472" y="200" width="232" height="30" rx="6" class="i"/><text x="588" y="219" class="t">Ablage (Aufbewahrungsfristen)</text><text x="486" y="219" class="n">14</text></g>
+  <path d="M228 215H240V80H264M350 100V120M350 160V180M436 200H446V55H472M584 55H592M652 70V85H532V100M584 115H592M652 130V145H588V160M588 190V200" class="l" fill="none"/>
+</svg>
+</Figure>
+
+### Wie der Kaufvertrag zustande kommt
+
+Ein Vertrag entsteht durch **zwei übereinstimmende Willenserklärungen**: **Antrag** und **Annahme** (§§ 145 ff. BGB). Im Beschaffungsprozess gibt es zwei typische Wege:
+
+| | **Weg A: verbindliches Angebot** | **Weg B: kein verbindliches Angebot** |
+|---|---|---|
+| Ausgangslage | Lieferant schickt ein Angebot an genau diesen Kunden | Katalog, Preisliste, Onlineshop, Schaufenster, Anzeige = nur *Aufforderung zur Abgabe eines Angebots* (lat. *invitatio ad offerendum*) |
+| Antrag | das **Angebot** | die **Bestellung** |
+| Annahme | die **Bestellung** (rechtzeitig, ohne Änderung) | die **Auftragsbestätigung** – oder die **Lieferung** (Annahme durch schlüssiges Handeln) |
+| Vertrag entsteht | mit Zugang der Bestellung | mit Zugang der Auftragsbestätigung bzw. spätestens mit der Lieferung |
+
+<Callout type="merke">
+Weicht die Bestellung vom Angebot ab (andere Menge, anderer Preis, andere Lieferzeit) oder kommt sie zu spät, ist sie **keine Annahme**, sondern ein **neuer Antrag** (§ 150 BGB). Dann muss der Lieferant seinerseits annehmen – meist mit einer Auftragsbestätigung. **Schweigen** gilt grundsätzlich nicht als Annahme.
+</Callout>
+
+## Ausführliche Erklärung
+
+### 1. Bedarfsmeldung (interne Anforderung)
+
+Eine Abteilung meldet, was sie braucht – möglichst konkret: **Was** (Spezifikation, z. B. 27 Zoll, USB-C mit Ladefunktion, höhenverstellbar), **wie viel**, **bis wann**, **wofür** (Kostenstelle) und mit welchem **Budget**. In vielen Unternehmen heißt das Formular *Bedarfsanforderung* (BANF) und muss von der Führungskraft **genehmigt** werden. Rechtlich passiert noch nichts: Es gibt keinen Kontakt nach außen.
+
+In der IT gehört hierher auch die **Bedarfsanalyse**: Reicht ein Standardgerät, braucht es Zubehör (Kabel, Dockingstation), passt das Gerät zur vorhandenen Infrastruktur?
+
+### 2. Bezugsquellen ermitteln
+
+Wer kann liefern? Quellen sind die eigene **Lieferantendatei** (bewährte Lieferanten, bestehende **Rahmenverträge**), Herstellerseiten, Großhändler, Vergleichsportale, Messen. Bei öffentlichen Auftraggebern gelten Vergaberegeln (Ausschreibung).
+
+### 3. Anfrage
+
+Das Unternehmen fragt bei mehreren Lieferanten nach Preisen, Lieferzeiten und Konditionen. Eine **allgemeine Anfrage** bittet um Katalog oder Preisliste, eine **bestimmte Anfrage** nennt Artikel und Menge.
+
+Rechtlich: **unverbindlich** – weder Käufer noch Verkäufer sind gebunden. Man darf bei beliebig vielen Lieferanten anfragen.
+
+### 4. Angebot
+
+Der Lieferant schickt ein konkretes Angebot: Art und Güte, Menge, Preis, Rabatte, Lieferbedingungen (z. B. frei Haus), Lieferzeit, Zahlungsbedingungen (Zahlungsziel, Skonto) und eine **Bindefrist**.
+
+Rechtlich: Ein Angebot an einen bestimmten Kunden ist ein **Antrag** und **bindet den Verkäufer** (§ 145 BGB):
+
+- mit Frist: bis zum Ende der Frist („gültig bis 31.03.“),
+- ohne Frist unter Anwesenden oder am Telefon: nur **sofort** (§ 147 Abs. 1 BGB),
+- ohne Frist unter Abwesenden (Brief, E-Mail): so lange, wie man unter normalen Umständen mit einer Antwort rechnen darf (§ 147 Abs. 2 BGB).
+
+Die Bindung lässt sich durch **Freizeichnungsklauseln** ganz oder teilweise ausschließen: „freibleibend“ oder „unverbindlich“ (ganzes Angebot), „Preis freibleibend“ (nur der Preis), „solange der Vorrat reicht“ (nur die Menge).
+
+### 5. Angebotsvergleich
+
+Die Angebote werden **quantitativ** verglichen – meist über den **Bezugspreis** (Listenpreis − Rabatt − Skonto + Bezugskosten, siehe [Kalkulation](/lernen/kalkulation-und-stundensatz)) – und **qualitativ**, etwa mit einer [Nutzwertanalyse](/lernen/nutzwertanalyse-angebotsvergleich): Lieferzeit, Garantie, Service, Energieverbrauch, Erfahrungen mit dem Lieferanten. Der billigste ist nicht automatisch der beste Lieferant.
+
+### 6. Bestellung
+
+Der Käufer bestellt beim ausgewählten Lieferanten – schriftlich, per E-Mail, im Lieferantenportal oder telefonisch (Schriftform ist für den Kaufvertrag nicht vorgeschrieben, aber zum Nachweis sinnvoll).
+
+Rechtlich:
+
+- Nimmt die Bestellung ein **verbindliches Angebot rechtzeitig und unverändert** an, kommt der **Kaufvertrag direkt zustande**.
+- Gab es kein verbindliches Angebot (Onlineshop, Katalog), ist die Bestellung selbst erst der **Antrag**.
+- Eine Bestellung kann nur **widerrufen** werden, wenn der Widerruf **spätestens gleichzeitig** mit ihr beim Lieferanten eingeht (§ 130 BGB). Verbraucher haben bei Fernabsatz zusätzlich ein Widerrufsrecht – Unternehmen nicht.
+
+### 7. Auftragsbestätigung
+
+Der Verkäufer bestätigt schriftlich, dass er die Bestellung ausführt.
+
+Rechtlich: Sie ist die **Annahme**, wenn die Bestellung der Antrag war (Weg B) oder wenn die Bestellung vom Angebot abwich. Bei Weg A ist sie nicht nötig, aber üblich – sie dokumentiert die vereinbarten Bedingungen. **Unbedingt prüfen:** Weicht die Auftragsbestätigung von der Bestellung ab, ist sie ihrerseits ein neuer Antrag.
+
+### 8. Bestellüberwachung
+
+Der Einkauf überwacht den zugesagten **Liefertermin**. Kommt die Ware nicht rechtzeitig, gerät der Lieferant in **Lieferungsverzug** – bei einem kalendermäßig bestimmten Termin sofort, sonst nach einer **Mahnung**. Danach kann der Käufer eine Nachfrist setzen, zurücktreten oder Schadensersatz verlangen (Einzelheiten unter [Vertragsstörungen](/lernen/vertragsarten-und-vertragsstoerungen)).
+
+### 9. Lieferung und Lieferschein
+
+Die Ware wird geliefert. Der **Lieferschein** listet auf, was tatsächlich im Paket ist – Artikel, Menge, Bestellnummer, meist **ohne Preise**.
+
+- **Sofort in Anwesenheit des Zustellers** prüfen: Stimmen Anschrift und Anzahl der Packstücke? Ist die Verpackung beschädigt? Schäden **auf dem Lieferschein bzw. Frachtbrief vermerken** lassen.
+- Mit der **Unterschrift** bestätigt der Empfänger den Erhalt – nicht, dass die Ware mangelfrei ist.
+- Rechtlich: Gab es keine Auftragsbestätigung, gilt die **Lieferung als Annahme durch schlüssiges Handeln** – der Kaufvertrag entsteht spätestens jetzt.
+
+### 10. Wareneingangsprüfung und Mängelrüge
+
+Nach dem Auspacken: **Lieferschein mit Bestellung vergleichen** (Art, Menge, Modell), Geräte auf Schäden prüfen und kurz in Betrieb nehmen.
+
+<Callout type="achtung">
+Ist der Kauf **für beide Seiten ein Handelsgeschäft** (Unternehmen kauft von Unternehmen), muss der Käufer die Ware **unverzüglich untersuchen** und Mängel **unverzüglich rügen** (§ 377 HGB). Versteckte Mängel sind unverzüglich nach ihrer Entdeckung zu rügen. Wer zu spät rügt, verliert seine Rechte. Für Privatkunden gilt diese Pflicht nicht – sie haben die gesetzliche Gewährleistung von zwei Jahren.
+</Callout>
+
+Die **Mängelrüge** nennt den Mangel genau (z. B. „2 der 5 Monitore mit Pixelfehlern, Seriennummern …“) und fordert zunächst **Nacherfüllung** (Reparatur oder Ersatz).
+
+### 11. Rechnung und Rechnungsprüfung
+
+Die Rechnung ist die **Zahlungsaufforderung** über den vereinbarten Betrag, oft mit Zahlungsziel und Skonto. Rechtlich begründet sie **nicht** den Kaufvertrag – der besteht schon –, sondern löst die Zahlungsabwicklung aus.
+
+Vor der Freigabe wird sie dreifach geprüft:
+
+| Prüfung | Frage |
+|---|---|
+| **sachlich** | Entspricht die Rechnung der Bestellung und der tatsächlichen Lieferung (Lieferschein, Wareneingangsprotokoll)? Wurde die Leistung vollständig erbracht? |
+| **rechnerisch** | Stimmen Einzelpreise, Mengen, Rabatte, Zwischensummen und Umsatzsteuer? |
+| **formell** | Sind die Pflichtangaben nach § 14 UStG vorhanden (u. a. Namen und Anschriften, Steuer- oder USt-IdNr., Rechnungsnummer, Datum, Leistung und Leistungszeitpunkt, Entgelt, Steuersatz und Steuerbetrag)? Nur dann ist der Vorsteuerabzug sicher. |
+
+Zwischen Unternehmen in Deutschland sind elektronische Rechnungen (E-Rechnung in strukturiertem Format) schrittweise verpflichtend; seit 2025 muss jedes Unternehmen sie zumindest empfangen können.
+
+### 12. Zahlung
+
+Der Käufer überweist den Rechnungsbetrag – innerhalb der **Skontofrist** mit Abzug (meist lohnend, siehe [Kalkulation](/lernen/kalkulation-und-stundensatz)), sonst bis zum **Zahlungsziel**.
+
+Rechtlich hat der Käufer aus dem Kaufvertrag **zwei Hauptpflichten**: den **Kaufpreis zahlen** und die **Ware abnehmen** (§ 433 Abs. 2 BGB). Der Verkäufer muss die Sache **übergeben** und das **Eigentum verschaffen** – frei von Mängeln (§ 433 Abs. 1 BGB). Mit Lieferung, Abnahme und Zahlung sind die Hauptpflichten beider Seiten erfüllt.
+
+<Callout type="merke">
+Steht in den Bedingungen ein **Eigentumsvorbehalt** (§ 449 BGB), bleibt die Ware **bis zur vollständigen Zahlung Eigentum des Verkäufers** – obwohl der Käufer sie schon besitzt und nutzt. **Besitz** (tatsächliche Herrschaft) und **Eigentum** (rechtliche Herrschaft) sind nicht dasselbe.
+</Callout>
+
+### 13. Inventarisierung und Übergabe
+
+Die Geräte erhalten eine **Inventarnummer** und werden im Inventar bzw. Asset-Management (z. B. in der CMDB) mit Seriennummer, Standort, Nutzer und Garantieende erfasst. Buchhalterisch werden sie als Anlagevermögen über die Nutzungsdauer [abgeschrieben](/lernen/investitionsrechnung-leasing-zinsen); geringwertige Wirtschaftsgüter bis 800 € netto dürfen sofort abgeschrieben werden. Danach folgen Einrichtung, Übergabe an die Mitarbeitenden mit **Übergabeprotokoll** und ggf. eine kurze Einweisung.
+
+### 14. Ablage und Aufbewahrung
+
+Alle Belege werden geordnet abgelegt – heute meist digital und revisionssicher. Für Kaufleute gelten gesetzliche **Aufbewahrungsfristen** (§ 147 AO, § 257 HGB, Fassung ab 01.01.2025):
+
+| Unterlage | Frist |
+|---|---|
+| Bücher, Inventare, Jahresabschlüsse | **10 Jahre** |
+| **Rechnungen und andere Buchungsbelege** | **8 Jahre** (bis Ende 2024: 10 Jahre) |
+| **Handels- und Geschäftsbriefe**, z. B. Angebote, Bestellungen, Auftragsbestätigungen | **6 Jahre** |
+
+Die Frist beginnt mit dem **Ende des Kalenderjahres**, in dem der Beleg entstanden ist. Eine Rechnung vom März 2026 darf also frühestens ab dem 01.01.2035 vernichtet werden.
+
+<ProcessSorter
+  title="Übung: Beschaffung der Monitore"
+  steps={[
+    'Bedarfsmeldung der Buchhaltung',
+    'Anfrage an drei Lieferanten',
+    'Angebote der Lieferanten',
+    'Angebotsvergleich und Lieferantenauswahl',
+    'Bestellung',
+    'Auftragsbestätigung',
+    'Lieferung mit Lieferschein',
+    'Wareneingangsprüfung',
+    'Rechnungsprüfung',
+    'Zahlung mit Skontoabzug',
+  ]}
+/>
+
+## Praxisbeispiel
+
+Die Buchhaltung des Steuerbüros meldet den Bedarf an fünf 27-Zoll-Monitoren mit USB-C; die Kanzleileitung genehmigt 1.500 €. Der Auszubildende fragt bei drei Lieferanten an. Lieferant A bietet 239 € je Monitor, „gültig bis 15.03.“; Lieferant B schickt einen Link zu seinem Onlineshop.
+
+Nach dem Vergleich bestellt das Büro am 10.03. bei A zu genau diesen Bedingungen – **der Vertrag ist mit dem Zugang der Bestellung geschlossen**, die Auftragsbestätigung dokumentiert ihn nur. Bei Lieferung fällt ein eingedellter Karton auf; der Auszubildende vermerkt das auf dem Lieferschein. Beim Auspacken zeigt ein Monitor Pixelfehler – noch am selben Tag geht die Mängelrüge raus (beide Seiten sind Unternehmen, § 377 HGB). Die Rechnung wird sachlich, rechnerisch und formell geprüft und mit 2 % Skonto bezahlt. Die Monitore erhalten Inventarnummern; Rechnung und Lieferschein werden digital archiviert.
+
+## Prüfungsrelevanz
+
+Laut [Themen-Radar](/ap1/themen-radar) kamen Kaufvertrag, Vertragsstörungen, Lieferantenauswahl und Rechnungsprüfung in den ausgewerteten AP1-Prüfungen vor. Typisch sind Aufgaben, in denen Belege dem richtigen Schritt zugeordnet, der Zeitpunkt des Vertragsschlusses begründet oder eine Rechnung geprüft werden soll – oft eingebettet in ein Beschaffungsszenario für neue Hardware.
+
+## Typische Prüfungsfragen
+
+- Bringen Sie die Schritte des Beschaffungsprozesses in die richtige Reihenfolge.
+- Erläutern Sie, wann in diesem Fall der Kaufvertrag zustande gekommen ist.
+- Unterscheiden Sie Anfrage und Angebot hinsichtlich ihrer Verbindlichkeit.
+- Erklären Sie die Wirkung der Klausel „solange der Vorrat reicht“.
+- Beschreiben Sie, wie Sie eine Eingangsrechnung prüfen.
+- Nennen Sie die Aufbewahrungsfrist für Eingangsrechnungen.
+
+## Häufige Fehler
+
+- **Anfrage für verbindlich halten** – sie verpflichtet niemanden.
+- **Die Rechnung als Vertragsschluss** bezeichnen – der Vertrag besteht dann längst.
+- **Onlineshop-Angebote für Anträge** halten – sie sind nur eine Aufforderung zur Bestellung.
+- **Abweichende Bestellungen als Annahme** werten – sie sind ein neuer Antrag.
+- **Lieferschein und Rechnung verwechseln** – der Lieferschein zeigt, was geliefert wurde, die Rechnung, was zu zahlen ist.
+- **Die Untersuchungs- und Rügepflicht** auf Privatkunden übertragen – sie gilt beim beiderseitigen Handelskauf.
+- **Veraltete Fristen** nennen: Rechnungen sind seit 2025 acht (nicht zehn) Jahre aufzubewahren.
+
+## Zusammenfassung
+
+- Intern: Bedarfsmeldung, Bezugsquellen, Angebotsvergleich, Bestellüberwachung, Inventarisierung, Ablage.
+- Anfrage = unverbindlich; Angebot = Antrag, bindet den Verkäufer (Bindefrist, Freizeichnungsklauseln beachten).
+- Vertrag = Antrag + Annahme: Angebot + Bestellung **oder** Bestellung + Auftragsbestätigung bzw. Lieferung.
+- Abweichende oder verspätete Bestellung = neuer Antrag; Schweigen ist keine Annahme.
+- Lieferschein bestätigt den Empfang; beim Handelskauf unverzüglich prüfen und rügen (§ 377 HGB).
+- Rechnung sachlich, rechnerisch und formell prüfen; Käufer muss zahlen **und** abnehmen; Eigentumsvorbehalt bis zur vollständigen Zahlung.
+- Aufbewahrung: Rechnungen 8 Jahre, Geschäftsbriefe 6 Jahre, Bücher 10 Jahre.

@@ -1,0 +1,143 @@
+---
+/**
+ * Ablauf in die richtige Reihenfolge bringen (ohne Drag & Drop, per Tastatur bedienbar).
+ * steps: Schritte in der RICHTIGEN Reihenfolge; angezeigt werden sie gemischt.
+ */
+interface Props {
+  title: string;
+  steps: string[];
+}
+const { title, steps } = Astro.props;
+// deterministische Mischung, damit Build und Anzeige stabil sind
+const n = steps.length;
+const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
+const mult = [5, 3, 7, 11].find((m) => gcd(m, n) === 1) ?? 1;
+const order = steps.map((_, i) => i).sort((a, b) => ((a * mult + 3) % n) - ((b * mult + 3) % n));
+---
+
+<div class="psort" data-steps={JSON.stringify(steps)} data-start={JSON.stringify(order)}>
+  <p class="psort-title"><strong>{title}</strong> <span class="muted small">– bringe die Schritte mit ↑ und ↓ in die richtige Reihenfolge.</span></p>
+  <ol class="psort-list"></ol>
+  <div class="psort-actions">
+    <button type="button" class="btn btn-primary" data-act="check">Prüfen</button>
+    <button type="button" class="btn btn-ghost" data-act="solve">Lösung zeigen</button>
+    <button type="button" class="btn btn-ghost" data-act="reset">Neu mischen</button>
+  </div>
+  <p class="psort-result small" aria-live="polite"></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.psort').forEach((root) => {
+    const steps = JSON.parse(root.dataset.steps!) as string[];
+    let order = JSON.parse(root.dataset.start!) as number[];
+    const list = root.querySelector('.psort-list')!;
+    const result = root.querySelector('.psort-result')!;
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function render(marks?: boolean[]) {
+      list.innerHTML = order
+        .map(
+          (s, i) => `<li class="${marks ? (marks[i] ? 'ok' : 'no') : ''}"><span class="txt">${esc(steps[s])}</span>
+          <span class="mv"><button type="button" data-mv="-1" data-i="${i}" aria-label="nach oben: ${esc(steps[s])}" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-mv="1" data-i="${i}" aria-label="nach unten: ${esc(steps[s])}" ${i === order.length - 1 ? 'disabled' : ''}>↓</button></span></li>`,
+        )
+        .join('');
+    }
+    list.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-mv]');
+      if (!b) return;
+      const i = Number(b.dataset.i);
+      const j = i + Number(b.dataset.mv);
+      [order[i], order[j]] = [order[j], order[i]];
+      result.textContent = '';
+      render();
+      list.querySelector<HTMLButtonElement>(`button[data-i="${j}"][data-mv="${b.dataset.mv}"]`)?.focus() ??
+        list.querySelector<HTMLButtonElement>(`button[data-i="${j}"]`)?.focus();
+    });
+    root.querySelector('[data-act="check"]')!.addEventListener('click', () => {
+      const marks = order.map((s, i) => s === i);
+      const right = marks.filter(Boolean).length;
+      render(marks);
+      result.textContent =
+        right === steps.length ? `Alle ${steps.length} Schritte stehen richtig.` : `${right} von ${steps.length} Schritten stehen an der richtigen Stelle. Rot markierte noch verschieben.`;
+    });
+    root.querySelector('[data-act="solve"]')!.addEventListener('click', () => {
+      order = steps.map((_, i) => i);
+      render(order.map(() => true));
+      result.textContent = 'Richtige Reihenfolge eingeblendet.';
+    });
+    root.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+      order = steps.map((_, i) => i).sort(() => Math.random() - 0.5);
+      result.textContent = '';
+      render();
+    });
+    render();
+  });
+</script>
+
+<style>
+  .psort {
+    margin: var(--space-5) 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .psort-title {
+    margin: 0 0 var(--space-3);
+  }
+  .psort-list {
+    margin: 0;
+    padding-left: 1.6rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .psort-list :global(li) {
+    padding: 0.4rem 0.5rem 0.4rem 0.6rem;
+    background: var(--bg-sunken);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--border-strong);
+    max-width: none;
+  }
+  .psort-list :global(li) {
+    display: list-item;
+  }
+  .psort-list :global(li > .txt) {
+    display: inline;
+  }
+  .psort-list :global(.mv) {
+    float: right;
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: 0.5rem;
+  }
+  .psort-list :global(.mv button) {
+    width: 1.9rem;
+    height: 1.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .psort-list :global(.mv button:disabled) {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .psort-list :global(li.ok) {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+  .psort-list :global(li.no) {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+  .psort-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .psort-result {
+    margin: var(--space-2) 0 0;
+  }
+</style>

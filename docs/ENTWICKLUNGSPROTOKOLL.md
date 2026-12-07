@@ -4,6 +4,28 @@ Kurze Zusammenfassungen jeder abgeschlossenen Entwicklungsphase. Neueste Einträ
 
 ---
 
+## Version 0.4.1 – Kapitel Beschaffungsprozess (07.12.2026)
+
+**1. Was wurde verbessert?**
+- Neues Kapitel **„Beschaffungsprozess – von der Bedarfsmeldung bis zur Zahlung“** (Bereich Wirtschaft) auf Grundlage einer Vorlage von Akif, fachlich geprüft und um sechs Schritte erweitert.
+- Präzisiert gegenüber der Vorlage: Die Untersuchungs- und Rügepflicht gilt nur beim beiderseitigen Handelskauf (§ 377 HGB); der Käufer muss zahlen **und** abnehmen (§ 433 Abs. 2 BGB); Bindefristen ohne Fristangabe (§ 147 BGB); abweichende Bestellung = neuer Antrag (§ 150 BGB).
+- Das Kapitel *Vertragsarten* verweist auf das neue Kapitel; die Navigation „Nächstes Kapitel“ bricht lange Titel jetzt auf schmalen Bildschirmen um (vorher horizontales Scrollen).
+
+**2. Was ist neu?**
+- 14 Schritte in drei Phasen mit Beleg und Rechtswirkung je Schritt, Grafik, Gegenüberstellung der zwei Wege zum Kaufvertrag (verbindliches Angebot oder Katalog/Onlineshop).
+- Zusätzliche Schritte: Bezugsquellen ermitteln, Angebotsvergleich, Bestellüberwachung, Wareneingangsprüfung und Mängelrüge, Rechnungsprüfung (sachlich, rechnerisch, formell), Inventarisierung, Ablage mit Aufbewahrungsfristen (seit 2025: Rechnungen 8, Geschäftsbriefe 6, Bücher 10 Jahre).
+- Interaktive Übung „Schritte ordnen“ (neue Komponente `ProcessSorter`, per Tastatur bedienbar).
+- 10 neue Aufgaben (u. a. Vertragsschluss, abweichende Bestellung, Freizeichnungsklauseln, Eigentumsvorbehalt, Freitext Rechnungsprüfung) und 7 neue Karteikarten; neues Thema `beschaffungsprozess` im Katalog.
+
+**3. Welche Tests wurden bestanden?**
+- 97 Unit-Tests (alle Musterlösungen erreichen die volle Punktzahl, Freitext-Hinweise ≥ 75 %), Typprüfung ohne Fehler, Build mit 122 Seiten.
+- 76 Browser-Tests (3 neu für das Kapitel und die Reihenfolge-Übung; Kapitel ohne horizontales Scrollen auf 390 px).
+
+**4. Was ist noch offen?**
+- Eine Übungsprüfung mit einem Beschaffungsszenario könnte das Thema zusätzlich abdecken.
+
+---
+
 ## Version 0.4 – Rechentrainer und PC-Version (05.12.2026)
 
 **1. Was wurde verändert?**
