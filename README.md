@@ -95,7 +95,18 @@ Inhalte stehen **nicht** in den UI-Komponenten, sondern in `src/data` und `src/c
 - **Originalprüfung für die Statistik erfassen:** [`docs/PRUEFUNGEN-ERFASSEN.md`](docs/PRUEFUNGEN-ERFASSEN.md)
 - **Architektur und Erweiterung (AP2, Konten, Cloud):** [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md)
 
-## Später veröffentlichen (kostenlos)
+## Online stellen auf Render (kostenlos)
+
+Die Website wird als **statische Seite** auf [Render](https://render.com) veröffentlicht – kostenlos, mit einer kostenlosen Adresse `*.onrender.com`. Die Einstellungen stehen in [`render.yaml`](render.yaml).
+
+1. Bei Render mit dem GitHub-Konto anmelden.
+2. **New → Blueprint** wählen, das Repository `ap1-pruefungskompass` freigeben und auswählen, dann **Apply**.
+3. Render führt `npm ci && npm run verify` aus (Prüfung der Inhalte, Tests, Build) und veröffentlicht den Ordner `dist`.
+4. Danach baut jeder Push auf `main` die Website automatisch neu. Schlägt ein Test fehl, bleibt die alte Version online.
+
+Vergibt Render eine andere Adresse als `https://ap1-pruefungskompass.onrender.com` (wenn der Name schon vergeben ist), im Render-Dashboard unter *Environment* `SITE_URL` anpassen und neu bauen – sonst zeigen Sitemap und Canonical-Links auf die falsche Adresse.
+
+## Alternativ: andere kostenlose Anbieter
 
 Die Website ist rein statisch und kann kostenlos auf Netlify, Cloudflare Pages oder GitHub Pages gehostet werden (kostenlose Subdomain, z. B. `it-pruefungskompass.netlify.app`).
 

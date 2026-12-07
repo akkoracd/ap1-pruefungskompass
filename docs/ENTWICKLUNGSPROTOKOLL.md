@@ -4,6 +4,18 @@ Kurze Zusammenfassungen jeder abgeschlossenen Entwicklungsphase. Neueste Einträ
 
 ---
 
+## Version 0.4.2 – Veröffentlichung auf Render (07.12.2026)
+
+**1. Was wurde verbessert?** Die Website ist für kostenloses Hosting auf Render vorbereitet (`render.yaml`): Build aus GitHub, kostenlose Adresse `ap1-pruefungskompass.onrender.com`, automatische Neuveröffentlichung bei jedem Push auf `main`.
+
+**2. Was ist neu?** Render-Blueprint mit Node 22, Build `npm ci && npm run verify` (Tests vor jeder Veröffentlichung), Sicherheits-Headern, langem Caching für `/_astro/*` und Build-Filter (Änderungen nur an Doku oder PC-Version lösen keinen Build aus). Anleitung in der README.
+
+**3. Welche Tests wurden bestanden?** Build exakt wie auf Render mit `SITE_URL=https://ap1-pruefungskompass.onrender.com`: 97 + 7 Unit-Tests, 122 Seiten; robots.txt, Sitemap und Canonical-Links zeigen auf die Render-Adresse.
+
+**4. Was ist noch offen?** Den Blueprint einmalig im Render-Dashboard anlegen (Anmeldung mit GitHub nötig). Die Netlify-Konfiguration bleibt als Alternative erhalten.
+
+---
+
 ## Version 0.4.1 – Kapitel Beschaffungsprozess (07.12.2026)
 
 **1. Was wurde verbessert?**

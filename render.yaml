@@ -1,0 +1,42 @@
+# Kostenloses Hosting als statische Website auf Render (https://render.com)
+# Einrichtung: Render-Dashboard → New → Blueprint → dieses Repository wählen → Apply.
+# Jeder Push auf main baut und veröffentlicht die Website automatisch neu.
+services:
+  - type: web
+    runtime: static
+    name: ap1-pruefungskompass
+    branch: main
+    # Tests laufen vor jeder Veröffentlichung – schlägt ein Test fehl, bleibt die alte Version online.
+    buildCommand: npm ci && npm run verify
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    renderSubdomainPolicy: enabled
+    # Desktop-Code und Doku ändern nichts an der Website → kein neuer Build nötig
+    buildFilter:
+      ignoredPaths:
+        - desktop/**
+        - docs/**
+        - '**/*.md'
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      # Öffentliche Adresse (für Sitemap, Canonical-Links, robots.txt).
+      # Vergibt Render eine andere Subdomain, hier anpassen.
+      - key: SITE_URL
+        value: https://ap1-pruefungskompass.onrender.com
+    headers:
+      - path: /_astro/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
